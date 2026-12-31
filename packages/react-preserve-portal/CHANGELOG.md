@@ -16,6 +16,8 @@ content connected until its fade ends.
 
 ## 0.5.1 (2026-10-29)
 
+This version was not published to npm. Its fixes first ship in 0.6.0.
+
 - Honor returned Slot ref cleanup functions, including ref replacement, StrictMode and Activity hiding; legacy callback and object refs retain their behavior.
 - Preserve the portal content when the browser rejects optional animation timing or easing. Development builds warn and the move completes without animation.
 - Cancel running animations when `animate` becomes `false` or Host unmounts.
