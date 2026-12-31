@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom'
 
 import type { HostProps } from '../core/types'
 import { DEFAULT_PORTAL_ID, getPortalStore } from '../model/store'
-import { usePortal } from '../model/usePortal'
+import { usePortalState } from '../model/usePortal'
 import { animateMove, measureMoveStart, type MoveStart } from '../model/animate'
 import { applyStyle } from '../model/applyStyle'
 import { useCommittedEffect } from '../model/useCommittedEffect'
@@ -36,8 +36,13 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
 }: InternalPortalHostProps<T>) {
   const [unmanagedNode] = useState(() => document.createElement(container))
   const [hasMounted, setHasMounted] = useState(mountWhen === 'immediate')
-  const { slotKey, targets } = usePortal(portalId, defaultSlot)
-  const target = slotKey === null ? undefined : targets.get(slotKey)
+  // Slots registering for other keys must not re-render Host.
+  const target = usePortalState(
+    portalId,
+    defaultSlot,
+    ({ slotKey, targets }) =>
+      slotKey === null ? undefined : targets.get(slotKey),
+  )
   const store = getPortalStore(portalId, defaultSlot)
 
   // React does not render the container, so apply its class and style here.

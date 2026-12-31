@@ -1,6 +1,6 @@
 ---
 title: API 레퍼런스
-description: createPortal, Host, Slot, usePortal, setSlotKey, dispose의 타입과 동작을 찾아봅니다.
+description: createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose의 타입과 동작을 찾아봅니다.
 ---
 
 # API 레퍼런스
@@ -13,7 +13,7 @@ description: createPortal, Host, Slot, usePortal, setSlotKey, dispose의 타입�
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
-// 반환값: { id, slots, Host, Slot, usePortal, setSlotKey, dispose }
+// 반환값: { id, slots, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose }
 // Player.Slot의 slotKey: 'main' | 'mini'
 ```
 
@@ -175,6 +175,14 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 ```
 
 같은 요소를 다시 등록해도 각 등록에는 고유한 소유권이 있습니다. 반환된 정리 함수는 자신이 만든 등록만 제거하며, 다른 등록은 유지합니다. 뒤에 등록된 대체 요소를 실수로 지우지 않도록 수동 `unregisterTarget`보다 이 방식을 권장합니다. 목적지는 Host와 같은 문서에 있어야 하며 포털 컨테이너 자신이나 자손일 수 없습니다. 다른 문서로의 adoption과 순환 이동은 DOM을 변경하기 전에 라이브러리가 거부합니다.
+
+## `useSlotKey()` {#use-slot-key}
+
+```tsx
+const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
+```
+
+0.6.0부터 사용할 수 있습니다. 어떤 슬롯이 선택됐는지만 필요한 컴포넌트에서 사용하세요. `usePortal()`은 전체 상태를 구독하므로 Slot이 등록되거나 `returnPath`가 바뀔 때도 다시 렌더링합니다. 줄마다 Slot을 마운트하는 목록에서는 이 횟수가 늘어납니다. `useSlotKey()`는 선택이 바뀔 때만 다시 렌더링합니다. 콘텐츠를 옮기기도 한다면 [`setSlotKey`](#set-slot-key)와 함께 쓰세요.
 
 ## `setSlotKey(key)` {#set-slot-key}
 

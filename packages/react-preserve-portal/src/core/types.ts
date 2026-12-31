@@ -99,6 +99,11 @@ export interface TypedPortal<TId extends string, TSlot extends string> {
   ) => ReactElement | null
   usePortal: () => UsePortalReturn<TSlot>
   /**
+   * Read only the selected slot. Unlike `usePortal`, it does not re-render when
+   * destinations register or `returnPath` changes.
+   */
+  useSlotKey: () => TSlot | null
+  /**
    * Move or hide the content from outside React, e.g. in a router or shortcut
    * handler. Does not subscribe. Call it in events or effects, not in render.
    */
