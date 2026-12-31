@@ -115,7 +115,7 @@ for (const [format, library] of [
   assert.equal(button.textContent, '1')
   await act(() => actions.reset())
   assert.equal(button.isConnected, false)
-  await act(() => actions.setSlotKey('main'))
+  await act(() => Portal.setSlotKey('main'))
   assert.equal(document.querySelector('#main button'), button)
   assert.equal(button.textContent, '1')
   await act(() => root.unmount())
@@ -129,6 +129,28 @@ for (const [format, library] of [
   if (supportsRefCleanup)
     assert.equal(nullRefs, 0, 'Cleanup refs must not receive null')
   assert.equal(Portal.dispose(), true)
+
+  const Initial = library.createPortal({
+    id: `initial-${format}`,
+    slots: ['main'],
+    defaultSlot: 'main',
+  })
+  const initialRoot = createRoot(document.getElementById('root'))
+  await act(() =>
+    initialRoot.render(
+      h(
+        React.StrictMode,
+        null,
+        h(Initial.Host, { className: 'fill', style: { width: 320 } }, 'shown'),
+        h(Initial.Slot, { slotKey: 'main', id: 'initial' }),
+      ),
+    ),
+  )
+  assert.equal(
+    document.getElementById('initial').innerHTML,
+    '<div class="fill" style="width: 320px;">shown</div>',
+  )
+  await act(() => initialRoot.unmount())
   assert.throws(() => actions.setSlotKey('main'), /disposed/)
   console.log(
     `PASS: ${format} SSR, StrictMode, connected mount, Slot ref/cleanup, DOM identity, React state, reset, unmount and disposal`,

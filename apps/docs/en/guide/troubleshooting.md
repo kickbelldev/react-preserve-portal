@@ -6,7 +6,7 @@ description: Diagnose missing content, state resets, focus loss, and iframe relo
 
 ## Content is not visible
 
-The initial `slotKey` is `null`. Check that you called `setSlotKey('main')` and mounted a Slot with that key. Selecting a missing destination leaves the content in a detached container.
+The initial `slotKey` is `null` unless you set [`defaultSlot`](../api#default-slot). Check that you selected a slot, for example with `setSlotKey('main')`, and mounted a Slot with that key. Selecting a missing destination leaves the content in a detached container.
 
 Check selection and registration separately. Guard the nullable `slotKey` before looking up its target:
 

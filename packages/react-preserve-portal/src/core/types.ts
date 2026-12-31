@@ -1,4 +1,10 @@
-import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+  Ref,
+} from 'react'
 
 /**
  * Define a portal once, outside React render. IDs share state within a module.
@@ -9,6 +15,11 @@ export interface CreatePortalOptions<
 > {
   id: TId
   slots: TSlots
+  /**
+   * Slot selected until `setSlotKey` or `reset` changes it. Default: none, so
+   * content starts hidden. Applied when the ID's state is first created.
+   */
+  defaultSlot?: TSlots[number]
 }
 
 /** Options for animating a Host's container between slots. */
@@ -24,6 +35,10 @@ export interface PortalAnimation {
  */
 export type HostProps<T extends keyof HTMLElementTagNameMap = 'div'> = {
   as?: T
+  /** Class of the container that wraps the content. */
+  className?: string
+  /** Inline style of the container, e.g. `{ height: '100%' }` to fill a Slot. */
+  style?: CSSProperties
   /** Delay the first content mount until the container is connected. */
   mountWhen?: 'immediate' | 'connected'
   /**
@@ -83,6 +98,11 @@ export interface TypedPortal<TId extends string, TSlot extends string> {
     props: SlotProps<TSlot, T>,
   ) => ReactElement | null
   usePortal: () => UsePortalReturn<TSlot>
+  /**
+   * Move or hide the content from outside React, e.g. in a router or shortcut
+   * handler. Does not subscribe. Call it in events or effects, not in render.
+   */
+  setSlotKey: (key: TSlot | null) => void
   /** Release an unused ID. Returns false while components or targets own it. */
   dispose: () => boolean
 }

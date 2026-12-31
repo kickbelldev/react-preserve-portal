@@ -91,6 +91,26 @@ Host can mount content before its container connects to the document. Use
 element. Give independent portals distinct, stable IDs. Style the content or
 Slot; Host does not forward general HTML attributes or refs.
 
+### Coming in 0.6.0
+
+These options are on `main` and not yet published to npm:
+
+```tsx
+const Panel = createPortal({
+  id: 'editor',
+  slots: ['main', 'mini'],
+  defaultSlot: 'main', // Start visible, without the Effect above.
+})
+
+// Style the container around the content, e.g. to fill a Slot's height.
+<Panel.Host className="panel" style={{ height: '100%' }}>
+  <Editor />
+</Panel.Host>
+
+// Move from a router callback or shortcut, outside React components.
+Panel.setSlotKey('mini')
+```
+
 ## Preservation limits
 
 | Situation                                                                          | Behavior                                                                                             |

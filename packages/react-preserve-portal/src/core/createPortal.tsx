@@ -3,7 +3,7 @@ import { forwardRef, type Ref } from 'react'
 import { InternalPortalHost } from '../components/InternalPortalHost'
 import { InternalPortalSlot } from '../components/InternalPortalSlot'
 import { usePortal } from '../model/usePortal'
-import { declareSlots, disposePortal } from '../model/store'
+import { declarePortal, disposePortal, getPortalStore } from '../model/store'
 
 import type {
   CreatePortalOptions,
@@ -19,13 +19,16 @@ export function createPortal<
 >(options: CreatePortalOptions<TId, TSlots>): TypedPortal<TId, TSlots[number]> {
   type TSlot = TSlots[number]
 
-  const { id, slots } = options
-  if (process.env.NODE_ENV !== 'production') declareSlots(id, slots)
+  const { id, slots, defaultSlot } = options
+  if (process.env.NODE_ENV !== 'production')
+    declarePortal(id, slots, defaultSlot)
 
   function Host<T extends keyof HTMLElementTagNameMap = 'div'>(
     props: HostProps<T>,
   ) {
-    return <InternalPortalHost portalId={id} {...props} />
+    return (
+      <InternalPortalHost portalId={id} defaultSlot={defaultSlot} {...props} />
+    )
   }
 
   // forwardRef keeps `ref` working on React 18, where it is not a prop.
@@ -33,11 +36,18 @@ export function createPortal<
     props: Omit<SlotProps<TSlot>, 'ref'>,
     ref: Ref<HTMLDivElement>,
   ) {
-    return <InternalPortalSlot portalId={id} {...props} userRef={ref} />
+    return (
+      <InternalPortalSlot
+        portalId={id}
+        defaultSlot={defaultSlot}
+        {...props}
+        userRef={ref}
+      />
+    )
   }) as unknown as TypedPortal<TId, TSlot>['Slot']
 
   const useTypedPortal = (): UsePortalReturn<TSlot> => {
-    const result = usePortal(id)
+    const result = usePortal(id, defaultSlot)
     return result as UsePortalReturn<TSlot>
   }
 
@@ -47,6 +57,9 @@ export function createPortal<
     Host,
     Slot,
     usePortal: useTypedPortal,
+    // Look the store up per call: dispose() replaces it.
+    setSlotKey: (key: TSlot | null) =>
+      getPortalStore(id, defaultSlot).setSlotKey(key),
     dispose: () => disposePortal(id),
   } as const
 }

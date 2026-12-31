@@ -49,6 +49,12 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 expect(page.locator('#note')).to_be_focused()
                 measured = page.evaluate('portalFixture.state().measurements')
                 assert len(measured) == 1 and measured[0]['connected'] and measured[0]['width'] > 0
+                box = page.locator('#main > .host').evaluate('''(e) => {
+                  const style = getComputedStyle(e);
+                  return [style.height, style.paddingTop, parseFloat(style.lineHeight) / parseFloat(style.fontSize)];
+                }''')
+                # Content-box height fills the 300px Slot; 4 is a length, 2 is not.
+                assert box == ['300px', '4px', 2], box
                 page.locator('#note').fill('edited')
                 page.locator('#counter').click()
                 page.frame_locator('#frame').get_by_text('Frame ready').wait_for()
@@ -80,7 +86,7 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 expect(page.locator('#counter')).to_have_text('2')
                 page.evaluate('portalFixture.move(null)')
                 assert page.evaluate('!original.isConnected')
-                page.evaluate('portalFixture.move("main")')
+                page.evaluate('portalFixture.moveOutside("main")')
                 expect(page.locator('#main #note')).to_have_value('edited')
                 page.evaluate('portalFixture.hide(true); portalFixture.remove()')
                 assert page.locator('#main').evaluate('(e) => e.childNodes.length') == 0

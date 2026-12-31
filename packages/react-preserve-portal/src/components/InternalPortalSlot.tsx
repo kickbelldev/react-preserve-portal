@@ -18,7 +18,11 @@ const useRefEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 type InternalPortalSlotProps<T extends keyof HTMLElementTagNameMap> = Omit<
   SlotProps<string, T>,
   'ref'
-> & { portalId?: string; userRef?: Ref<HTMLElementTagNameMap[T]> }
+> & {
+  portalId?: string
+  defaultSlot?: string
+  userRef?: Ref<HTMLElementTagNameMap[T]>
+}
 
 function assignRef<E>(ref: Ref<E> | undefined, value: E | null) {
   if (typeof ref === 'function') {
@@ -44,6 +48,7 @@ export function InternalPortalSlot<
   T extends keyof HTMLElementTagNameMap = 'div',
 >({
   portalId = DEFAULT_PORTAL_ID,
+  defaultSlot,
   slotKey,
   as: container = 'div' as T,
   children,
@@ -51,7 +56,7 @@ export function InternalPortalSlot<
   userRef,
   ...props
 }: InternalPortalSlotProps<T>) {
-  const store = getPortalStore(portalId)
+  const store = getPortalStore(portalId, defaultSlot)
   useCommittedEffect(store.retain, [store])
   const cleanupRef = useRef<(() => void) | undefined>(undefined)
   const nodeRef = useRef<HTMLElement | null>(null)
