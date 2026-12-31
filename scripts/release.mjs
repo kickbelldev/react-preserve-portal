@@ -205,10 +205,11 @@ if (mode === 'context') {
         failure = error
       }
       // A failed CLI response may still mean a successful publication. Never blindly republish.
-      for (let attempt = 0; attempt < 6; attempt++) {
+      // The registry can take over a minute to show a new version; wait up to 5.
+      for (let attempt = 0; attempt < 31; attempt++) {
         packument = await registry()
         if (packument?.versions?.[metadata.version]) break
-        if (attempt < 5) await setTimeout(10_000)
+        if (attempt < 30) await setTimeout(10_000)
       }
       if (!packument?.versions?.[metadata.version] && failure) throw failure
     }
