@@ -8,3 +8,6 @@ project's MIT license. No external sample-video service is required.
 Both applications import the clip through Vite so their built asset URLs work
 with their configured base paths. The second demo route uses a media fragment
 starting at four seconds to exercise a distinct video source.
+
+`demo.gif` is a recording of the documentation playground, shown at the top of
+the package README. The README links to it on `main`, so npm shows it too.
