@@ -4,7 +4,7 @@
  */
 export function moveNode(node: HTMLElement, target: HTMLElement) {
   if (!node.isConnected || !target.isConnected) {
-    target.appendChild(node)
+    reinsert(node, target)
     return
   }
   // A ShadowRoot tracks its own activeElement, like a Document.
@@ -19,10 +19,20 @@ export function moveNode(node: HTMLElement, target: HTMLElement) {
   const restoreScroll = saveScroll(node)
 
   const moved = moveAtomically(node, target)
-  if (!moved) target.appendChild(node)
+  if (!moved) reinsert(node, target)
   restoreScroll()
   if (!moved) focused?.focus({ preventScroll: true })
   if (restoreSelection) restoreSelection()
+}
+
+/**
+ * WebKit rebuilds a playing video's output, and its sound skips, if the element
+ * has no layout box when the task queued by the removal runs. Lay it out now,
+ * before that task. Browsers with moveBefore do not need this.
+ */
+function reinsert(node: HTMLElement, target: HTMLElement) {
+  target.appendChild(node)
+  if (!('moveBefore' in target)) node.getBoundingClientRect()
 }
 
 function moveAtomically(node: HTMLElement, target: HTMLElement) {

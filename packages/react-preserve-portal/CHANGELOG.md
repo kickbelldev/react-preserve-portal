@@ -4,6 +4,7 @@
 - Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
 - Add `Portal.setSlotKey(key)` to move or hide content outside React components, such as in router callbacks and keyboard shortcuts.
 - Restore focus and scroll positions inside the content after a move in browsers without `Element.moveBefore`, such as Safari. Iframes still reload there.
+- Keep the sound of a playing video from skipping or stalling when it moves in Safari, including when a route change replaces the Slot. Safari could rebuild the video output during the move.
 - Restore scroll positions in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
 - Keep the text selection of a focused `contenteditable` editor when it moves, in every browser. `moveBefore` alone collapses it.
 - With `animate`, fade content out over half the duration when `setSlotKey(null)` or `reset()` hides it. It stays connected until the fade ends and ignores pointer input meanwhile. Showing it again continues from the current opacity.
