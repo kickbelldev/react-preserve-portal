@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 }''')
                 expect(page.locator('#mini #note')).to_have_value('edited')
                 assert page.evaluate('original === document.querySelector("#note")')
-                # moveBefore keeps focus and scroll; the fallback restores them.
+                # Kept by moveBefore or restored by the library, depending on the engine.
                 assert page.evaluate('document.activeElement === original')
                 assert page.evaluate('[original.selectionStart, original.selectionEnd]') == [1, 4]
                 assert page.evaluate('document.querySelector("#scroller").scrollTop') == 120

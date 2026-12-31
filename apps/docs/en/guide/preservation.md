@@ -24,7 +24,7 @@ Safari does not support `moveBefore` as of December 2026, so the library reinser
 
 Iframes reload, CSS animations restart, and playback can be interrupted. The library does not call `play()` or `pause()`.
 
-The selection in a focused `contenteditable` editor is restored in every browser, because `moveBefore` collapses it too.
+The selection in a focused `contenteditable` editor is restored in every browser, because `moveBefore` collapses it too. Scroll positions are also restored in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
 
 ## Limits
 

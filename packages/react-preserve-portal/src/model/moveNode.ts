@@ -16,12 +16,12 @@ export function moveNode(node: HTMLElement, target: HTMLElement) {
   // their own.
   const restoreSelection = focused?.isContentEditable && saveSelection(node)
 
-  if (!moveAtomically(node, target)) {
-    const restoreScroll = saveScroll(node)
-    target.appendChild(node)
-    restoreScroll()
-    focused?.focus({ preventScroll: true })
-  }
+  const restoreScroll = saveScroll(node)
+
+  const moved = moveAtomically(node, target)
+  if (!moved) target.appendChild(node)
+  restoreScroll()
+  if (!moved) focused?.focus({ preventScroll: true })
   if (restoreSelection) restoreSelection()
 }
 
@@ -47,7 +47,10 @@ function saveSelection(node: HTMLElement) {
     selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset)
 }
 
-/** Reinsertion scrolls everything inside the container back to the start. */
+/**
+ * Reinsertion scrolls everything inside the container back to the start. So
+ * does moveBefore in some Firefox versions, including 153 ESR.
+ */
 function saveScroll(node: HTMLElement) {
   const scrolled = [node, ...node.querySelectorAll('*')]
     .filter((element) => element.scrollTop || element.scrollLeft)

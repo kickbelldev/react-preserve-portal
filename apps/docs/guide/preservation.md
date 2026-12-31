@@ -24,7 +24,7 @@ description: React 상태, 같은 DOM 노드, 브라우저 상태를 구분하�
 
 iframe은 다시 로드되고, CSS 애니메이션은 처음부터 시작하며, 미디어 재생이 끊길 수 있습니다. 라이브러리가 `play()`나 `pause()`를 호출하지는 않습니다.
 
-포커스된 `contenteditable` 에디터의 텍스트 선택은 `moveBefore`로 옮겨도 풀리므로 모든 브라우저에서 되살립니다.
+포커스된 `contenteditable` 에디터의 텍스트 선택은 `moveBefore`로 옮겨도 풀리므로 모든 브라우저에서 되살립니다. 153 ESR처럼 `moveBefore`가 스크롤을 처음으로 돌리는 Firefox 버전에서도 스크롤 위치를 되살립니다.
 
 ## 한계
 
