@@ -6,6 +6,9 @@
 - Restore focus and scroll positions inside the content after a move in browsers without `Element.moveBefore`, such as Safari. Iframes still reload there.
 - Restore scroll positions in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
 - Keep the text selection of a focused `contenteditable` editor when it moves, in every browser. `moveBefore` alone collapses it.
+- With `animate`, fade content out over half the duration when `setSlotKey(null)` or `reset()` hides it. It stays connected until the fade ends and ignores pointer input meanwhile. Showing it again continues from the current opacity.
+- With `animate`, clip content that becomes taller for its width to the old box at the start of a move, instead of letting it spill over the page.
+- Add `Portal.useSlotKey()` to read only the selected slot, without re-rendering when destinations register or `returnPath` changes. Host no longer re-renders when Slots for other keys register.
 
 ## 0.5.1 (2026-10-29)
 

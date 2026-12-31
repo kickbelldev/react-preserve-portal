@@ -183,6 +183,8 @@ function createPortalStore(portalId: string, defaultSlot?: string) {
       assertLive()
       if (state.slotKey !== null || state.returnPath !== null) {
         // Mounted Slots stay registered so the content can be shown again.
+        if (state.slotKey !== null)
+          beforeSlotChange.forEach((listener) => listener())
         update({ ...state, slotKey: null, returnPath: null })
       }
     },

@@ -1,6 +1,6 @@
 ---
 title: API 레퍼런스
-description: createPortal, Host, Slot, usePortal, setSlotKey, dispose의 타입과 동작을 찾아봅니다.
+description: createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose의 타입과 동작을 찾아봅니다.
 ---
 
 # API 레퍼런스
@@ -13,7 +13,7 @@ description: createPortal, Host, Slot, usePortal, setSlotKey, dispose의 타입�
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
-// 반환값: { id, slots, Host, Slot, usePortal, setSlotKey, dispose }
+// 반환값: { id, slots, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose }
 // Player.Slot의 slotKey: 'main' | 'mini'
 ```
 
@@ -72,7 +72,7 @@ Slot과 콘텐츠 사이에는 Host의 컨테이너가 있습니다. 콘텐츠�
 <Player.Slot slotKey="main" style={{ height: 360 }} />
 ```
 
-`style`은 React 요소의 `style`처럼 동작합니다. 길이가 필요한 속성에서는 숫자가 픽셀이 되고, 커스텀 속성도 쓸 수 있습니다. 값을 바꿔도 같은 컨테이너를 유지하며 콘텐츠를 다시 마운트하지 않습니다. `animate`는 컨테이너의 `transform`과 `opacity`를 사용하므로, 함께 쓸 때 이 두 속성은 콘텐츠에 지정하세요.
+`style`은 React 요소의 `style`처럼 동작합니다. 길이가 필요한 속성에서는 숫자가 픽셀이 되고, 커스텀 속성도 쓸 수 있습니다. 값을 바꿔도 같은 컨테이너를 유지하며 콘텐츠를 다시 마운트하지 않습니다. `animate`는 컨테이너의 `transform`과 `opacity`를 사용하므로, 함께 쓸 때 이 두 속성은 콘텐츠에 지정하세요. `clip-path`도 마찬가지입니다.
 
 ### 이동 애니메이션 {#animate}
 
@@ -91,13 +91,13 @@ Slot과 콘텐츠 사이에는 Host의 컨테이너가 있습니다. 콘텐츠�
 
 성능을 위해 다음 원칙으로 동작합니다.
 
-- **transform과 opacity만 바꿉니다.** 브라우저의 Web Animations API로 실행되므로 컴포지터가 처리하고, 애니메이션 중에 레이아웃을 다시 계산하지 않습니다.
+- **애니메이션 중에 레이아웃을 다시 계산하지 않습니다.** 브라우저의 Web Animations API로 실행하며 `transform`과 `opacity`만 바꿉니다. 모양이 달라질 때는 `clip-path`도 바꿉니다.
 - **이동 전후에 위치를 잽니다.** `setSlotKey` 직전에 화면상의 위치를 기록하고, 옮긴 뒤 화면을 그리기 전에 새 위치를 잽니다. 매 프레임 측정하지 않습니다.
 - **도중에 끊어도 자연스럽습니다.** 애니메이션 중에 다시 옮기면 지금 화면에 보이는 위치에서 이어서 움직입니다.
 - **꺼져 있으면 비용이 없습니다.** `animate`가 없으면 위치를 재지 않습니다.
 - **모션 줄이기 설정을 따릅니다.** `prefers-reduced-motion: reduce`이면 애니메이션하지 않습니다.
 
-기본 시간은 450ms이고 easing은 끝에서 살짝 넘어갔다 돌아오는 `cubic-bezier(.2,.9,.3,1.08)`입니다. 숨김(`null`)에서 다시 나타날 때는 설정한 시간의 절반으로 페이드인합니다. 숨겨진 부모 안에 있어 크기가 0인 위치에서는 애니메이션하지 않습니다. 크기가 다른 슬롯 사이에서는 글자와 영상이 찌그러지지 않도록 가로·세로를 같은 비율로 키우거나 줄입니다.
+기본 시간은 450ms이고 easing은 끝에서 살짝 넘어갔다 돌아오는 `cubic-bezier(.2,.9,.3,1.08)`입니다. 숨김(`null`)에서 다시 나타날 때는 설정한 시간의 절반으로 페이드인합니다. 0.6.0부터는 숨길 때도 같은 시간 동안 페이드아웃합니다. 끝날 때까지 콘텐츠는 문서에 남아 있고 클릭을 받지 않으며, 도중에 다시 표시하면 지금 투명도에서 이어집니다. `slotKey`는 바로 `null`이 되므로 `null`일 때 미디어를 멈추는 코드는 늦어지지 않습니다. `animate`가 없거나 선택한 Slot 자체가 사라지면 바로 제거합니다. 숨겨진 부모 안에 있어 크기가 0인 위치에서는 애니메이션하지 않습니다. 크기가 다른 슬롯 사이에서는 글자와 영상이 찌그러지지 않도록 너비에 맞춰 가로·세로를 같은 비율로 키우거나 줄입니다. 너비에 비해 높이가 커지면 이전 자리를 넘는 부분은 움직이면서 드러납니다(0.6.0부터). 반대로 높이가 작아지면 이동을 시작할 때 높이가 바로 바뀝니다.
 
 ## `Slot`
 
@@ -175,6 +175,14 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 ```
 
 같은 요소를 다시 등록해도 각 등록에는 고유한 소유권이 있습니다. 반환된 정리 함수는 자신이 만든 등록만 제거하며, 다른 등록은 유지합니다. 뒤에 등록된 대체 요소를 실수로 지우지 않도록 수동 `unregisterTarget`보다 이 방식을 권장합니다. 목적지는 Host와 같은 문서에 있어야 하며 포털 컨테이너 자신이나 자손일 수 없습니다. 다른 문서로의 adoption과 순환 이동은 DOM을 변경하기 전에 라이브러리가 거부합니다.
+
+## `useSlotKey()` {#use-slot-key}
+
+```tsx
+const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
+```
+
+0.6.0부터 사용할 수 있습니다. 어떤 슬롯이 선택됐는지만 필요한 컴포넌트에서 사용하세요. `usePortal()`은 전체 상태를 구독하므로 Slot이 등록되거나 `returnPath`가 바뀔 때도 다시 렌더링합니다. 줄마다 Slot을 마운트하는 목록에서는 이 횟수가 늘어납니다. `useSlotKey()`는 선택이 바뀔 때만 다시 렌더링합니다. 콘텐츠를 옮기기도 한다면 [`setSlotKey`](#set-slot-key)와 함께 쓰세요.
 
 ## `setSlotKey(key)` {#set-slot-key}
 
