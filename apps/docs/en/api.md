@@ -72,7 +72,7 @@ Host's container sits between the Slot and your content. Content with `height: 1
 <Player.Slot slotKey="main" style={{ height: 360 }} />
 ```
 
-`style` works as it does on a React element: numbers become pixels where a length is needed, and custom properties are supported. Updates keep the same container and do not remount the content. With `animate`, put your own `transform` or `opacity` on the content, because the animation sets both on the container.
+`style` works as it does on a React element: numbers become pixels where a length is needed, and custom properties are supported. Updates keep the same container and do not remount the content. With `animate`, put your own `transform` or `opacity` on the content, because the animation sets both on the container. The same applies to `clip-path`.
 
 ### Move animation {#animate}
 
@@ -91,13 +91,13 @@ With `animate`, the Host animates its container from the old position to the new
 
 It follows these rules to stay fast:
 
-- **Only transform and opacity change.** The animation runs through the Web Animations API, so the compositor handles it and layout is not recalculated while it plays.
+- **No layout while it plays.** The animation runs through the Web Animations API and changes only `transform`, `opacity` and, when the shape changes, `clip-path`.
 - **Measure at move boundaries.** The on-screen box is recorded just before `setSlotKey`, and the new box is measured after the move, before the browser paints. No measurements run on every frame.
 - **Interruptible.** Moving again mid-animation continues from where the content currently appears.
 - **Free when off.** Without `animate`, nothing is measured.
 - **Respects reduced motion.** With `prefers-reduced-motion: reduce`, nothing animates.
 
-The default duration is 450 ms with a slight-overshoot `cubic-bezier(.2,.9,.3,1.08)` easing. Content that reappears after hiding (`null`) fades in over half the configured duration. Moves from a zero-size box (inside a hidden parent) are not animated. Between slots of different sizes, the content scales uniformly so text and video are not distorted.
+The default duration is 450 ms with a slight-overshoot `cubic-bezier(.2,.9,.3,1.08)` easing. Content that reappears after hiding (`null`) fades in over half the configured duration. From 0.6.0, hiding fades out over the same time: the content stays connected until the fade ends, ignores clicks, and continues from its current opacity if shown again. `slotKey` becomes `null` at once, so pausing media on `null` is not delayed. Without `animate`, or when the selected Slot itself unmounts, the content is removed immediately. Moves from a zero-size box (inside a hidden parent) are not animated. Between slots of different sizes, the content scales uniformly to match the width, so text and video are not distorted. If the content becomes taller for its width, the part that did not fit the old box is revealed as it moves (from 0.6.0). If it becomes shorter, its height changes at the start of the move.
 
 ## `Slot`
 

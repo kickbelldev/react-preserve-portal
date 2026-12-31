@@ -3,6 +3,8 @@
 - Add `createPortal({ defaultSlot })` to show content in a slot from the start, without an Effect that calls `setSlotKey`. Without it, content still starts hidden. `reset()` still hides the content.
 - Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
 - Add `Portal.setSlotKey(key)` to move or hide content outside React components, such as in router callbacks and keyboard shortcuts.
+- With `animate`, fade content out over half the duration when `setSlotKey(null)` or `reset()` hides it. It stays connected until the fade ends and ignores pointer input meanwhile. Showing it again continues from the current opacity.
+- With `animate`, clip content that becomes taller for its width to the old box at the start of a move, instead of letting it spill over the page.
 
 ## 0.5.1 (2026-10-29)
 

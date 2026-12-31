@@ -128,6 +128,15 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             assert page.evaluate('portalAnimations.at(-1).playState') == 'idle'
             page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
             assert page.evaluate('portalAnimations.at(-1).playState') == 'running'
+            # Hiding fades out first; showing again in time keeps the content.
+            page.evaluate('portalFixture.move(null)')
+            assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'none'
+            page.evaluate('portalFixture.move("main")')
+            assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'auto'
+            page.evaluate('portalFixture.setAnimation({duration: 100}); portalFixture.move(null)')
+            page.wait_for_function('!original.isConnected')
+            page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
+            assert page.evaluate('original === document.querySelector("#main #note")')
             page.evaluate('portalFixture.unmount()')
             assert page.evaluate('portalAnimations.every(animation => animation.playState === "idle")')
             assert page.evaluate('portalFixture.dispose()') is True

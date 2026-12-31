@@ -7,7 +7,10 @@ import { createPortal } from './createPortal'
 
 type Keyframes = Keyframe[]
 let animate: ReturnType<typeof vi.fn>
-let animations: { cancel: ReturnType<typeof vi.fn> }[]
+let animations: {
+  cancel: ReturnType<typeof vi.fn>
+  onfinish?: () => void
+}[]
 
 beforeEach(() => {
   animations = []
@@ -225,6 +228,84 @@ describe('Host animate', () => {
       duration: 300,
       easing: 'ease-in-out',
     })
+  })
+
+  it('clips content that is taller for its width to the old box', () => {
+    const Portal = createPortal({
+      id: 'animate-clip',
+      slots: ['wide', 'tall'],
+      defaultSlot: 'wide',
+    })
+    render(
+      <>
+        <Portal.Host animate>content</Portal.Host>
+        <Portal.Slot slotKey="wide" data-rect="0,0,400,100" />
+        <Portal.Slot slotKey="tall" data-rect="0,0,200,300" />
+      </>,
+    )
+    act(() => Portal.setSlotKey('tall'))
+    // At scale 2 the old 100px box shows 50px of the new 300px content.
+    const [from, to] = animate.mock.calls[0][0] as Keyframes
+    expect(from.clipPath).toBe('inset(-100vmax -100vmax 250px)')
+    expect(to.clipPath).toBe('inset(-100vmax -100vmax 0px)')
+
+    // Content that is shorter for its width has nothing to clip.
+    act(() => Portal.setSlotKey('wide'))
+    expect((animate.mock.calls[1][0] as Keyframes)[0].clipPath).toBeUndefined()
+  })
+
+  it.each(['setSlotKey', 'reset'] as const)(
+    'fades out with %s, then removes the content',
+    (action) => {
+      const { actions } = setup(`animate-hide-${action}`, { duration: 300 })
+      act(() => actions().setSlotKey('a'))
+      const content = screen.getByTestId('content')
+      act(() =>
+        action === 'reset' ? actions().reset() : actions().setSlotKey(null),
+      )
+      expect(actions().slotKey).toBeNull()
+      expect(screen.getByTestId('a')).toContainElement(content)
+      const [frames, timing] = animate.mock.calls[1]
+      expect(frames[0]).toMatchObject({ pointerEvents: 'none' })
+      expect(frames[1]).toMatchObject({ opacity: 0 })
+      expect(timing).toEqual({ duration: 150, fill: 'forwards' })
+
+      act(() => animations[1].onfinish!())
+      expect(content.isConnected).toBe(false)
+      expect(animations[1].cancel).toHaveBeenCalled()
+    },
+  )
+
+  it('keeps fading while Host re-renders and stops when shown again', () => {
+    const { actions, setAnimate } = setup('animate-hide-again', true)
+    act(() => actions().setSlotKey('a'))
+    const content = screen.getByTestId('content')
+    act(() => actions().setSlotKey(null))
+    setAnimate({ duration: 200 })
+    expect(content.isConnected).toBe(true)
+    expect(animations[1].cancel).not.toHaveBeenCalled()
+
+    act(() => actions().setSlotKey('a'))
+    expect(animations[1].cancel).toHaveBeenCalled()
+    // A finish event that was already queued must not remove shown content.
+    act(() => animations[1].onfinish!())
+    expect(screen.getByTestId('a')).toContainElement(content)
+  })
+
+  it('hides at once when animate turns off, or Host or its Slot unmounts', () => {
+    const { actions, setAnimate, view } = setup('animate-hide-off', true)
+    act(() => actions().setSlotKey('a'))
+    const content = screen.getByTestId('content')
+    act(() => actions().setSlotKey(null))
+    setAnimate(false)
+    expect(content.isConnected).toBe(false)
+
+    setAnimate(true)
+    act(() => actions().setSlotKey('a'))
+    act(() => actions().setSlotKey(null))
+    expect(content.isConnected).toBe(true)
+    view.unmount()
+    expect(content.isConnected).toBe(false)
   })
 
   it('skips moves from a hidden (zero-size) box', () => {

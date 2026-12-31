@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const limit = Number(process.argv[2] ?? 2560)
+const limit = Number(process.argv[2] ?? 3072)
 // esbuild is not hoisted; resolve it from Vite's real (pnpm) location.
 const { build } = createRequire(
   realpathSync(resolve(root, 'node_modules/vite/package.json')),
