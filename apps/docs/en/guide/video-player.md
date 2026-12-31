@@ -17,11 +17,15 @@ This example uses the browser's native `controls`, so it needs no separate playb
 import { useEffect, useRef } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
-const Player = createPortal({ id: 'video-player', slots: ['main', 'mini'] })
+const Player = createPortal({
+  id: 'video-player',
+  slots: ['main', 'mini'],
+  defaultSlot: 'main',
+})
 
 function Video({ src }: { src: string }) {
   const video = useRef<HTMLVideoElement>(null)
-  const { slotKey } = Player.usePortal()
+  const slotKey = Player.useSlotKey()
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -42,7 +46,6 @@ function Video({ src }: { src: string }) {
 
 export default function App() {
   const { slotKey, setSlotKey, reset } = Player.usePortal()
-  useEffect(() => setSlotKey('main'), [setSlotKey])
 
   return (
     <main>

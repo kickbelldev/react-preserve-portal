@@ -33,10 +33,14 @@ In a React Server Component framework such as Next.js, put the example behind a
 `'use client'` boundary. Define the portal once outside component render.
 
 ```tsx [App.tsx]
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
-const Panel = createPortal({ id: 'editor', slots: ['main', 'mini'] })
+const Panel = createPortal({
+  id: 'editor',
+  slots: ['main', 'mini'],
+  defaultSlot: 'main',
+})
 
 function Editor() {
   const [count, setCount] = useState(0)
@@ -50,7 +54,6 @@ function Editor() {
 
 export default function App() {
   const { setSlotKey } = Panel.usePortal()
-  useEffect(() => setSlotKey('main'), [setSlotKey])
 
   return (
     <main>
@@ -85,25 +88,17 @@ export default function App() {
 | `Panel.Slot`        | An empty destination. Put headings and placeholders beside it, not inside it. |
 | `Panel.usePortal()` | Select a destination with `setSlotKey(key)` or hide it with `null`.           |
 
-The initial key is `null`; the Effect selects `main` after mounting. The default
+`defaultSlot` selects `main` from the start; without it, content starts hidden. The default
 Host can mount content before its container connects to the document. Use
 `mountWhen="connected"` when initial measurements or autofocus need a connected
-element. Give independent portals distinct, stable IDs. Style the content or
-Slot; Host does not forward general HTML attributes or refs.
+element. Give independent portals distinct, stable IDs. Host accepts
+`className` and `style`, but no other HTML attributes or refs.
 
-### Coming in 0.6.0
-
-These options are on `main` and not yet published to npm:
+### More options
 
 ```tsx
-const Panel = createPortal({
-  id: 'editor',
-  slots: ['main', 'mini'],
-  defaultSlot: 'main', // Start visible, without the Effect above.
-})
-
 // Style the container around the content, e.g. to fill a Slot's height.
-<Panel.Host className="panel" style={{ height: '100%' }}>
+;<Panel.Host className="panel" style={{ height: '100%' }}>
   <Editor />
 </Panel.Host>
 
@@ -116,13 +111,13 @@ const slotKey = Panel.useSlotKey()
 
 ## Preservation limits
 
-| Situation                                                                          | Behavior                                                                                                      |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Moving between Slots with the same mounted Host                                    | DOM nodes and React component state are preserved.                                                            |
-| Connected moves where `Element.moveBefore` is available and succeeds               | The browser can preserve state such as playback, iframe documents and focus.                                  |
-| Connected moves without `moveBefore` (Safari)                                      | From 0.6.0, the library restores focus and scroll positions. Iframes reload, and playback can be interrupted. |
-| Hiding with `null`, or removing a destination                                      | DOM identity remains, but browser-managed state may reset. Uninterrupted playback is not guaranteed.          |
-| Unmounting Host, changing its React key, or replacing the content's component type | Normal React unmount/remount rules apply; preservation ends.                                                  |
+| Situation                                                                          | Behavior                                                                                             |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Moving between Slots with the same mounted Host                                    | DOM nodes and React component state are preserved.                                                   |
+| Connected moves where `Element.moveBefore` is available and succeeds               | The browser can preserve state such as playback, iframe documents and focus.                         |
+| Connected moves without `moveBefore` (Safari)                                      | The library restores focus and scroll positions. Iframes reload, and playback can be interrupted.    |
+| Hiding with `null`, or removing a destination                                      | DOM identity remains, but browser-managed state may reset. Uninterrupted playback is not guaranteed. |
+| Unmounting Host, changing its React key, or replacing the content's component type | Normal React unmount/remount rules apply; preservation ends.                                         |
 
 Hiding with `setSlotKey(null)` or `reset()` keeps the React subtree mounted;
 Effects and timers continue. Pause media explicitly when closing it. Outer
@@ -137,21 +132,18 @@ Host content is **client-only**: Host emits no server HTML and mounts after
 hydration. Keep essential server-visible content outside Host. See the
 [SSR guide](https://kickbelldev.github.io/react-preserve-portal/en/guide/ssr.html).
 
-## Version 0.5.1
+## Version 0.6.0
 
-This README describes the released **0.5.1** API.
+This README describes the **0.6.0** API. Existing 0.5.x code keeps working.
 
-- Optional `Host animate` / `PortalAnimation` adds move animation; it is off by default.
-- `Slot ref` exposes the destination element on React 18 and 19.
-- `usePortal()` keeps the same result object until the portal snapshot changes.
-- **Upgrading from 0.4.x:** removing the newest same-key destination now restores
-  the most recent remaining registration. Call `setSlotKey(null)` or `reset()` to
-  hide instead. `unregisterTarget(key)` still clears all registrations for that key.
-
-  0.5.1 is a patch for 0.5.0 with no API changes: returned callback-ref cleanup
-  functions are honored, content stays mounted when the browser rejects animation
-  options, and running animations are cancelled when `animate` turns off or Host
-  unmounts. Upgrade from 0.5.0 without code changes.
+- `createPortal({ defaultSlot })` shows content from the start, without an Effect.
+- `Host` accepts `className` and `style` for the container around the content.
+- `Portal.setSlotKey()` moves content outside React components, and
+  `Portal.useSlotKey()` reads only the selected slot.
+- Focus and scroll positions survive moves in browsers without `moveBefore`, such
+  as Safari. The selection of a `contenteditable` editor survives in every browser.
+- **With `animate`, hiding now fades out.** The content stays connected until the
+  fade ends. Turn `animate` off before hiding if it must be removed at once.
 
 Existing `Host node`, `mountWhen`, hook actions and `dispose()` remain supported.
 Read the migration guide before upgrading from older versions.
@@ -164,7 +156,7 @@ Read the migration guide before upgrading from older versions.
 | Video and routing                    | [Video](https://kickbelldev.github.io/react-preserve-portal/en/guide/video-player.html) · [Routing](https://kickbelldev.github.io/react-preserve-portal/en/guide/routing.html) | [비디오](https://kickbelldev.github.io/react-preserve-portal/guide/video-player.html) · [라우팅](https://kickbelldev.github.io/react-preserve-portal/guide/routing.html) |
 | Lifecycle, ownership and disposal    | [Lifecycle](https://kickbelldev.github.io/react-preserve-portal/en/guide/lifecycle-safety.html)                                                                                | [수명과 소유권](https://kickbelldev.github.io/react-preserve-portal/guide/lifecycle-safety.html)                                                                         |
 | Browser APIs and alternatives        | [Browser APIs](https://kickbelldev.github.io/react-preserve-portal/en/guide/web-platform.html)                                                                                 | [브라우저 API](https://kickbelldev.github.io/react-preserve-portal/guide/web-platform.html)                                                                              |
-| Migration from 0.4.x / 0.3.x / 0.2.x | [Migration](https://kickbelldev.github.io/react-preserve-portal/en/migration.html)                                                                                             | [마이그레이션](https://kickbelldev.github.io/react-preserve-portal/migration.html)                                                                                       |
+| Migration from 0.5.x / 0.4.x / 0.3.x | [Migration](https://kickbelldev.github.io/react-preserve-portal/en/migration.html)                                                                                             | [마이그레이션](https://kickbelldev.github.io/react-preserve-portal/migration.html)                                                                                       |
 
 [CHANGELOG](https://github.com/kickbelldev/react-preserve-portal/blob/main/packages/react-preserve-portal/CHANGELOG.md)
 records released changes. [CONTRIBUTING](https://github.com/kickbelldev/react-preserve-portal/blob/main/CONTRIBUTING.md)

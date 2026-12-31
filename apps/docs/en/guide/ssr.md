@@ -14,14 +14,15 @@ In React Server Component frameworks, put the factory and code using the portal 
 ```tsx [ClientPanel.tsx]
 'use client'
 
-import { useEffect } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
-const Panel = createPortal({ id: 'persistent-panel', slots: ['main'] })
+const Panel = createPortal({
+  id: 'persistent-panel',
+  slots: ['main'],
+  defaultSlot: 'main',
+})
 
 export function ClientPanel() {
-  const { setSlotKey } = Panel.usePortal()
-  useEffect(() => setSlotKey('main'), [setSlotKey])
   return (
     <>
       <Panel.Host>

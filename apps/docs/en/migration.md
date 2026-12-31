@@ -1,9 +1,20 @@
 ---
-title: Migrating to 0.5
-description: Review the 0.5.0 APIs and overlapping-slot recovery behavior, with migration notes for earlier versions.
+title: Migrating to 0.6
+description: Review the 0.6.0 APIs and the new fade-out when hiding, with migration notes for earlier versions.
 ---
 
-# Migrating to 0.5
+# Migrating to 0.6
+
+## From 0.5.x to 0.6.0
+
+Existing calls keep working, and requirements are unchanged. If you use `Host animate`, check the change to hiding below.
+
+- [`defaultSlot`](./api#default-slot) replaces the Effect that calls `setSlotKey('main')` after mounting. Keep the Effect if the first slot depends on props or the URL.
+- [`Host className` and `style`](./api#fill-slot) style the container around your content, for example to fill a Slot's height.
+- [`Player.setSlotKey()`](./api#set-slot-key) moves content outside React components. [`Player.useSlotKey()`](./api#use-slot-key) reads the selection without re-rendering for other changes.
+- Focus, scroll positions and editor selections are [restored after a move](./guide/preservation#without-movebefore) where the browser drops them. The focused element can receive another `focus` event in browsers without `moveBefore`.
+
+**With `animate`, hiding now fades out.** `setSlotKey(null)` and `reset()` used to remove the content at once. The content now stays connected until the fade ends, for half the configured duration. `slotKey` still becomes `null` immediately. If your code or tests expect the element to leave the document right away, wait for the fade or leave `animate` off. Without `animate`, hiding is unchanged.
 
 ## From 0.4.x to 0.5.0
 
