@@ -1,17 +1,17 @@
 ---
-title: 비디오 플레이어
-description: 본문과 미니플레이어가 하나의 video 요소를 공유하고, 닫을 때 명시적으로 일시정지합니다.
+title: Video player
+description: Share one video element between a full player and a mini player, with explicit pause on close.
 ---
 
-# 비디오 플레이어
+# Video player
 
-Host에 `<video>` 하나를 넣고, 메인 화면과 미니플레이어에 Slot을 하나씩 둡니다. 라이브러리는 플레이어를 옮기기만 합니다. 재생, 일시정지, 닫기는 앱에서 정합니다.
+Put one `<video>` in Host, and one Slot each for the full view and the mini player. The library moves the player. Playing, pausing and closing stay in your hands.
 
-## 전체 예제
+## A complete example
 
-[패키지를 설치](./quick-start)하고, `/video.mp4`에 영상을 두거나 `src`를 원하는 URL로 바꾸세요. Vite 앱이라면 `public/video.mp4`에 파일을 두면 됩니다.
+[Install the package](./quick-start), then put a video at `/video.mp4` or change `src` to your own URL. In a Vite app, that file is `public/video.mp4`.
 
-영상을 재생한 뒤 **미니로**를 눌러 보세요.
+Play the video, then select **Show in mini**.
 
 ```tsx [App.tsx]
 import { useEffect, useRef } from 'react'
@@ -38,7 +38,7 @@ function Video({ src }: { src: string }) {
       controls
       playsInline
       preload="metadata"
-      aria-label="예제 영상"
+      aria-label="Example video"
       style={{ display: 'block', width: '100%' }}
     />
   )
@@ -53,14 +53,14 @@ export default function App() {
         <Video src="/video.mp4" />
       </Player.Host>
 
-      <h1>영상 보기</h1>
+      <h1>Watch</h1>
       <Player.Slot slotKey="main" style={{ maxWidth: 720, minHeight: 180 }} />
-      <button onClick={() => setSlotKey('main')}>메인으로</button>
-      <button onClick={() => setSlotKey('mini')}>미니로</button>
+      <button onClick={() => setSlotKey('main')}>Show in main</button>
+      <button onClick={() => setSlotKey('mini')}>Show in mini</button>
 
       <aside
         hidden={slotKey !== 'mini'}
-        aria-label="미니플레이어"
+        aria-label="Mini player"
         style={{
           position: 'fixed',
           right: 16,
@@ -69,34 +69,34 @@ export default function App() {
         }}
       >
         <Player.Slot slotKey="mini" />
-        <button onClick={() => setSlotKey('main')}>메인으로 돌아가기</button>
-        <button onClick={reset}>플레이어 닫기</button>
+        <button onClick={() => setSlotKey('main')}>Return to main</button>
+        <button onClick={reset}>Close player</button>
       </aside>
     </main>
   )
 }
 ```
 
-## 두 Slot을 모두 마운트해 두기
+## Keep both Slots mounted
 
-미니플레이어는 `hidden`으로 숨기므로 Slot이 화면에서 제거되지 않습니다. 메인 Slot도 그대로 있습니다. 화면에 있는 두 Slot 사이로 옮길 때 재생을 포함해 가장 많은 것이 유지됩니다.
+The mini player uses `hidden`, which hides it without removing its Slot from the page. The main Slot stays too. A move between two Slots on the page keeps the most, including playback.
 
-`mountWhen="connected"`는 첫 Slot이 화면에 붙은 뒤 영상을 마운트합니다. 이후의 이동에는 영향이 없습니다.
+`mountWhen="connected"` waits until the first Slot is on the page before it mounts the video. It does not affect later moves.
 
-## 닫았다가 다시 열기
+## Closing and reopening
 
-닫기 버튼은 `reset()`을 호출해 영상을 숨깁니다. `Video` 컴포넌트는 `slotKey === null`을 보고 일시정지합니다. **메인으로**를 누르면 같은 영상이 멈춘 위치 그대로 다시 나타나고, 재생 버튼을 누르면 이어집니다.
+**Close player** calls `reset()`, which hides the video. The `Video` component sees `slotKey === null` and pauses. **Show in main** brings the same video back at the same position, and the viewer presses Play to continue.
 
-라이브러리가 대신 일시정지하지는 않습니다. 이 Effect가 없으면 닫은 영상의 소리가 계속 날 수 있습니다.
+The library never pauses for you. Without that effect, a closed video could keep playing its sound.
 
-## 컨트롤을 직접 만든다면
+## If you build your own controls
 
-영상의 `play`, `pause`, `ended` 이벤트를 기준으로 상태를 표시하고, `play()`가 거부되는 경우를 처리하세요. [문제 해결](./troubleshooting#playback-state)에서 설명합니다.
+Use the video's `play`, `pause` and `ended` events as the source of truth, and handle a rejected `play()`. See [troubleshooting](./troubleshooting#playback-controls-disagree-with-the-video).
 
-## 알아둘 점
+## What to expect
 
-- **옮겨도** 영상은 계속 재생됩니다. 오래된 브라우저에서는 끊길 수 있으니 재생 버튼을 항상 남겨 두세요. [무엇이 유지되나요?](./preservation#preserved-state)를 참고하세요.
-- **숨기면** 재생이 끊길 수 있습니다.
-- **`src`를 바꾸면** 같은 요소여도 다른 영상을 불러옵니다.
+- **Moving** keeps the video playing. Older browsers can still interrupt it, so always leave a way to press Play. See [what survives](./preservation#what-survives).
+- **Hiding** can interrupt playback.
+- **Changing `src`** loads a different video, even in the same element.
 
-[인터랙티브 예제](../playground)에서 직접 옮겨 보거나, [라우팅](./routing)에서 URL에 따라 슬롯을 정하는 방법을 읽어보세요.
+Try the [playground](../playground), or continue with [routing](./routing) to choose the slot from the URL.

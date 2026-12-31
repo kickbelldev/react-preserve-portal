@@ -12,6 +12,11 @@ import { flushSync } from 'react-dom'
 import { exampleVideoSource } from '../../../../assets/media/source'
 import poster from '../../../../assets/media/portal-reel.webp?url'
 import { createPortal } from '@charley-kim/react-preserve-portal'
+import type { LocaleKey } from '../locales'
+import {
+  playgroundMessages,
+  type PlaygroundMessages,
+} from './playground-messages'
 
 const Demo = createPortal({
   id: 'documentation-playground',
@@ -104,7 +109,13 @@ function formatTime(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-function PreservedCard({ ko, autoPlay }: { ko: boolean; autoPlay: boolean }) {
+function PreservedCard({
+  text,
+  autoPlay,
+}: {
+  text: PlaygroundMessages
+  autoPlay: boolean
+}) {
   const { slotKey } = Demo.usePortal()
   const [count, setCount] = useState(0)
   const [lastSlot, setLastSlot] = useState(slotKey)
@@ -168,11 +179,7 @@ function PreservedCard({ ko, autoPlay }: { ko: boolean; autoPlay: boolean }) {
           loop
           playsInline
           preload="metadata"
-          aria-label={
-            ko
-              ? '타임코드가 흐르는 예제 영상'
-              : 'Example video with a running timecode'
-          }
+          aria-label={text.video}
           onPlay={(event) => {
             setPlaying(!event.currentTarget.paused)
             setPlaybackError(false)
@@ -188,9 +195,7 @@ function PreservedCard({ ko, autoPlay }: { ko: boolean; autoPlay: boolean }) {
           <button
             className="demo-play"
             onClick={togglePlay}
-            aria-label={
-              playing ? (ko ? '일시정지' : 'Pause') : ko ? '재생' : 'Play'
-            }
+            aria-label={playing ? text.pause : text.play}
           >
             {playing ? icons.pause : icons.play}
           </button>
@@ -202,43 +207,23 @@ function PreservedCard({ ko, autoPlay }: { ko: boolean; autoPlay: boolean }) {
       <div className="demo-body">
         {playbackError && (
           <p role="status" data-testid="playback-error">
-            {ko
-              ? '재생할 수 없습니다. 재생 버튼으로 다시 시도해 주세요.'
-              : 'Playback failed. Use Play to try again.'}
+            {text.playbackFailed}
           </p>
         )}
         <div className="demo-card-top">
           <span className="demo-dot" />
-          <span className="demo-card-label">
-            {ko ? '상태와 DOM이 그대로예요' : 'State and DOM are kept'}
-          </span>
-          <span className="demo-chip">
-            {ko
-              ? `이동 ${moves}회`
-              : `${moves} ${moves === 1 ? 'move' : 'moves'}`}
-          </span>
+          <span className="demo-card-label">{text.kept}</span>
+          <span className="demo-chip">{text.moves(moves)}</span>
         </div>
-        <label htmlFor={id}>
-          {ko ? '이 메모는 이동해도 그대로' : 'A note that moves with you'}
-        </label>
-        <input
-          id={id}
-          data-testid="preserved-input"
-          defaultValue={
-            ko
-              ? '여기에 입력하고 이동해 보세요'
-              : 'Type something, then move me'
-          }
-        />
+        <label htmlFor={id}>{text.noteLabel}</label>
+        <input id={id} data-testid="preserved-input" defaultValue={text.note} />
         <div className="demo-card-bottom">
-          <span>{ko ? 'React 상태' : 'React state'}</span>
+          <span>{text.reactState}</span>
           <button
             className="demo-counter"
             data-testid="increment"
             onClick={() => setCount(count + 1)}
-            aria-label={
-              ko ? `카운터 증가: ${count}` : `Increment counter: ${count}`
-            }
+            aria-label={text.increment(count)}
           >
             + <strong>{count}</strong>
           </button>
@@ -248,7 +233,7 @@ function PreservedCard({ ko, autoPlay }: { ko: boolean; autoPlay: boolean }) {
   )
 }
 
-function Playground({ ko }: { ko: boolean }) {
+function Playground({ text }: { text: PlaygroundMessages }) {
   const { slotKey, setSlotKey, reset } = Demo.usePortal()
   // FLIP is the default; View Transition is the browser-native alternative.
   const [animation, setAnimation] = useState<'flip' | 'view' | 'none'>('flip')
@@ -281,12 +266,8 @@ function Playground({ ko }: { ko: boolean }) {
     }
   }
 
-  const empty = ko ? '비어 있음' : 'Empty'
-
   return (
-    <section
-      aria-label={ko ? '포털 상태 보존 예제' : 'Portal preservation example'}
-    >
+    <section aria-label={text.region}>
       <div className="demo-toolbar">
         <span className="demo-eyebrow">
           <span className="demo-live" />
@@ -295,25 +276,15 @@ function Playground({ ko }: { ko: boolean }) {
         <span
           className="demo-capability"
           data-native={nativeMove}
-          title={
-            ko
-              ? '연결된 슬롯 사이의 이동에 사용하는 브라우저 API'
-              : 'Browser API used for moves between connected slots'
-          }
+          title={text.capabilityHint}
         >
           {nativeMove ? icons.check : icons.info}
-          {nativeMove
-            ? ko
-              ? 'moveBefore 지원 브라우저'
-              : 'moveBefore supported'
-            : ko
-              ? 'appendChild 폴백'
-              : 'appendChild fallback'}
+          {nativeMove ? text.moveBefore : text.appendChild}
         </span>
       </div>
       {/* The library animates the container on setSlotKey (FLIP). */}
       <Demo.Host mountWhen="connected" animate={animation === 'flip'}>
-        <PreservedCard ko={ko} autoPlay={!reducedMotion} />
+        <PreservedCard text={text} autoPlay={!reducedMotion} />
       </Demo.Host>
       <div className="demo-destinations">
         <div className="demo-destination" data-active={slotKey === 'main'}>
@@ -324,13 +295,13 @@ function Playground({ ko }: { ko: boolean }) {
             <span className="demo-url">/watch/reel</span>
           </div>
           <div className="demo-slot-label">
-            <span>{ko ? '메인 화면' : 'Main view'}</span>
+            <span>{text.mainView}</span>
             <code>slotKey="main"</code>
           </div>
           <Demo.Slot
             slotKey="main"
             className="demo-slot"
-            data-empty={empty}
+            data-empty={text.empty}
             data-testid="main-slot"
           />
         </div>
@@ -350,13 +321,13 @@ function Playground({ ko }: { ko: boolean }) {
             <span />
           </div>
           <div className="demo-slot-label">
-            <span>{ko ? '미니 플레이어' : 'Mini player'}</span>
+            <span>{text.miniPlayer}</span>
             <code>slotKey="mini"</code>
           </div>
           <Demo.Slot
             slotKey="mini"
             className="demo-slot"
-            data-empty={empty}
+            data-empty={text.empty}
             data-testid="mini-slot"
           />
         </div>
@@ -365,7 +336,7 @@ function Playground({ ko }: { ko: boolean }) {
         <div
           className="demo-segmented"
           role="group"
-          aria-label={ko ? '목적지 선택' : 'Choose a destination'}
+          aria-label={text.destination}
         >
           <button
             data-testid="to-main"
@@ -373,7 +344,7 @@ function Playground({ ko }: { ko: boolean }) {
             onClick={() => move('main')}
           >
             {icons.main}
-            {ko ? '메인으로' : 'Move to main'}
+            {text.toMain}
           </button>
           <button
             data-testid="to-mini"
@@ -381,7 +352,7 @@ function Playground({ ko }: { ko: boolean }) {
             onClick={() => move('mini')}
           >
             {icons.mini}
-            {ko ? '미니로' : 'Move to mini'}
+            {text.toMini}
           </button>
           <button
             data-testid="hide"
@@ -389,7 +360,7 @@ function Playground({ ko }: { ko: boolean }) {
             onClick={() => move(null)}
           >
             {icons.hide}
-            {ko ? '숨기기' : 'Hide'}
+            {text.hide}
           </button>
         </div>
         <button className="demo-reset" data-testid="reset" onClick={reset}>
@@ -412,7 +383,7 @@ function Playground({ ko }: { ko: boolean }) {
               }
             />
             <span className="demo-switch-track" aria-hidden="true" />
-            {ko ? '이동 애니메이션 (FLIP)' : 'Move animation (FLIP)'}
+            {text.flip}
           </label>
           <label className="demo-switch">
             <input
@@ -428,20 +399,16 @@ function Playground({ ko }: { ko: boolean }) {
           </label>
         </div>
       </div>
-      <p className="demo-hint">
-        {ko
-          ? '숨기기와 reset()은 영상을 일시정지합니다. 돌아온 뒤 재생 버튼을 눌러 이어 보세요. 메모와 카운터는 유지됩니다.'
-          : 'Hide and reset() pause the video. Press Play after bringing it back. The note and counter stay intact.'}
-      </p>
+      <p className="demo-hint">{text.hint}</p>
     </section>
   )
 }
 
-export function mountPlayground(element: HTMLElement, ko: boolean) {
+export function mountPlayground(element: HTMLElement, locale: LocaleKey) {
   const root = createRoot(element)
   root.render(
     <StrictMode>
-      <Playground ko={ko} />
+      <Playground text={playgroundMessages[locale]} />
     </StrictMode>,
   )
   return () => root.unmount()

@@ -16,6 +16,20 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 OUTPUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPOSITORY / 'dist/apps/docs'
 BASE = 'https://kickbelldev.github.io/react-preserve-portal/'
 IMAGE = BASE + 'social-card.png'
+# URL prefix: (document language, Open Graph locale). English is at the root.
+LOCALES = {
+    '': ('en', 'en_US'),
+    'ko/': ('ko-KR', 'ko_KR'),
+    'ja/': ('ja', 'ja_JP'),
+    'zh-cn/': ('zh-CN', 'zh_CN'),
+    'zh-tw/': ('zh-TW', 'zh_TW'),
+    'es/': ('es', 'es_ES'),
+    'fr/': ('fr', 'fr_FR'),
+    'de/': ('de', 'de_DE'),
+    'pt-br/': ('pt-BR', 'pt_BR'),
+}
+# English pages were here until English became the default language.
+LEGACY = 'en/'
 
 
 class Page(HTMLParser):
@@ -27,6 +41,7 @@ class Page(HTMLParser):
         self.head_links = []
         self.links = []
         self.ids = set()
+        self.sections = []
         self.in_head = False
         self.in_title = False
 
@@ -47,6 +62,8 @@ class Page(HTMLParser):
             self.links.append(attributes['href'])
         if 'id' in attributes:
             self.ids.add(attributes['id'])
+            if tag in ('h2', 'h3'):
+                self.sections.append(attributes['id'])
 
     def handle_endtag(self, tag):
         if tag == 'head':
@@ -63,11 +80,17 @@ def canonical(relative):
     return BASE + relative.removesuffix('index.html')
 
 
+def split_locale(relative):
+    prefix = relative.split('/')[0] + '/'
+    return (prefix, relative.removeprefix(prefix)) if prefix in LOCALES else ('', relative)
+
+
 pages = {}
 for file in OUTPUT.rglob('*.html'):
     page = Page()
     page.feed(file.read_text())
     pages[file.relative_to(OUTPUT).as_posix()] = page
+legacy = {relative: pages.pop(relative) for relative in list(pages) if relative.startswith(LEGACY)}
 assert 'index.html' in pages and '404.html' in pages, 'Build the docs before checking output'
 
 indexable = {relative: page for relative, page in pages.items() if relative != '404.html'}
@@ -85,28 +108,43 @@ for relative, page in pages.items():
         assert not canonicals and not alternates and not page.meta['og:url'], '404 must not advertise a canonical/translation/share URL'
         continue
 
-    en = relative.startswith('en/')
+    prefix, unlocalized = split_locale(relative)
+    lang, og_locale = LOCALES[prefix]
     url = canonical(relative)
-    assert page.lang == ('en' if en else 'ko-KR'), f'{relative}: incorrect document language'
+    assert page.lang == lang, f'{relative}: incorrect document language'
     assert canonicals == [url], f'{relative}: canonical mismatch {canonicals}'
     assert not any('noindex' in value for value in page.meta['robots']), f'{relative}: unexpectedly excluded from search'
     assert meta('og:url') == url, f'{relative}: sharing URL differs from canonical'
     title = meta('og:title')
     assert title == meta('twitter:title') and (page.title == title or page.title.startswith(title + ' | ')), f'{relative}: sharing title differs from HTML title'
     assert meta('og:description') == meta('twitter:description') == meta('description'), f'{relative}: sharing description differs from HTML description'
-    assert meta('og:locale') == ('en_US' if en else 'ko_KR'), f'{relative}: incorrect sharing language'
+    assert meta('og:locale') == og_locale, f'{relative}: incorrect sharing language'
     assert meta('og:image') == meta('twitter:image') == IMAGE, f'{relative}: share image URL mismatch'
     assert meta('og:image:type') == 'image/png'
     assert meta('og:image:width') == '1200' and meta('og:image:height') == '630'
     assert meta('twitter:card') == 'summary_large_image'
     assert meta('og:image:alt') == meta('twitter:image:alt')
 
-    unlocalized = relative.removeprefix('en/')
-    expected = {lang: canonical(path) for lang, path in [('ko-KR', unlocalized), ('en', 'en/' + unlocalized)] if path in indexable}
+    # Every page exists in every language, with the same sections, so that switching
+    # languages keeps the reader's place and links to a section work everywhere.
+    assert unlocalized in pages, f'{relative}: no English page'
+    assert page.sections == pages[unlocalized].sections, f'{relative}: sections differ from English: {set(page.sections) ^ set(pages[unlocalized].sections)}'
+    for other in LOCALES:
+        assert other + unlocalized in pages, f'{relative}: missing translation {other + unlocalized}'
+    expected = {code: canonical(other + unlocalized) for other, (code, _) in LOCALES.items()}
+    expected['x-default'] = canonical(unlocalized)
     actual = {link['hreflang']: link['href'] for link in alternates}
     assert actual == expected and len(alternates) == len(expected), f'{relative}: missing, duplicate or incorrect language links {actual}'
-    other_locale = ['ko_KR' if en else 'en_US'] if len(expected) == 2 else []
-    assert page.meta['og:locale:alternate'] == other_locale, f'{relative}: incorrect alternate sharing locale'
+    other_locales = [code for _, code in LOCALES.values() if code != og_locale]
+    assert page.meta['og:locale:alternate'] == other_locales, f'{relative}: incorrect alternate sharing locale'
+
+# Published READMEs and bookmarks still use the old English addresses.
+english = {relative for relative in indexable if split_locale(relative)[0] == ''}
+assert legacy.keys() == {LEGACY + relative for relative in english}, 'Every English page needs a forwarding page at its old address'
+for relative, page in legacy.items():
+    url = canonical(relative.removeprefix(LEGACY))
+    assert [link['href'] for link in page.head_links if link.get('rel') == 'canonical'] == [url], f'{relative}: canonical must be the new address'
+    assert page.links == [urlsplit(url).path], f'{relative}: must lead to the new address'
 
 image = OUTPUT / 'social-card.png'
 png = image.read_bytes()
@@ -142,4 +180,4 @@ for relative, page in pages.items():
 
 manifest = json.loads((REPOSITORY / 'packages/react-preserve-portal/package.json').read_text())
 assert manifest['homepage'] == BASE, 'npm homepage must lead to the canonical documentation site'
-print(f'PASS: {len(indexable)} indexable pages, localized social metadata, reciprocal language links, sitemap, 404 exclusion, PNG, npm homepage and {checked} internal links')
+print(f'PASS: {len(indexable)} indexable pages, localized social metadata, {len(LOCALES)} languages with matching sections, {len(legacy)} old English addresses, sitemap, 404 exclusion, PNG, npm homepage and {checked} internal links')

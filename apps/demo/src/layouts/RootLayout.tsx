@@ -69,7 +69,7 @@ export function RootLayout() {
             ))}
           </nav>
           <a
-            href="https://kickbelldev.github.io/react-preserve-portal/"
+            href="https://kickbelldev.github.io/react-preserve-portal/ko/"
             target="_blank"
             rel="noreferrer"
             className="ml-auto hidden items-center gap-1.5 text-sm text-zinc-400 hover:text-white md:flex"

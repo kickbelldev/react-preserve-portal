@@ -1,11 +1,11 @@
 ---
-title: API 레퍼런스
-description: createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose의 타입과 동작을 찾아봅니다.
+title: API reference
+description: Types, defaults, and behavior for createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, and dispose.
 ---
 
-# API 레퍼런스
+# API reference
 
-모든 옵션과 동작을 찾아보는 페이지입니다. 처음이라면 [빠르게 시작하기](./guide/quick-start)부터 읽으세요.
+This page lists every option and what it does. If you are new here, start with the [quick start](./guide/quick-start).
 
 ## `createPortal({ id, slots, defaultSlot })` {#createportal-id-slots}
 
@@ -13,21 +13,21 @@ description: createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, dispos
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
-// 반환값: { id, slots, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose }
-// Player.Slot의 slotKey: 'main' | 'mini'
+// Returns { id, slots, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose }
+// Player.Slot's slotKey: 'main' | 'mini'
 ```
 
-| 옵션          | 타입                  | 의미                                                                                       |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------------ |
-| `id`          | `string`              | 같은 라이브러리 인스턴스 안에서 상태를 공유하는 키. 독립적인 포털마다 고유하게 지정합니다. |
-| `slots`       | `readonly string[]`   | 허용할 슬롯 키. 리터럴은 TypeScript 5+에서 자동 추론합니다.                                |
-| `defaultSlot` | 정의한 슬롯 키 / 없음 | 처음에 선택할 슬롯. 없으면 숨긴 채로 시작합니다. 0.6.0부터.                                |
+| Option        | Type                       | Meaning                                                                                              |
+| ------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `id`          | `string`                   | State-sharing key within one loaded library instance. Use a distinct ID for each independent portal. |
+| `slots`       | `readonly string[]`        | Allowed slot keys. TypeScript 5+ automatically infers literals.                                      |
+| `defaultSlot` | A declared slot key / none | Slot selected at the start. Without it, content starts hidden. From 0.6.0.                           |
 
-컴포넌트 바깥에서 한 번만 호출하세요. 렌더링 중에 호출하면 컴포넌트 타입이 새로 만들어져 콘텐츠가 다시 마운트됩니다. 슬롯 이름은 TypeScript가 검사하며, JavaScript에서 넘긴 값은 검사하지 않습니다.
+Call it once, outside components. Calling it while rendering creates new component types and remounts the content. TypeScript checks the slot names; plain JavaScript values are not checked.
 
-### 처음 보일 슬롯 정하기 {#default-slot}
+### Start in a slot {#default-slot}
 
-`setSlotKey`를 호출하지 않아도 처음부터 콘텐츠를 표시합니다. 0.6.0부터 쓸 수 있습니다.
+Show the content from the start, without calling `setSlotKey`. From 0.6.0.
 
 ```tsx
 const Player = createPortal({
@@ -37,38 +37,38 @@ const Player = createPortal({
 })
 ```
 
-- 포털의 상태를 처음 만들 때 한 번만 적용합니다. Host를 다시 마운트해도 현재 슬롯을 유지합니다.
-- 마운트하기 전에 `setSlotKey`를 호출했다면 그 슬롯을 사용합니다.
-- `reset()`은 콘텐츠를 숨깁니다. `defaultSlot`으로 돌아가지 않습니다.
-- 서버도 같은 슬롯으로 시작하므로 하이드레이션 결과가 일치합니다.
-- `animate`를 켜도 처음 나타날 때는 페이드인하지 않습니다.
-- 여러 `createPortal` 호출이 같은 ID를 쓴다면 `defaultSlot`도 같게 지정하세요.
+- It applies once, when the portal's state is first created. Mounting Host again keeps the current slot.
+- If you call `setSlotKey` before mounting, that slot is used instead.
+- `reset()` hides the content. It does not go back to `defaultSlot`.
+- The server starts with the same slot, so hydration matches.
+- With `animate`, this first appearance does not fade in.
+- If several `createPortal` calls share an ID, give them the same `defaultSlot`.
 
 ## `Host`
 
 ```tsx
 <Player.Host><VideoPlayer /></Player.Host>
-// 이전 API도 지원
+// The previous API remains supported:
 <Player.Host node={<VideoPlayer />} />
 ```
 
-| Prop        | 타입 / 기본값                                | 의미                                                                            |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | 보존할 콘텐츠. `node`와 둘 중 하나만 전달합니다.                                |
-| `node`      | `ReactNode`                                  | 이전 API와의 호환을 위한 콘텐츠 prop.                                           |
-| `as`        | HTML 태그 / `'div'`                          | 컨테이너 태그. 최초 생성 시 결정되므로 마운트 중 변경하지 않습니다.             |
-| `className` | `string`                                     | 콘텐츠를 감싸는 컨테이너의 클래스. 0.6.0부터.                                   |
-| `style`     | `CSSProperties`                              | 그 컨테이너의 인라인 스타일. 0.6.0부터.                                         |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 즉시 마운트하거나 최초 문서 연결을 기다립니다.                                  |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | 슬롯을 옮길 때 이전 위치에서 새 위치로 애니메이션합니다. [아래](#animate) 참고. |
+| Prop        | Type / default                               | Meaning                                                                              |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `children`  | `ReactNode`                                  | Content to preserve. Supply either `children` or `node`.                             |
+| `node`      | `ReactNode`                                  | Content prop retained for compatibility.                                             |
+| `as`        | HTML tag / `'div'`                           | Container tag, chosen at creation. Keep it stable while mounted.                     |
+| `className` | `string`                                     | Class of the container that wraps the content. From 0.6.0.                           |
+| `style`     | `CSSProperties`                              | Inline style of that container. From 0.6.0.                                          |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mount content immediately or wait for the first document connection.                 |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Animate from the old position to the new one on slot changes. See [below](#animate). |
 
-`mountWhen="connected"`는 콘텐츠가 처음 렌더링될 때 크기를 재거나 `autoFocus`를 쓸 때 필요합니다. [자세히 보기](./guide/lifecycle-safety#mount-after-connecting).
+`mountWhen="connected"` helps when the content measures itself or uses `autoFocus` on its first render. [Details](./guide/lifecycle-safety#mount-after-connecting).
 
-Host는 다른 HTML 속성이나 ref를 받지 않습니다. 이벤트와 ARIA 속성은 콘텐츠나 Slot에 지정하세요. 서버에서는 아무것도 렌더링하지 않습니다.
+Host does not accept other HTML attributes or a ref. Put events and ARIA attributes on your content or on the Slot. On the server, Host renders nothing.
 
-### 슬롯에 꽉 채우기 {#fill-slot}
+### Fill a slot {#fill-slot}
 
-Slot과 콘텐츠 사이에는 Host의 컨테이너가 있습니다. 콘텐츠에 `height: 100%`를 쓰려면 이 컨테이너에도 높이가 필요합니다.
+Host's container sits between the Slot and your content. Content with `height: 100%` needs that container to have a height too:
 
 ```tsx
 <Player.Host style={{ height: '100%' }}>
@@ -77,39 +77,39 @@ Slot과 콘텐츠 사이에는 Host의 컨테이너가 있습니다. 콘텐츠�
 <Player.Slot slotKey="main" style={{ height: 360 }} />
 ```
 
-`style`은 일반 React 요소와 똑같이 동작합니다. 값을 바꿔도 콘텐츠를 다시 마운트하지 않습니다.
+`style` works as on any React element. Changing it does not remount the content.
 
-`animate`를 함께 쓸 때는 여기에 `transform`, `opacity`, `clip-path`를 지정하지 마세요. 애니메이션이 사용하는 속성이므로 콘텐츠에 지정해야 합니다.
+With `animate`, do not set `transform`, `opacity` or `clip-path` here, because the animation uses them. Set them on your content instead.
 
-### 이동 애니메이션 {#animate}
+### Move animation {#animate}
 
-콘텐츠가 이전 Slot에서 새 Slot으로 움직이며 크기를 맞춥니다. 어떤 콘텐츠에든 쓸 수 있고 다른 라이브러리는 필요 없습니다. 0.5.0부터 쓸 수 있습니다.
+Host slides and scales the content from the old Slot to the new one. It works with any content and needs no other library. From 0.5.0.
 
 ```tsx
 <Player.Host animate>
   <VideoPlayer />
 </Player.Host>
 
-// 시간과 easing을 바꿀 수 있습니다.
+// Duration and easing are configurable.
 <Player.Host animate={{ duration: 300, easing: 'ease-out' }}>…</Player.Host>
 ```
 
-| 상황                      | 보이는 모습                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| 다른 Slot으로 이동        | 450ms 동안 움직이고 끝에서 살짝 넘어갔다 돌아옵니다. `cubic-bezier(.2,.9,.3,1.08)` |
-| 숨기기, 다시 표시하기     | 설정한 시간의 절반 동안 페이드합니다. 숨길 때의 페이드는 0.6.0부터입니다.          |
-| 끝나기 전에 다시 이동     | 지금 보이는 위치에서 이어서 움직입니다.                                            |
-| 크기가 다른 Slot          | 너비에 맞춰 같은 비율로 커지거나 작아집니다. 글자와 영상이 찌그러지지 않습니다.    |
-| 사용자가 모션 줄이기를 켬 | 애니메이션하지 않습니다.                                                           |
-| 숨겨진 부모 안에서 이동   | 애니메이션하지 않습니다.                                                           |
+| Situation                       | What you see                                                            |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Moving to another Slot          | Moves for 450 ms with a slight overshoot, `cubic-bezier(.2,.9,.3,1.08)` |
+| Hiding, or showing again        | Fades for half the duration. Hiding fades from 0.6.0.                   |
+| Moving again before it ends     | Continues from where the content is now                                 |
+| Slots of different sizes        | Scales evenly to match the width, so text and video are not distorted   |
+| The user prefers reduced motion | No animation                                                            |
+| Moving out of a hidden parent   | No animation                                                            |
 
-**페이드아웃하는 동안** 콘텐츠는 화면에 남아 있지만 클릭을 받지 않습니다. `slotKey`는 바로 `null`이 되므로 `null`일 때 영상을 멈추는 코드는 늦어지지 않습니다. 선택한 Slot 자체가 언마운트되면 콘텐츠를 바로 제거합니다.
+**While fading out**, the content stays on the page and ignores clicks. `slotKey` becomes `null` right away, so code that pauses a video on `null` is not delayed. If the selected Slot itself unmounts, the content is removed at once.
 
-**너비에 따라 콘텐츠의 높이가 달라진다면**, 늘어난 높이는 움직이는 동안 드러납니다(0.6.0부터). 줄어든 높이는 이동을 시작할 때 바로 반영됩니다.
+**If the content's height changes with its width**, extra height is revealed during the move (from 0.6.0). Lost height disappears at the start of the move.
 
-**움직이는 동안에는 콘텐츠가 페이지의 다른 요소보다 위에 그려집니다.** 문서에서 뒤에 있는 요소가 지나가는 콘텐츠를 가리지 않습니다. 높이를 직접 정하려면 Host의 `style`에 `zIndex`를 지정하세요. 새 슬롯이 `overflow: hidden`이거나 별도의 쌓임 맥락(`position: fixed`, `z-index` 등)을 만드는 요소 안에 있으면 콘텐츠도 그 안에 머뭅니다. 이런 경계를 넘어야 한다면 [View Transition](./guide/web-platform)을 사용하세요.
+**The content is painted over the page while it moves**, so elements later in the document do not cover it on the way. To choose the level yourself, set `zIndex` in the `style` of Host. If the new Slot is inside an element with `overflow: hidden` or its own stacking context (such as `position: fixed`, or a `z-index`), the content stays within that element. Use a [View Transition](./guide/web-platform) if it must cross such a boundary.
 
-**성능.** 위치는 옮기기 전과 후에 한 번씩만 재고, 프레임마다 재지 않습니다. `transform`, `opacity`, `clip-path`만 바꾸므로 움직이는 동안 레이아웃을 다시 계산하지 않습니다. `animate`가 없으면 위치를 재지 않습니다.
+**Performance.** The library measures once before and once after a move, not on every frame. The animation changes only `transform`, `opacity` and `clip-path`, so it causes no layout while it plays. Without `animate`, nothing is measured.
 
 ## `Slot`
 
@@ -118,29 +118,29 @@ Slot과 콘텐츠 사이에는 Host의 컨테이너가 있습니다. 콘텐츠�
   slotKey="main"
   as="section"
   className="player-area"
-  aria-label="플레이어"
+  aria-label="Player"
 />
 ```
 
-| Prop      | 타입 / 기본값                | 의미                                                |
-| --------- | ---------------------------- | --------------------------------------------------- |
-| `slotKey` | 선언한 슬롯 키               | 이 목적지의 키.                                     |
-| `as`      | HTML 태그 / `'div'`          | 목적지 태그. 자식을 담을 수 있는 요소를 사용하세요. |
-| `ref`     | 해당 태그의 `Ref`            | 목적지 요소를 받습니다. 크기 측정 등에 사용합니다.  |
-| HTML 속성 | 해당 태그의 `HTMLAttributes` | `className`, `id`, 이벤트, ARIA, data 속성 등.      |
+| Prop            | Type / default                | Meaning                                                     |
+| --------------- | ----------------------------- | ----------------------------------------------------------- |
+| `slotKey`       | A declared slot key           | Identifies this destination.                                |
+| `as`            | HTML tag / `'div'`            | Destination tag. Use an element that can contain children.  |
+| `ref`           | `Ref` for the tag             | Receives the destination element, e.g. for measurement.     |
+| HTML attributes | Tag-specific `HTMLAttributes` | `className`, `id`, events, ARIA, data attributes, and more. |
 
-Slot은 비워 두어야 합니다. `children`과 `dangerouslySetInnerHTML`은 타입 오류가 나고, 실행할 때도 오류가 발생합니다. 안내 문구는 Slot 옆에 두세요.
+A Slot must stay empty. `children` and `dangerouslySetInnerHTML` are type errors and throw at runtime. Put placeholders next to it.
 
-React가 렌더링하지 않은 요소를 쓰려면 [직접 등록](#external-targets)하세요.
+To use an element that React does not render, [register it yourself](#register-an-external-dom-destination).
 
-**두 Slot의 키가 같으면** 마지막에 등록한 Slot이 우선입니다. 그 Slot이 언마운트되면 이전 Slot으로 돌아갑니다. 그래서 사라지는 애니메이션 중에 두 Slot이 겹쳐도 콘텐츠가 없어지지 않습니다.
+**When two Slots share a key**, the last one registered wins. When it unmounts, the content returns to the previous one, so overlapping Slots during an exit animation do not drop the content.
 
-**개발 중 경고.** 개발 빌드는 다음 경우에 한 번씩 경고합니다.
+**Development warnings.** Development builds warn once about:
 
-- 한 ID에 Host가 둘 이상일 때
-- 선언하지 않은 슬롯 키를 쓸 때
-- 같은 ID를 다른 `slots`로 만들 때
-- 마운트한 뒤 Host의 `as`가 바뀔 때
+- more than one Host for an ID
+- a slot key that was not declared
+- one ID created with different `slots`
+- a Host whose `as` changes after mounting
 
 ## `usePortal()`
 
@@ -157,28 +157,28 @@ const {
 } = Player.usePortal()
 ```
 
-| 멤버                           | 타입                                | 동작                                                                         |
-| ------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `slotKey`                      | 슬롯 키 또는 `null`                 | 현재 선택. 초기값은 `defaultSlot` 또는 `null`.                               |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 목적지를 선택합니다. `null`은 숨기기.                                        |
-| `returnPath`                   | `string \| null`                    | 라우터를 위한 선택적 메타데이터. 초기값 `null`.                              |
-| `setReturnPath(path)`          | `(string \| null) => void`          | 메타데이터만 변경하며 URL은 바꾸지 않습니다.                                 |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 등록된 목적지 스냅샷. 직접 수정하지 마세요.                                  |
-| `registerTarget(key, element)` | `() => void` 반환                   | 수동 목적지를 등록하고 안전한 정리 함수를 반환합니다.                        |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 해당 키의 등록을 모두 해제합니다.                                            |
-| `reset()`                      | `() => void`                        | 숨기고 `returnPath`를 비웁니다. 목적지 등록과 콘텐츠 내부 상태는 유지합니다. |
+| Member                         | Type                                | Behavior                                                                             |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `slotKey`                      | Slot key or `null`                  | Current selection; initially `defaultSlot` or `null`.                                |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Select a destination, or hide with `null`.                                           |
+| `returnPath`                   | `string \| null`                    | Optional router metadata; initially `null`.                                          |
+| `setReturnPath(path)`          | `(string \| null) => void`          | Set metadata without changing the URL.                                               |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Snapshot of registered destinations. Do not mutate it.                               |
+| `registerTarget(key, element)` | Returns `() => void`                | Register a manual destination and return an ownership-safe cleanup.                  |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Remove every registration for a key.                                                 |
+| `reset()`                      | `() => void`                        | Hide content and clear `returnPath`. Keep destinations and content's internal state. |
 
-**콘텐츠가 화면에 있나요?** `slotKey`는 무엇을 선택했는지만 알려 줍니다. Slot이 없거나 숨겨져 있을 수 있습니다. 선택한 Slot이 마운트됐는지는 `slotKey !== null && targets.has(slotKey)`로 확인하세요.
+**Is the content on the page?** `slotKey` only says what is selected. The Slot can be missing or hidden. Use `slotKey !== null && targets.has(slotKey)` to check that the selected Slot is mounted.
 
-**`setSlotKey(null)`과 `reset()`의 차이.** 둘 다 콘텐츠를 숨기고 상태는 유지합니다. `reset()`은 `returnPath`도 비웁니다.
+**`setSlotKey(null)` or `reset()`?** Both hide the content and keep its state. `reset()` also clears `returnPath`.
 
-**Effect 의존성.** 함수는 바뀌지 않고, 반환 객체는 상태가 바뀔 때만 바뀝니다. 어느 쪽이든 의존성에 넣어도 됩니다.
+**Effect dependencies.** The functions never change, and the returned object changes only when the state does. You can use either as a dependency.
 
-**다시 렌더링되는 시점.** Slot이 등록될 때를 포함해 이 포털의 상태가 바뀔 때마다 갱신됩니다. 선택한 슬롯만 필요하면 [`useSlotKey()`](#use-slot-key)를 쓰세요.
+**Re-renders.** The hook updates for any change to this portal, including a Slot registering. To follow only the selection, use [`useSlotKey()`](#use-slot-key).
 
-### 외부 DOM 목적지 등록 {#external-targets}
+### Register an external DOM destination
 
-React가 렌더링하지 않은 요소를 목적지로 쓸 때 사용합니다. 그 밖에는 `Slot`을 쓰세요.
+Use this when the destination is an element that React does not render. For everything else, use `Slot`.
 
 ```tsx
 import { useEffect } from 'react'
@@ -193,9 +193,9 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-반환된 정리 함수를 Effect에서 반환하세요. 정리 함수는 자신이 만든 등록만 제거하고, `unregisterTarget`은 그 키의 등록을 모두 제거합니다.
+Return the cleanup function from your effect. It removes only its own registration, while `unregisterTarget` removes every registration for the key.
 
-요소는 Host와 같은 문서에 있어야 하고, 포털 컨테이너 안에 있으면 안 됩니다. 그렇지 않으면 아무것도 바꾸기 전에 오류가 발생합니다.
+The element must be in the same document as Host, and not inside the portal's own container. Otherwise the move throws an error before anything changes.
 
 ## `useSlotKey()` {#use-slot-key}
 
@@ -203,13 +203,13 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
 ```
 
-선택한 슬롯을 반환하고, 선택이 바뀔 때만 다시 렌더링합니다. 0.6.0부터 쓸 수 있습니다.
+Returns the selected slot and re-renders only when it changes. From 0.6.0.
 
-어떤 슬롯이 선택됐는지만 필요한 컴포넌트에서 `usePortal()` 대신 사용하세요. 줄마다 Slot을 마운트하는 목록에서 차이가 큽니다. `usePortal()`은 Slot이 등록될 때마다 다시 렌더링하기 때문입니다. 콘텐츠를 옮기기도 한다면 [`setSlotKey`](#set-slot-key)와 함께 쓰세요.
+Use it instead of `usePortal()` when a component only needs to know which slot is selected. This matters in lists where every row mounts a Slot, because `usePortal()` re-renders for each one. To move the content as well, combine it with [`setSlotKey`](#set-slot-key).
 
 ## `setSlotKey(key)` {#set-slot-key}
 
-라우터 콜백이나 단축키처럼 컴포넌트 바깥에서도 콘텐츠를 옮길 수 있습니다. 0.6.0부터 쓸 수 있습니다.
+Moves the content from anywhere, such as a router callback or a keyboard shortcut. From 0.6.0.
 
 ```tsx
 window.addEventListener('keydown', (event) => {
@@ -217,24 +217,24 @@ window.addEventListener('keydown', (event) => {
 })
 ```
 
-- Host나 Slot이 마운트되기 전에 호출해도 됩니다.
-- 이벤트나 Effect에서 호출하고, 렌더링 중에는 호출하지 마세요.
-- 서버에서는 호출하지 마세요. 여러 요청이 같은 상태를 공유합니다.
-- `dispose()` 뒤에도 동작합니다. `usePortal()`에서 꺼낸 액션은 동작하지 않습니다.
+- You can call it before Host or a Slot mounts.
+- Call it from events or effects, not while rendering.
+- Do not call it on the server, where requests share the same state.
+- It keeps working after `dispose()`. The action from `usePortal()` does not.
 
 ## `dispose(): boolean`
 
-포털을 동적으로 만드는 앱에서 더 쓰지 않는 ID의 상태를 해제합니다. 옮기거나 숨기거나 라우트를 바꿀 때는 필요하지 않습니다.
+Releases the state of an ID you no longer use, in apps that create portals dynamically. Moving, hiding and changing routes do not need it.
 
 ```tsx
-// 해당 ID의 모든 React 소유자를 언마운트한 뒤:
+// After all React owners of this ID have unmounted:
 root.unmount()
 cleanupManualTarget()
 const released = Player.dispose()
 ```
 
-상태가 제거됐으면 `true`, 아직 쓰는 곳이 있으면 `false`를 반환합니다. 자세한 규칙은 [ID 해제하기](./guide/lifecycle-safety#dispose)를 참고하세요.
+Returns `true` when the state is gone, and `false` while something still uses it. See [releasing an ID](./guide/lifecycle-safety#dispose) for the rules.
 
-## 공개 타입
+## Public types
 
-`CreatePortalOptions`, `HostProps`, `PortalAnimation`, `SlotProps`, `UsePortalReturn`, `TypedPortal`을 패키지 루트에서 `import type`으로 가져올 수 있습니다. 내부 저장소·컴포넌트 경로는 공개 API가 아닙니다.
+Import `CreatePortalOptions`, `HostProps`, `PortalAnimation`, `SlotProps`, `UsePortalReturn`, and `TypedPortal` with `import type` from the package root. Internal store and component paths are not public API.

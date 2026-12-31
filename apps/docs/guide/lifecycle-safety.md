@@ -1,19 +1,19 @@
 ---
-title: 수명과 소유권
-description: 초기 측정, Suspense·Activity, 수동 목적지와 ID 해제를 다룰 때 필요한 규칙을 설명합니다.
+title: Lifecycle and ownership
+description: Rules for first measurements, Suspense and Activity, manual destinations, and disposing portal IDs.
 ---
 
-# 수명과 소유권
+# Lifecycle and ownership
 
-콘텐츠를 옮기기만 한다면 이 문서를 읽지 않아도 됩니다. 첫 렌더링에서 크기를 재거나, Suspense나 Activity를 쓰거나, 직접 만든 DOM 요소를 등록하거나, 포털 ID를 동적으로 만들 때 읽으세요.
+You do not need this page for ordinary moves. Read it when you measure content on its first render, use Suspense or Activity, register your own DOM elements, or create portal IDs dynamically.
 
-대부분은 규칙 하나로 설명됩니다. Host 컨테이너의 **안쪽**은 React가 관리하고, 컨테이너의 **위치**는 라이브러리가 관리합니다.
+One rule explains most of it: React owns what is **inside** Host's container, and the library owns **where** the container is.
 
-## Slot은 비워 두기
+## Keep Slots empty
 
-Slot에는 `children`이나 `dangerouslySetInnerHTML`을 넣을 수 없습니다. 타입 오류가 나고, 실행할 때도 오류가 발생합니다. React가 그 내용을 갱신하면서 포털 콘텐츠를 덮어쓸 수 있기 때문입니다. 로딩 표시나 빈 상태 안내는 Slot 옆에 두세요. React 밖의 코드로 Slot의 `textContent`나 `innerHTML`을 바꾸는 것도 피하세요.
+A Slot does not accept `children` or `dangerouslySetInnerHTML`; both are type errors and throw at runtime. React would overwrite the portal content when it updated them. Put loading indicators and placeholders next to the Slot. Code outside React must not change a Slot's `textContent` or `innerHTML` either.
 
-## 화면에 붙은 뒤 마운트하기 {#mount-after-connecting}
+## Wait until the content is on the page {#mount-after-connecting}
 
 ```tsx
 <Panel.Host mountWhen="connected">
@@ -21,51 +21,51 @@ Slot에는 `children`이나 `dangerouslySetInnerHTML`을 넣을 수 없습니다
 </Panel.Host>
 ```
 
-기본값인 `"immediate"`에서는 컨테이너가 화면에 붙기 전에 콘텐츠가 마운트될 수 있습니다. `"connected"`를 쓰면 붙을 때까지 기다리므로 layout effect의 크기 측정과 `autoFocus`가 제대로 동작합니다. 첫 마운트에만 적용되며, 이후에는 옮기거나 숨겨도 다시 마운트하지 않습니다.
+By default (`"immediate"`), content can mount before its container is on the page. With `"connected"`, the first mount waits, so measurements in a layout effect and `autoFocus` work. It affects only the first mount. Later moves and hiding never remount the content.
 
-- 화면에 붙은 콘텐츠도 숨겨진 부모 안에 있으면 크기가 0일 수 있습니다. 이후의 크기 변화는 `ResizeObserver`로 확인하세요.
-- 직접 만든 목적지 요소는 화면에 추가한 뒤 등록하세요. 라이브러리는 처음 연결될 때까지만 문서를 관찰하고, Shadow DOM 안은 관찰하지 않습니다.
+- Content on the page can still measure zero, for example inside a hidden parent. Use `ResizeObserver` for later size changes.
+- Add your own destination elements to the page before you register them. The library watches the document only until the first connection, and it does not watch inside a Shadow DOM.
 
-## Suspense와 Activity {#suspense-and-activity}
+## Suspense and Activity
 
-숨겨진 경계 안에 무엇이 있는지에 따라 결과가 다릅니다.
+What happens depends on which part is inside the hidden boundary:
 
-| 경계 안에 있는 것       | 결과                                                                     |
-| ----------------------- | ------------------------------------------------------------------------ |
-| Host (Slot은 경계 바깥) | 컨테이너는 Slot에 남습니다. React가 콘텐츠를 숨기고 Effect를 정리합니다. |
-| 선택한 Slot             | Slot의 등록이 해제되어 콘텐츠가 화면에서 제거될 수 있습니다.             |
+| Inside the boundary   | Result                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| Host, Slot is outside | The container stays in its Slot. React hides the content and cleans up its effects. |
+| The selected Slot     | The Slot can unregister, which removes the content from the page.                   |
 
-`setSlotKey(null)`과 `reset()`도 콘텐츠를 화면에서 제거합니다. iframe이 다시 로드되면 안 된다면 Slot을 계속 마운트하고 등록된 상태로 두세요.
+`setSlotKey(null)` and `reset()` also remove the content from the page. If an iframe must not reload, keep its Slot mounted and registered.
 
-`Activity`는 React 19.2 이상에서 쓸 수 있습니다. React 19.0이나 19.1을 쓴다면 숨겨진 Host를 제거하는 문제가 수정된 0.4.1 이상을 사용하세요.
+`Activity` needs React 19.2 or later. With React 19.0 or 19.1, use version 0.4.1 or later of this library, which fixes removing a hidden Host.
 
-## 직접 만든 요소 등록하기
+## Registering your own elements
 
-같은 요소를 같은 키로 등록해도 매번 별개의 등록입니다. 정리 함수는 자신이 만든 등록만 제거하므로, 오래된 정리 함수가 새 등록을 지우는 일은 없습니다. `targets`는 읽기 전용이며 목적지 요소가 바뀔 때만 갱신됩니다.
+Each registration is separate, even for the same element and key. The cleanup function removes only its own registration, so an old cleanup never removes a newer one. `targets` is a read-only snapshot, and it changes only when a destination element changes.
 
-## ID 해제하기 {#dispose}
+## Releasing an ID {#dispose}
 
-상태는 페이지를 닫을 때까지 ID별로 저장됩니다. ID를 동적으로 만드는 앱이라면 더 쓰지 않는 ID를 해제하세요.
+State is stored per ID until the page closes. If your app creates IDs dynamically, release the ones you no longer need:
 
 ```tsx
-// 해당 ID를 쓰는 React 컴포넌트를 모두 언마운트한 뒤:
+// After every React owner of this ID has unmounted:
 root.unmount()
 cleanupManualTarget()
 const released = Panel.dispose()
 ```
 
-- 상태가 제거됐거나 처음부터 없었다면 `true`를 반환합니다.
-- Host, Slot, 훅, 구독자, 직접 등록한 목적지가 하나라도 남아 있으면 아무것도 하지 않고 `false`를 반환합니다. Activity로 숨긴 것도 포함됩니다.
-- 렌더링 중이나 같은 ID의 컴포넌트가 마운트되는 동안에는 호출하지 마세요.
-- 이후 `usePortal()`에서 꺼내 보관한 액션을 호출하면 오류가 발생합니다. 오래된 정리 함수는 아무 일도 하지 않습니다. 포털을 다시 마운트하면 새 상태로 시작합니다.
+- `dispose()` returns `true` when the state is gone, including when there was none.
+- It returns `false` and does nothing while a Host, Slot, hook, subscriber or manual registration remains, even one hidden by Activity.
+- Do not call it while rendering, or while components with the same ID are mounting.
+- Actions you kept from `usePortal()` throw afterwards. Old cleanup functions do nothing. Mounting the portal again starts with fresh state.
 
-아직 쓰는 포털을 숨기려면 `reset()`을 사용하세요.
+To hide a portal that is still in use, call `reset()` instead.
 
-## 지원하지 않는 것
+## What is not supported
 
-- **다른 문서.** 목적지는 Host와 같은 문서에 있어야 합니다. React의 이벤트 리스너가 콘텐츠를 따라가지 않기 때문에 Document Picture-in-Picture 창이나 iframe 안의 문서로는 옮길 수 없습니다.
-- **콘텐츠 자신의 안쪽.** 포털 컨테이너나 그 안의 요소는 목적지가 될 수 없습니다.
-- **React root 사이의 이벤트 격리.** Slot이 다른 root에 있으면 그 root의 이벤트 핸들러도 실행될 수 있습니다.
-- **Shadow DOM 안의 텍스트 입력.** 텍스트 선택과 IME 입력을 보장하지 않습니다.
+- **Other documents.** A destination must be in the same document as Host, so Document Picture-in-Picture windows and iframe documents do not work. React's event listeners would not move with the content.
+- **Its own content.** A destination cannot be the portal container or anything inside it.
+- **Isolated events across React roots.** If a Slot belongs to another root, that root's event handlers can run too.
+- **Shadow DOM text input.** Selection and IME input are not guaranteed there.
 
-앞의 두 경우는 옮기기 전에 검사하고 오류를 발생시킵니다.
+The first two are checked before anything moves, and throw an error.

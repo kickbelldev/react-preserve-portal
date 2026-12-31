@@ -1,87 +1,87 @@
 ---
-description: 보이지 않는 콘텐츠, 초기화되는 상태, 사라지는 포커스, 다시 로드되는 iframe 문제를 해결합니다.
+description: Fix missing content, state that resets, lost focus, and iframes that reload.
 ---
 
-# 문제 해결
+# Troubleshooting
 
-## 콘텐츠가 보이지 않아요
+## Nothing appears
 
-다음 순서로 확인하세요.
+Check these in order:
 
-1. **슬롯을 선택했나요?** [`defaultSlot`](../api#default-slot)이 없으면 `setSlotKey('main')`을 호출할 때까지 콘텐츠가 숨겨져 있습니다.
-2. **그 키의 Slot이 마운트됐나요?** Slot이 없을 때 미리 선택해도 되지만, 콘텐츠는 Slot이 생긴 뒤에 나타납니다.
-3. **Slot이 보이는 상태인가요?** Slot과 그 부모에 `display: none`이 있거나 크기가 0인지 확인하세요.
+1. **Is a slot selected?** Without [`defaultSlot`](../api#default-slot), content stays hidden until you call `setSlotKey('main')`.
+2. **Is a Slot with that key mounted?** You can select a slot before it exists, but the content appears only once it does.
+3. **Is the Slot visible?** Look for `display: none` or a zero size on the Slot and its parents.
 
-아래 코드로 어느 경우인지 알 수 있습니다.
+This tells you which one it is:
 
 ```tsx
 const { slotKey, targets } = Player.usePortal()
 const target = slotKey === null ? undefined : targets.get(slotKey)
-// slotKey가 null: 선택한 슬롯이 없습니다.
-// target이 undefined: 그 키로 등록된 Slot이 없습니다.
-// target.isConnected가 false: Slot이 화면에 붙어 있지 않습니다.
+// slotKey is null: nothing is selected.
+// target is undefined: no Slot is registered for that key.
+// target.isConnected is false: the Slot is not on the page.
 ```
 
-개발자 도구에서 포털 컨테이너를 직접 옮기지 마세요. 라이브러리가 알 수 없어서 상태와 화면이 어긋납니다.
+Do not drag the portal container around in developer tools. The library does not notice, and its state no longer matches the page.
 
-## 옮기면 상태가 초기화돼요
+## State resets when the content moves
 
-무언가가 콘텐츠를 다시 마운트하고 있습니다. 흔한 원인은 다음과 같습니다.
+Something is remounting the content. Common causes:
 
-- `createPortal()`을 컴포넌트 안에서 호출했습니다. 바깥으로 옮기세요.
-- Host를 조건부로 렌더링하거나 `key`가 바뀝니다.
-- 콘텐츠 자체의 컴포넌트 타입이나 `key`가 바뀝니다.
-- 라우터가 Host가 있는 레이아웃을 새로 만듭니다.
+- `createPortal()` is called inside a component. Move it outside.
+- Host is rendered conditionally, or its `key` changes.
+- The content's own component type or `key` changes.
+- The router replaces the layout that contains Host.
 
-개발 환경의 Strict Mode는 Effect를 한 번 더 실행하지만 다시 마운트하는 것은 아닙니다. 확실히 구분하려면 React state로 관리하지 않는 입력창의 글이 남는지 보세요.
+In development, Strict Mode runs effects an extra time. That is not a remount. To be sure, check whether an uncontrolled input keeps its text.
 
-## iframe이 다시 로드되거나 포커스가 사라져요
+## An iframe reloads or focus is lost
 
-iframe은 다음 조건을 모두 만족할 때만 내용을 유지합니다.
+Iframes keep their page only when all of these are true:
 
-- 브라우저가 `moveBefore`를 지원합니다. Safari는 지원하지 않습니다.
-- 옮기는 순간 두 Slot이 모두 화면에 있습니다.
-- 도중에 콘텐츠를 숨기지 않습니다.
+- the browser supports `moveBefore` (Safari does not)
+- both Slots are on the page at the moment of the move
+- the content is not hidden in between
 
-두 Slot을 모두 마운트해 두고, 이전 Slot을 먼저 제거하지 마세요. 0.6.0부터는 [Safari에서도 포커스를 되살리지만](./preservation#without-movebefore) iframe은 여전히 다시 로드됩니다.
+So keep both Slots mounted, and do not remove the old one first. From 0.6.0, focus is [restored in Safari too](./preservation#without-movebefore), but iframes still reload there.
 
-## 숨겼는데 영상이나 타이머가 계속 실행돼요
+## A video or timer keeps running while hidden
 
-숨겨도 콘텐츠는 언마운트되지 않습니다. `slotKey`가 `null`이 될 때 직접 멈추세요. [비디오 플레이어](./video-player)에 전체 예제가 있습니다.
+Hiding does not unmount the content. Stop the work yourself when `slotKey` becomes `null`. The [video guide](./video-player) has a complete example.
 
-슬롯을 선택했어도 그 Slot이 보이지 않는 상태일 수 있습니다. 그래서 `slotKey !== null`이 콘텐츠가 화면에 보인다는 뜻은 아닙니다.
+A slot can also be selected while its Slot is not visible, so `slotKey !== null` does not mean that people can see the content.
 
-## `reset()` 뒤에 다시 표시하고 싶어요
+## Showing content again after `reset()`
 
-`setSlotKey('main')`을 호출하세요. `reset()` 뒤에도 Slot은 등록된 상태로 남습니다.
+Call `setSlotKey('main')`. Slots stay registered after `reset()`.
 
-`reset()`은 콘텐츠 안의 상태를 지우지 않습니다. 지우려면 콘텐츠에 초기화 기능을 만들거나 `key`를 바꾸세요.
+`reset()` does not clear the state inside your content. To do that, add a reset action to the content or change its `key`.
 
-## 콘텐츠가 다른 Slot에 나타나요
+## Content appears in the wrong Slot
 
-마운트된 두 Slot이 같은 포털 ID와 슬롯 키를 쓰는지 확인하세요. 마지막에 등록한 Slot이 우선이고, 그 Slot이 언마운트되면 이전 Slot으로 돌아갑니다. 개발 빌드는 선언하지 않은 슬롯 키를 쓰거나 한 ID에 Host가 여러 개일 때 콘솔에 경고합니다.
+Check whether two mounted Slots use the same portal ID and slot key. The last one registered wins. When it unmounts, the content returns to the previous one. Development builds log a warning for undeclared slot keys and for several Hosts with one ID.
 
-요소를 직접 등록했다면 [`registerTarget`이 반환하는 정리 함수](../api#external-targets)를 사용하고, `targets` Map을 직접 바꾸지 마세요.
+If you register elements yourself, use [the cleanup function that `registerTarget` returns](../api#register-an-external-dom-destination), and never change the `targets` map directly.
 
-## 재생 버튼과 실제 영상 상태가 달라요 {#playback-state}
+## Playback controls disagree with the video
 
-- 재생 상태는 영상의 `play`, `pause`, `ended` 이벤트에서 가져오세요. 클릭할 때 boolean 값을 뒤집지 마세요.
-- `play()`가 반환하는 Promise를 처리하세요. 자동 재생 정책, 소스 변경, 네트워크 오류로 거부될 수 있습니다.
-- 플레이어를 닫기 전에 일시정지하세요. 숨긴 영상은 브라우저가 스스로 멈추기도 합니다.
-- 소스가 바뀐 뒤에는 이전 `play()` 호출의 결과를 무시하세요.
+- Take the state from the video's `play`, `pause` and `ended` events. Do not flip a boolean on click.
+- Handle the promise that `play()` returns. Autoplay rules, a new source or a network error can reject it.
+- Pause before you close the player. The browser can pause a hidden video on its own.
+- Ignore the result of an old `play()` call after the source changes.
 
-[비디오 플레이어](./video-player) 예제는 브라우저 기본 컨트롤을 써서 이런 문제를 대부분 피합니다.
+The [video guide](./video-player) avoids most of this by using the browser's own controls.
 
-## CommonJS와 NodeNext에서 타입 오류가 나요
+## CommonJS type errors with NodeNext
 
-0.4.1 이상으로 업그레이드하세요. 0.4.0에는 `require`용 타입 선언의 형식이 잘못 들어 있었습니다. [마이그레이션 안내](../migration)를 참고하세요.
+Upgrade to 0.4.1 or later. Version 0.4.0 shipped the wrong declaration format for `require`. See the [migration notes](../migration).
 
-## 버그 보고
+## Report a bug
 
-[GitHub Issues](https://github.com/kickbelldev/react-preserve-portal/issues)에 다음 내용을 적어 주세요.
+Open a [GitHub issue](https://github.com/kickbelldev/react-preserve-portal/issues) with:
 
-- 라이브러리, React, 브라우저 버전
-- 문제를 재현하는 코드
-- 옮기기 전후에 마운트된 Host와 Slot
+- the versions of the library, React and the browser
+- code that reproduces the problem
+- which Host and Slots are mounted before and after the move
 
-개인정보나 인증 정보는 빼 주세요.
+Leave out private data and credentials.

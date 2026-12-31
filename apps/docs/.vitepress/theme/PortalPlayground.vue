@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import type { LocaleKey } from '../locales'
+import { playgroundStatus } from './messages'
 
-const { lang } = useData()
+const { localeIndex } = useData()
+// Each page has its own playground, so the language never changes while mounted.
+const locale = localeIndex.value as LocaleKey
+const text = playgroundStatus[locale]
 const container = ref<HTMLElement>()
 const failed = ref(false)
 let dispose: (() => void) | undefined
@@ -12,7 +17,7 @@ onMounted(async () => {
   try {
     const { mountPlayground } = await import('./playground')
     if (!disposed && container.value) {
-      dispose = mountPlayground(container.value, lang.value.startsWith('ko'))
+      dispose = mountPlayground(container.value, locale)
     }
   } catch {
     failed.value = true
@@ -26,16 +31,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="portal-playground" ref="container">
-    <p role="status">
-      {{
-        failed
-          ? lang.startsWith('ko')
-            ? '예제를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'
-            : 'Could not load the example. Please reload the page.'
-          : lang.startsWith('ko')
-            ? '인터랙티브 예제를 불러오는 중…'
-            : 'Loading the interactive example…'
-      }}
-    </p>
+    <p role="status">{{ failed ? text.failed : text.loading }}</p>
   </div>
 </template>

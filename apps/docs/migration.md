@@ -1,75 +1,75 @@
 ---
-title: 0.6 마이그레이션
-description: 0.6.0의 새 API와 숨길 때의 페이드아웃을 확인하고, 이전 버전의 마이그레이션 안내를 찾아봅니다.
+title: Migrating to 0.6
+description: Review the 0.6.0 APIs and the new fade-out when hiding, with migration notes for earlier versions.
 ---
 
-# 0.6 마이그레이션
+# Migrating to 0.6
 
-## 0.5.x에서 0.6.0으로
+## From 0.5.x to 0.6.0
 
-기존 코드는 그대로 동작하고 요구 사항도 같습니다. `Host animate`를 쓴다면 아래의 숨기기 변경을 확인하세요.
+Existing calls keep working, and requirements are unchanged. If you use `Host animate`, check the change to hiding below.
 
-- [`defaultSlot`](./api#default-slot)이 마운트 후 `setSlotKey('main')`을 부르던 Effect를 대신합니다. 처음 슬롯이 props나 URL에 따라 달라진다면 Effect를 그대로 두세요.
-- [`Host className`과 `style`](./api#fill-slot)로 콘텐츠를 감싸는 컨테이너를 꾸밉니다. 슬롯의 높이를 꽉 채울 때 사용하세요.
-- [`Player.setSlotKey()`](./api#set-slot-key)는 React 컴포넌트 밖에서 콘텐츠를 옮깁니다. [`Player.useSlotKey()`](./api#use-slot-key)는 다른 변경에는 다시 렌더링하지 않고 선택만 읽습니다.
-- 브라우저가 잃어버리는 포커스, 스크롤 위치, 에디터의 텍스트 선택을 [이동 후 되살립니다](./guide/preservation#without-movebefore). `moveBefore`가 없는 브라우저에서는 포커스된 요소가 `focus` 이벤트를 다시 받을 수 있습니다.
+- [`defaultSlot`](./api#default-slot) replaces the Effect that calls `setSlotKey('main')` after mounting. Keep the Effect if the first slot depends on props or the URL.
+- [`Host className` and `style`](./api#fill-slot) style the container around your content, for example to fill a Slot's height.
+- [`Player.setSlotKey()`](./api#set-slot-key) moves content outside React components. [`Player.useSlotKey()`](./api#use-slot-key) reads the selection without re-rendering for other changes.
+- Focus, scroll positions and editor selections are [restored after a move](./guide/preservation#without-movebefore) where the browser drops them. The focused element can receive another `focus` event in browsers without `moveBefore`.
 
-**`animate`를 켜면 숨길 때 페이드아웃합니다.** 지금까지는 `setSlotKey(null)`과 `reset()`이 콘텐츠를 바로 제거했습니다. 이제는 설정한 시간의 절반 동안 페이드아웃하고, 끝날 때까지 문서에 남아 있습니다. `slotKey`는 전처럼 바로 `null`이 됩니다. 요소가 바로 사라진다고 가정한 코드나 테스트가 있다면 페이드가 끝나기를 기다리거나 `animate`를 끄세요. `animate`가 없으면 달라지지 않습니다.
+**With `animate`, hiding now fades out.** `setSlotKey(null)` and `reset()` used to remove the content at once. The content now stays connected until the fade ends, for half the configured duration. `slotKey` still becomes `null` immediately. If your code or tests expect the element to leave the document right away, wait for the fade or leave `animate` off. Without `animate`, hiding is unchanged.
 
-## 0.4.x에서 0.5.0으로
+## From 0.4.x to 0.5.0
 
-기존 팩토리, `Host node`, `mountWhen`, 훅 액션과 `dispose()`는 그대로 사용할 수 있습니다. React·React DOM 18 이상과 TypeScript 5 이상이라는 요구 사항도 같습니다.
+Existing factories, `Host node`, `mountWhen`, hook actions and `dispose()` remain supported. Requirements stay at React/React DOM 18 or later and TypeScript 5 or later.
 
-- `Host animate`는 선택적 이동 애니메이션입니다. 기본값은 꺼짐이며, `true` 또는 `{ duration, easing }`을 전달해 켭니다. 모션 줄이기 설정을 따릅니다.
-- `Slot ref`로 목적지 DOM 요소를 받을 수 있습니다. `as` 태그에 맞는 ref 타입을 사용하세요. React 18과 19 모두 지원합니다.
-- `usePortal()`의 반환 객체는 포털 스냅샷이 바뀔 때만 새로 만들어집니다.
+- `Host animate` is optional move animation. It defaults to off; enable it with `true` or `{ duration, easing }`. It respects reduced motion.
+- `Slot ref` exposes the destination DOM element. Use a ref type matching the `as` tag. Both React 18 and 19 are supported.
+- The object returned by `usePortal()` now stays identical until the portal snapshot changes.
 
-**겹친 슬롯의 제거 동작이 바뀝니다.** 같은 키의 목적지가 여러 개 등록됐다면 최신 등록이 우선합니다. 최신 목적지를 먼저 제거하면 남아 있는 이전 등록으로 돌아갑니다. 이전처럼 숨기려면 `setSlotKey(null)` 또는 `reset()`을 명시적으로 호출하세요. `unregisterTarget(key)`는 여전히 해당 키의 모든 등록을 지웁니다.
+**Removing overlapping slots changes behavior.** When several destinations share a key, the newest registration wins. Removing it first now restores the most recent remaining registration. To hide the content instead, explicitly call `setSlotKey(null)` or `reset()`. `unregisterTarget(key)` still clears all registrations for the key.
 
-연결된 이동에서 `moveBefore`가 실패하면 `appendChild`로 폴백합니다. DOM 노드와 React 상태는 유지하지만 포커스·iframe·미디어 상태까지 보장하지는 않습니다. [API 레퍼런스](./api)에서 새 옵션의 기본값과 동작을 확인하세요.
+If `moveBefore` fails during a connected move, the library falls back to `appendChild`. DOM nodes and React state remain, but focus, iframe and media state are not guaranteed. See the [API reference](./api) for the new options and defaults.
 
-## 0.3.x에서 0.4.0으로
+## From 0.3.x to 0.4.0
 
-기존 팩토리 호출, `node` prop과 훅 액션은 계속 지원합니다. 이번 1.0 이전 마이너 릴리스에서는 안전하지 않은 사용 패턴을 제한합니다.
+Existing factory calls, the `node` prop, and hook actions remain supported. This pre-1.0 minor release tightens several unsafe usage patterns:
 
-- Slot은 비워 두세요. 자식과 HTML 플레이스홀더를 형제 요소로 옮기세요. `children`과 `dangerouslySetInnerHTML`은 이제 타입 검사와 런타임에서 거부됩니다.
-- `targets`는 `ReadonlyMap`입니다. 스냅샷 수정 대신 등록 액션을 사용하세요.
-- 목적지는 Host와 같은 문서에 있고 컨테이너 바깥에 있어야 합니다. 다른 문서나 순환 구조로의 이동은 DOM 변경 전에 거부됩니다.
+- Keep Slots empty. Move `children` and HTML placeholders beside them; `children` and `dangerouslySetInnerHTML` now fail type checking and throw at runtime.
+- Treat `targets` as `ReadonlyMap`; use registration actions instead of modifying snapshots.
+- Keep destinations in Host's document and outside its own container. Cross-document and cyclic moves are rejected before mutation.
 
-기본 마운트는 즉시 실행됩니다. 최초 측정이나 자동 포커스에 연결이 필요하면 `mountWhen="connected"`를 선택하세요. Host는 바깥의 Suspense/Activity에 숨겨져도 컨테이너 연결을 유지하고 React 18에서도 최종 삭제 시 정리됩니다. 명시적 숨기기·reset이나 Slot 제거는 여전히 콘텐츠를 분리합니다.
+The default mount remains immediate. Choose `mountWhen="connected"` when initial measurements or autofocus require attachment. Host containers now survive outer Suspense/Activity hiding, including final cleanup on React 18. Explicit hide/reset and removed Slots still detach content.
 
-`Player.dispose()`는 모든 React 소유자와 수동 목적지가 사라진 뒤 사용하지 않는 ID를 해제하는 선택적 API입니다. 숨겨진 소유자를 포함해 사용 중이면 해제를 거부합니다. 성공 후 오래된 액션은 오류를 발생시키며 새 마운트는 빈 저장소를 사용합니다. [수명 가이드](./guide/lifecycle-safety)와 [API 레퍼런스](./api)를 참고하세요.
+`Player.dispose()` optionally releases an unused ID after all React owners and manual registrations are gone. It refuses while owners remain, including hidden ones. Retained actions throw after successful disposal; fresh mounts use a new store. See [the lifecycle guide](./guide/lifecycle-safety) and [API reference](./api).
 
-## 0.2.x에서 업그레이드
+## From 0.2.x
 
-기존 팩토리, 슬롯 키, `node`, 훅 메서드는 계속 사용할 수 있습니다. 다음 동작과 타입 요구 사항을 확인하세요.
+Existing factories, slot keys, `node`, and hook methods remain available. Review the following behavior and type requirements.
 
-### JSX children 지원
+### JSX children
 
 ```tsx
-// 0.2.x 문법도 계속 지원합니다.
+// The 0.2.x syntax remains supported.
 <Player.Host node={<VideoPlayer />} />
 
-// 0.3.0에서는 일반 JSX로도 작성할 수 있습니다.
+// In 0.3.0, you can also use ordinary JSX children.
 <Player.Host><VideoPlayer /></Player.Host>
 ```
 
-`node`와 `children`을 동시에 전달하지 마세요. 슬롯 이름 리터럴은 `as const` 없이 추론되며, 공개 타입 선언은 **TypeScript 5 이상**이 필요합니다.
+Do not supply both `node` and `children`. Slot-name literals infer without `as const`, and the published declarations require **TypeScript 5 or later**.
 
-### `reset()`의 목적지 유지
+### `reset()` keeps destinations
 
-기존에는 `reset()`이 목적지 등록도 비웠습니다. 0.3.0은 **콘텐츠를 숨기고 `returnPath`만 비우며**, 마운트된 목적지를 유지합니다. 따라서 바로 슬롯을 다시 선택할 수 있습니다.
+Previously, `reset()` also cleared destination registrations. Version 0.3.0 **hides content and clears `returnPath`**, keeping mounted destinations registered. You can select a slot again immediately.
 
-수동 등록을 지우기 위해 `reset()`을 사용했다면 `registerTarget()`이 반환하는 정리 함수를 호출하는 방식으로 변경하세요.
+If you used `reset()` to remove manual registrations, call the cleanup functions returned by `registerTarget()` instead.
 
-### 등록 정리와 SSR
+### Registration cleanup and SSR
 
-`registerTarget()`은 이제 정리 함수를 반환합니다. 기존 코드는 반환값을 무시해도 동작하지만, Effect에서 반환하면 대체 등록을 잘못 해제하지 않도록 보호됩니다.
+`registerTarget()` now returns a cleanup function. Existing code can ignore the return value, but returning it from an Effect protects newer registrations from stale cleanup.
 
-Host는 서버 렌더에서 콘텐츠를 출력하지 않고 하이드레이션 후에 마운트합니다. [SSR 가이드](./guide/ssr)를 확인하세요. React context와 이벤트가 Host의 트리를 따른다는 규칙은 그대로입니다.
+Host does not emit content during server rendering and mounts it after hydration. See the [SSR guide](./guide/ssr). React context and events still follow Host's React tree.
 
-### 이동과 구독
+### Moves and subscriptions
 
-지원 브라우저의 연결된 이동에는 `moveBefore`를 사용합니다. 미지원 환경은 `appendChild`로 동작합니다. 저장소 구독은 포털 ID별로 분리되어 다른 포털 변경으로 인한 알림을 줄였습니다.
+Connected moves use `moveBefore` in supporting browsers, with `appendChild` as the fallback. Store subscriptions are isolated by portal ID, reducing notifications from unrelated portals.
 
-전체 이력은 [CHANGELOG](https://github.com/kickbelldev/react-preserve-portal/blob/main/packages/react-preserve-portal/CHANGELOG.md)를 참고하세요.
+See the [CHANGELOG](https://github.com/kickbelldev/react-preserve-portal/blob/main/packages/react-preserve-portal/CHANGELOG.md) for the full history.

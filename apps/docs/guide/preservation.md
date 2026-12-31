@@ -1,71 +1,71 @@
 ---
-description: 옮길 때 브라우저마다 무엇이 유지되는지, 숨기면 어떻게 되는지, 콘텐츠가 언제까지 유지되는지 설명합니다.
+description: See what survives a move in each browser, what hiding does, and how long the content lives.
 ---
 
-# 보존 원리와 수명
+# How preservation works
 
-`Host`는 컨테이너 요소를 하나 만들고 콘텐츠를 항상 그 안에 렌더링합니다. 다른 Slot을 선택하면 컨테이너가 옮겨집니다. React는 계속 같은 요소에 렌더링하므로 다시 마운트할 이유가 없습니다.
+`Host` creates one container element and always renders your content into it. Selecting another Slot moves the container. React keeps rendering into the same element, so it has no reason to remount anything.
 
-## 무엇이 유지되나요? {#preserved-state}
+## What survives?
 
-화면에 있는 두 Slot 사이로 옮길 때는 다음과 같습니다.
+For a move between two Slots that are both on the page:
 
-|                                  | Chrome·Edge 133+, Firefox 144+ | Safari와 이전 버전                 |
-| -------------------------------- | ------------------------------ | ---------------------------------- |
-| DOM 노드, React 상태, 입력값     | 유지                           | 유지                               |
-| 포커스, 스크롤 위치, 에디터 커서 | 유지                           | [되살림](#without-movebefore)      |
-| 영상 재생                        | 유지                           | [대부분 유지](#without-movebefore) |
-| iframe 내용, CSS 애니메이션      | 유지                           | 처음부터 다시 시작                 |
+|                                       | Chrome and Edge 133+, Firefox 144+ | Safari and older versions                 |
+| ------------------------------------- | ---------------------------------- | ----------------------------------------- |
+| DOM nodes, React state, input values  | Kept                               | Kept                                      |
+| Focus, scroll position, editor cursor | Kept                               | [Restored](#without-movebefore)           |
+| Video playback                        | Kept                               | [Kept in most cases](#without-movebefore) |
+| Iframe contents, CSS animations       | Kept                               | Start over                                |
 
-다른 변경에서는 유지되는 것이 줄어듭니다.
+Other changes keep less:
 
-| 상황                                 | DOM 노드와 React 상태 | 포커스, 재생, iframe |
-| ------------------------------------ | --------------------- | -------------------- |
-| `null`이나 `reset()`으로 숨김        | 유지                  | 사라질 수 있음       |
-| 선택한 Slot이 화면에서 제거됨        | 유지                  | 사라질 수 있음       |
-| `Host`가 언마운트되거나 `key`가 바뀜 | 사라짐                | 사라짐               |
+| What happens                                  | DOM nodes and React state | Focus, playback, iframes |
+| --------------------------------------------- | ------------------------- | ------------------------ |
+| You hide the content with `null` or `reset()` | Kept                      | Can be lost              |
+| The selected Slot is removed from the page    | Kept                      | Can be lost              |
+| `Host` unmounts, or its `key` changes         | Lost                      | Lost                     |
 
-::: warning 숨기기는 일시정지가 아닙니다
-숨긴 콘텐츠도 마운트된 상태입니다. Effect, 타이머, 구독이 계속 실행됩니다. 영상을 멈추려면 `pause()`를 직접 호출하세요.
+::: warning Hiding is not pausing
+Hidden content stays mounted. Its effects, timers and subscriptions keep running. To stop a video, call `pause()` yourself.
 :::
 
-### `moveBefore`가 없는 브라우저 {#without-movebefore}
+### Browsers without `moveBefore` {#without-movebefore}
 
-최신 브라우저에는 요소를 초기화하지 않고 옮기는 `moveBefore`가 있고, 라이브러리는 가능하면 이 기능을 사용합니다. Safari는 2026년 12월 기준으로 지원하지 않습니다. 그래서 `appendChild`로 컨테이너를 다시 넣은 뒤, 브라우저가 잃어버린 상태를 되살립니다. 0.6.0에서 추가된 동작입니다.
+Newer browsers have `moveBefore`, which moves an element without resetting it. The library uses it when it can. Safari does not support it as of December 2026, so there the library inserts the container again with `appendChild` and then repairs what the browser dropped. This is new in 0.6.0.
 
-- **포커스**는 원래 있던 요소로 돌아갑니다. 그 요소는 `focus` 이벤트를 다시 받습니다.
-- 콘텐츠 안의 **스크롤 위치**는 스크롤 애니메이션 없이 돌아옵니다. Shadow DOM 안은 제외됩니다.
-- **영상**은 계속 재생됩니다. 옮긴 직후 레이아웃을 바로 계산하기 때문입니다. 그러지 않으면 Safari가 영상 출력을 새로 만들면서 소리가 건너뛰거나 1초쯤 끊길 수 있습니다. macOS의 Safari에서 확인했고, iOS는 아직 확인하지 않았습니다.
+- **Focus** returns to the element that had it. That element receives another `focus` event.
+- **Scroll positions** inside the content come back without a scroll animation, except inside a Shadow DOM.
+- **Video** keeps playing. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS, not on iOS.
 
-iframe은 다시 로드되고 CSS 애니메이션은 처음부터 시작합니다. 라이브러리가 `play()`나 `pause()`를 대신 호출하지는 않습니다.
+Iframes reload and CSS animations restart. The library never calls `play()` or `pause()` for you.
 
-`moveBefore`가 있는 브라우저에서도 두 가지는 되살립니다. 포커스된 `contenteditable` 에디터의 텍스트 선택, 그리고 153 ESR처럼 스크롤을 처음으로 돌리는 Firefox 버전의 스크롤 위치입니다.
+Two repairs also apply to browsers that have `moveBefore`: the text selection in a focused `contenteditable` editor, and scroll positions in Firefox versions that reset them, such as 153 ESR.
 
-## `moveBefore`를 쓸 수 없는 이동
+## When a move is not a plain move
 
-`moveBefore`는 컨테이너와 새 Slot이 모두 같은 문서 안에 있을 때만 동작합니다. 처음 표시할 때, 숨길 때, 숨겼다가 다시 표시할 때는 항상 `appendChild`를 사용합니다. 다른 문서로 옮기는 것은 지원하지 않습니다.
+`moveBefore` only works when the container and the new Slot are both in the same document. The first appearance, hiding and coming back from hiding always use `appendChild`. Moving to another document is not supported.
 
-## 첫 렌더링
+## First render
 
-기본 설정에서는 컨테이너가 화면에 붙기 전에 콘텐츠가 마운트될 수 있습니다. 그러면 첫 Effect에서 잰 크기가 0이거나 `autoFocus`가 동작하지 않을 수 있습니다. 화면에 붙을 때까지 기다리려면 `mountWhen="connected"`를 사용하세요. [수명과 소유권](./lifecycle-safety#mount-after-connecting)에서 설명합니다.
+By default, content can mount before its container is on the page. A size measured in the first effect can then be zero, and `autoFocus` can fail. Use `mountWhen="connected"` to wait until the container is on the page. See [lifecycle and ownership](./lifecycle-safety#mount-after-connecting).
 
-## React 트리와 DOM 트리
+## React tree and DOM tree
 
-콘텐츠는 두 트리에 동시에 속합니다.
+The content belongs to two trees at once:
 
-- **React context와 이벤트**는 `Host`를 따릅니다. Slot만 감싼 Provider는 콘텐츠에 전달되지 않습니다.
-- **CSS 상속과 네이티브 DOM 이벤트**는 콘텐츠가 실제로 놓인 Slot을 따릅니다.
+- **React context and events** follow `Host`. A Provider placed only around a Slot does not reach the content.
+- **CSS inheritance and native DOM events** follow the Slot, where the content really is.
 
-Slot이 다른 React root에 있으면 그 root의 이벤트 핸들러도 실행될 수 있습니다. Shadow DOM 안에서의 텍스트 선택과 IME 입력은 보장하지 않습니다.
+If the Slot belongs to a different React root, that root's event handlers can run too. Text selection and IME input inside a Shadow DOM are not guaranteed.
 
-## Host와 ID
+## Hosts and IDs
 
-- 포털마다 Host를 하나만 쓰세요. 여러 개를 쓰면 각자 콘텐츠를 렌더링하면서 선택한 슬롯은 공유합니다. 개발 빌드에서는 경고가 나옵니다.
-- ID는 고정된 값을 쓰세요. 상태는 페이지를 닫을 때까지 ID별로 저장되므로, 렌더링이나 목록 항목마다 새 ID를 만들지 마세요. 꼭 필요하다면 [`dispose()`](./lifecycle-safety#dispose)로 해제하세요.
-- Host가 마운트된 동안 `as` 태그를 바꾸지 마세요. 바꿔야 한다면 Host에 새 `key`를 주세요. 이때 콘텐츠는 초기화됩니다.
+- Use one Host per portal. Several Hosts each render their own content but share one selected slot, and development builds warn about it.
+- Use fixed IDs. State is stored per ID until the page closes, so do not create a new ID for every render or list item. If you must, release it with [`dispose()`](./lifecycle-safety#dispose).
+- Keep Host's `as` tag the same while it is mounted. To change it, give Host a new `key`, which resets the content.
 
-## 접근성
+## Accessibility
 
-- 옮긴 뒤에도 읽는 순서가 자연스럽도록 Slot을 배치하세요.
-- 숨기면 포커스가 있던 요소가 화면에서 사라집니다. 숨기기 버튼처럼 알맞은 곳으로 포커스를 옮기세요.
-- 포커스 트랩이나 ARIA 역할은 추가하지 않습니다.
+- Place Slots so that the reading order still makes sense after a move.
+- Hiding removes the focused element from the page. Move focus somewhere useful, such as the button that hid the content.
+- The library does not add focus trapping or ARIA roles.
