@@ -3,6 +3,7 @@
 - Add `createPortal({ defaultSlot })` to show content in a slot from the start, without an Effect that calls `setSlotKey`. Without it, content still starts hidden. `reset()` still hides the content.
 - Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
 - Add `Portal.setSlotKey(key)` to move or hide content outside React components, such as in router callbacks and keyboard shortcuts.
+- Add `Portal.useSlotKey()` to read only the selected slot, without re-rendering when destinations register or `returnPath` changes. Host no longer re-renders when Slots for other keys register.
 
 ## 0.5.1 (2026-10-29)
 

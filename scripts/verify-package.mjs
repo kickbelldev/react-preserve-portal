@@ -62,6 +62,7 @@ const styled = <Portal.Host className="fill" style={{ height: '100%' }}><input /
 const Initial = createPortal({ id: 'typed-default', slots: ['main', 'mini'], defaultSlot: 'main' })
 Initial.setSlotKey('mini')
 Initial.setSlotKey(null)
+function Reader() { const key: "main" | "mini" | null = Initial.useSlotKey(); return key }
 // @ts-expect-error The default must be one of the declared slots.
 createPortal({ id: 'typed-invalid-default', slots: ['main'], defaultSlot: 'wrong' })
 // @ts-expect-error Slot keys must stay checked outside components.
@@ -75,7 +76,7 @@ const invalidHTML = <Portal.Slot slotKey="main" dangerouslySetInnerHTML={{ __htm
 const invalidSlot = <Portal.Slot slotKey="wrong" />
 // @ts-expect-error The two content props are mutually exclusive.
 const invalidHost = <Portal.Host node="old">new</Portal.Host>
-void [children, legacy, slot, connected, animation, animated, defaultAnimation, slotRef, styled, invalidAnimation, invalidRef, invalidMove, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
+void [Reader, children, legacy, slot, connected, animation, animated, defaultAnimation, slotRef, styled, invalidAnimation, invalidRef, invalidMove, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
 `,
   )
   writeFileSync(
