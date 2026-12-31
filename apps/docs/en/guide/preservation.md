@@ -22,7 +22,9 @@ Safari does not support `moveBefore` as of December 2026, so the library reinser
 - **Focus** returns to the element that had it. The element receives a `focus` event again.
 - **Scroll positions** inside the content are restored without a scroll animation. Scroll areas inside a Shadow DOM are not.
 
-Iframes reload, CSS animations restart, and playback can be interrupted. The library does not call `play()` or `pause()`.
+It also lays the content out right after the move. Otherwise Safari can rebuild a playing video's output, which makes the sound skip or stall for about a second.
+
+Iframes reload, CSS animations restart, and playback can still be interrupted in other cases, such as hiding a video. The library does not call `play()` or `pause()`.
 
 The selection in a focused `contenteditable` editor is restored in every browser, because `moveBefore` collapses it too. Scroll positions are also restored in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
 

@@ -69,3 +69,23 @@ it('attaches a detached container without reading browser state', () => {
   expect(query).not.toHaveBeenCalled()
   expect(from.childNodes).toHaveLength(0)
 })
+
+it('lays out reinserted content before the browser runs its next task', () => {
+  const parents: (ParentNode | null)[] = []
+  vi.spyOn(node, 'getBoundingClientRect').mockImplementation(() => {
+    parents.push(node.parentNode)
+    return new DOMRect()
+  })
+  moveNode(node, to)
+  node.remove()
+  moveNode(node, from)
+  expect(parents).toEqual([to, from])
+
+  Object.defineProperty(to, 'moveBefore', {
+    value: (child: Node) => to.append(child),
+  })
+  moveNode(node, to)
+  node.remove()
+  moveNode(node, to)
+  expect(parents).toHaveLength(2)
+})
