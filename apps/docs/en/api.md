@@ -107,6 +107,8 @@ Host slides and scales the content from the old Slot to the new one. It works wi
 
 **If the content's height changes with its width**, extra height is revealed during the move (from 0.6.0). Lost height disappears at the start of the move.
 
+**The content is painted over the page while it moves**, so elements later in the document do not cover it on the way. To choose the level yourself, set `zIndex` in the `style` of Host. If the new Slot is inside an element with `overflow: hidden` or its own stacking context (such as `position: fixed`, or a `z-index`), the content stays within that element. Use a [View Transition](./guide/web-platform) if it must cross such a boundary.
+
 **Performance.** The library measures once before and once after a move, not on every frame. The animation changes only `transform`, `opacity` and `clip-path`, so it causes no layout while it plays. Without `animate`, nothing is measured.
 
 ## `Slot`

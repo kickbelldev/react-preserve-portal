@@ -142,6 +142,14 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             assert page.evaluate('portalAnimations.at(-1).playState') == 'idle'
             page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
             assert page.evaluate('portalAnimations.at(-1).playState') == 'running'
+            # Later elements must not cover the content on its way.
+            on_top = page.evaluate('''() => {
+              const {left, top, width, height} = original.getBoundingClientRect();
+              const mini = document.querySelector('#mini').getBoundingClientRect();
+              return [left >= mini.left && top >= mini.top,
+                      document.elementFromPoint(left + width / 2, top + height / 2) === original];
+            }''')
+            assert on_top == [True, True], on_top
             # Hiding fades out first; showing again in time keeps the content.
             page.evaluate('portalFixture.move(null)')
             assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'none'
