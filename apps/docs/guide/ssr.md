@@ -14,14 +14,15 @@ React Server Component 프레임워크에서는 팩토리와 포털을 사용하
 ```tsx [ClientPanel.tsx]
 'use client'
 
-import { useEffect } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
-const Panel = createPortal({ id: 'persistent-panel', slots: ['main'] })
+const Panel = createPortal({
+  id: 'persistent-panel',
+  slots: ['main'],
+  defaultSlot: 'main',
+})
 
 export function ClientPanel() {
-  const { setSlotKey } = Panel.usePortal()
-  useEffect(() => setSlotKey('main'), [setSlotKey])
   return (
     <>
       <Panel.Host>

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.6.0 (2027-01-01)
 
 - Add `createPortal({ defaultSlot })` to show content in a slot from the start, without an Effect that calls `setSlotKey`. Without it, content still starts hidden. `reset()` still hides the content.
 - Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
@@ -11,7 +11,13 @@
 - With `animate`, clip content that becomes taller for its width to the old box at the start of a move, instead of letting it spill over the page.
 - Add `Portal.useSlotKey()` to read only the selected slot, without re-rendering when destinations register or `returnPath` changes. Host no longer re-renders when Slots for other keys register.
 
+Existing 0.5.x calls remain supported, with the same React 18+ and TypeScript 5+
+requirements. The one behavior change is opt-in: Hosts with `animate` keep hidden
+content connected until its fade ends.
+
 ## 0.5.1 (2026-10-29)
+
+This version was not published to npm. Its fixes first ship in 0.6.0.
 
 - Honor returned Slot ref cleanup functions, including ref replacement, StrictMode and Activity hiding; legacy callback and object refs retain their behavior.
 - Preserve the portal content when the browser rejects optional animation timing or easing. Development builds warn and the move completes without animation.

@@ -32,10 +32,14 @@ Use an existing React app with React and React DOM 18+. TypeScript users need Ty
 Paste this into your app's `App.tsx`. Define `Panel` outside the component so its Host and Slot component types remain stable.
 
 ```tsx [App.tsx]
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
-const Panel = createPortal({ id: 'editor', slots: ['main', 'mini'] })
+const Panel = createPortal({
+  id: 'editor',
+  slots: ['main', 'mini'],
+  defaultSlot: 'main',
+})
 
 function Editor() {
   const [count, setCount] = useState(0)
@@ -49,7 +53,6 @@ function Editor() {
 
 export default function App() {
   const { setSlotKey } = Panel.usePortal()
-  useEffect(() => setSlotKey('main'), [setSlotKey])
 
   return (
     <main>
@@ -84,7 +87,7 @@ There is one `Editor` inside Host. Slots only define its destinations; they do n
 
 ## How the first selection works
 
-`slotKey` starts as `null`, so nothing is visible. The Effect selects `main` after mounting. With the default `mountWhen="immediate"`, the content can mount before its container connects to the document. Use `mountWhen="connected"` if the first layout measurement or autofocus needs a connected element.
+`defaultSlot: 'main'` selects the main area from the start. Without it, `slotKey` starts as `null` and nothing is visible until you call `setSlotKey`. With the default `mountWhen="immediate"`, the content can mount before its container connects to the document. Use `mountWhen="connected"` if the first layout measurement or autofocus needs a connected element.
 
 Selecting a Slot before it mounts is supported: content attaches when that destination registers. Keep Host mounted for as long as its content needs to survive. Give independent portals different IDs.
 

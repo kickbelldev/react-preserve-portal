@@ -1,9 +1,20 @@
 ---
-title: 0.5 마이그레이션
-description: 0.5.0의 새 API와 겹친 슬롯의 복구 동작을 확인하고, 이전 버전의 마이그레이션 안내를 찾아봅니다.
+title: 0.6 마이그레이션
+description: 0.6.0의 새 API와 숨길 때의 페이드아웃을 확인하고, 이전 버전의 마이그레이션 안내를 찾아봅니다.
 ---
 
-# 0.5 마이그레이션
+# 0.6 마이그레이션
+
+## 0.5.x에서 0.6.0으로
+
+기존 코드는 그대로 동작하고 요구 사항도 같습니다. `Host animate`를 쓴다면 아래의 숨기기 변경을 확인하세요.
+
+- [`defaultSlot`](./api#default-slot)이 마운트 후 `setSlotKey('main')`을 부르던 Effect를 대신합니다. 처음 슬롯이 props나 URL에 따라 달라진다면 Effect를 그대로 두세요.
+- [`Host className`과 `style`](./api#fill-slot)로 콘텐츠를 감싸는 컨테이너를 꾸밉니다. 슬롯의 높이를 꽉 채울 때 사용하세요.
+- [`Player.setSlotKey()`](./api#set-slot-key)는 React 컴포넌트 밖에서 콘텐츠를 옮깁니다. [`Player.useSlotKey()`](./api#use-slot-key)는 다른 변경에는 다시 렌더링하지 않고 선택만 읽습니다.
+- 브라우저가 잃어버리는 포커스, 스크롤 위치, 에디터의 텍스트 선택을 [이동 후 되살립니다](./guide/preservation#without-movebefore). `moveBefore`가 없는 브라우저에서는 포커스된 요소가 `focus` 이벤트를 다시 받을 수 있습니다.
+
+**`animate`를 켜면 숨길 때 페이드아웃합니다.** 지금까지는 `setSlotKey(null)`과 `reset()`이 콘텐츠를 바로 제거했습니다. 이제는 설정한 시간의 절반 동안 페이드아웃하고, 끝날 때까지 문서에 남아 있습니다. `slotKey`는 전처럼 바로 `null`이 됩니다. 요소가 바로 사라진다고 가정한 코드나 테스트가 있다면 페이드가 끝나기를 기다리거나 `animate`를 끄세요. `animate`가 없으면 달라지지 않습니다.
 
 ## 0.4.x에서 0.5.0으로
 
