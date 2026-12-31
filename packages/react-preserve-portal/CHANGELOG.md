@@ -3,6 +3,11 @@
 - Add `createPortal({ defaultSlot })` to show content in a slot from the start, without an Effect that calls `setSlotKey`. Without it, content still starts hidden. `reset()` still hides the content.
 - Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
 - Add `Portal.setSlotKey(key)` to move or hide content outside React components, such as in router callbacks and keyboard shortcuts.
+- Restore focus and scroll positions inside the content after a move in browsers without `Element.moveBefore`, such as Safari. Iframes still reload there.
+- Restore scroll positions in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
+- Keep the text selection of a focused `contenteditable` editor when it moves, in every browser. `moveBefore` alone collapses it.
+- With `animate`, fade content out over half the duration when `setSlotKey(null)` or `reset()` hides it. It stays connected until the fade ends and ignores pointer input meanwhile. Showing it again continues from the current opacity.
+- With `animate`, clip content that becomes taller for its width to the old box at the start of a move, instead of letting it spill over the page.
 - Add `Portal.useSlotKey()` to read only the selected slot, without re-rendering when destinations register or `returnPath` changes. Host no longer re-renders when Slots for other keys register.
 
 ## 0.5.1 (2026-10-29)

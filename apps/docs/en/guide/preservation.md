@@ -11,9 +11,22 @@ description: Understand React state, DOM identity, browser-managed state, and Ho
 | Operation                               | React state and DOM identity      | Browser-managed state                                                                 |
 | --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
 | Connected slot → connected slot         | Preserved                         | `moveBefore` also preserves focus, iframe state, animations, and more where supported |
-| Move via `appendChild`                  | Preserved                         | Subject to removal/reinsertion behavior                                               |
+| Connected move without `moveBefore`     | Preserved                         | Focus and scroll positions are [restored](#without-movebefore); iframes reload        |
 | Select `null` or remove the destination | Preserved in a detached container | Focus or iframe state may be lost                                                     |
 | Unmount `Host` or change its key        | Discarded                         | Discarded                                                                             |
+
+### Browsers without `moveBefore` {#without-movebefore}
+
+Safari does not support `moveBefore` as of December 2026, so the library reinserts the container with `appendChild`. From 0.6.0, it then puts back what the browser drops:
+
+- **Focus** returns to the element that had it. The element receives a `focus` event again.
+- **Scroll positions** inside the content are restored without a scroll animation. Scroll areas inside a Shadow DOM are not.
+
+Iframes reload, CSS animations restart, and playback can be interrupted. The library does not call `play()` or `pause()`.
+
+The selection in a focused `contenteditable` editor is restored in every browser, because `moveBefore` collapses it too. Scroll positions are also restored in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
+
+## Limits
 
 `moveBefore` does not solve initial attachment, hiding, or cross-document moves. The library checks support, connectivity, and a shared `ownerDocument` before using it.
 

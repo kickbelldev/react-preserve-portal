@@ -1,24 +1,47 @@
 import type { PortalAnimation } from '../core/types'
 import { warnOnce } from './warn'
 
-export type MoveStart = DOMRect | 'enter' | null
+/** What is on screen before a move. `enter` means the content was hidden. */
+export type MoveStart =
+  | {
+      left: number
+      top: number
+      width: number
+      height: number
+      opacity: string
+    }
+  | 'enter'
+  | null
 
-/** The on-screen box to start from, including any running animation. */
+/** The visible box to start from, including any running animation. */
 export function measureMoveStart(node: HTMLElement): MoveStart {
   if (!node.isConnected) return 'enter'
-  const box = node.getBoundingClientRect()
+  const { left, top, width, height } = node.getBoundingClientRect()
   // A hidden ancestor (display: none) has no box to animate from.
-  return box.width ? box : null
+  if (!width) return null
+  const { opacity, clipPath } = getComputedStyle(node)
+  // The box ignores the clip of a running animation; see animateMove.
+  const clipped = /^inset\(\S+ \S+ ([\d.]+)px/.exec(clipPath)
+  return {
+    left,
+    top,
+    width,
+    height: clipped
+      ? height * (1 - Number(clipped[1]) / node.offsetHeight)
+      : height,
+    opacity,
+  }
 }
 
 /**
- * Animate the container from where it was to where it is now. Only transform
- * and opacity change, so layout runs once (the measurement below) per move.
+ * Animate the container from where it was to where it is now, or fade it out
+ * in place with `hide`. Layout runs once (the measurement below) per move.
  */
 export function animateMove(
   node: HTMLElement,
   start: MoveStart,
   options: true | PortalAnimation,
+  hide = false,
 ): Animation | null {
   if (
     !start ||
@@ -31,25 +54,48 @@ export function animateMove(
   // A slight overshoot reads as a spring without per-frame JavaScript.
   const { duration = 450, easing = 'cubic-bezier(.2,.9,.3,1.08)' } =
     options === true ? {} : options
+  const fade = { duration: duration / 2 }
   try {
+    const { opacity } = getComputedStyle(node)
     if (start === 'enter')
-      return node.animate([{ opacity: 0 }, { opacity: 1 }], duration / 2)
+      return node.animate([{ opacity: 0 }, { opacity }], fade)
     const end = node.getBoundingClientRect()
     const dx = start.left - end.left
     const dy = start.top - end.top
     // Uniform scale keeps text and media undistorted while the box resizes.
     const scale = start.width / end.width
-    if (!end.width || (!dx && !dy && scale === 1)) return null
-    return node.animate(
-      [
-        {
-          transformOrigin: '0 0',
-          transform: `translate(${dx}px,${dy}px) scale(${scale})`,
-        },
-        { transformOrigin: '0 0', transform: 'none' },
-      ],
-      { duration, easing },
-    )
+    const from: Keyframe = {}
+    const to: Keyframe = {}
+    if (end.width && (dx || dy || scale !== 1)) {
+      from.transformOrigin = to.transformOrigin = '0 0'
+      from.transform = `translate(${dx}px,${dy}px) scale(${scale})`
+      to.transform = 'none'
+      // Content that is taller for its width would start by spilling out below
+      // the old box. Reveal that part instead; the other sides stay unclipped.
+      const extra = end.height - start.height / scale
+      if (extra > 1) {
+        from.clipPath = `inset(-100vmax -100vmax ${extra}px)`
+        to.clipPath = 'inset(-100vmax -100vmax 0px)'
+      }
+    }
+    // Continue an interrupted fade.
+    if (start.opacity !== opacity) {
+      from.opacity = start.opacity
+      to.opacity = opacity
+    }
+    if (hide) {
+      // Stay at the current position, and keep it until the caller removes it.
+      from.pointerEvents = 'none'
+      return node.animate(
+        [
+          { ...from, opacity: start.opacity },
+          { ...from, opacity: 0 },
+        ],
+        { ...fade, fill: 'forwards' },
+      )
+    }
+    if (from.transform) return node.animate([from, to], { duration, easing })
+    return from.opacity ? node.animate([from, to], fade) : null
   } catch {
     // An optional visual effect must not turn a successful DOM move into a
     // React commit error (which can unmount the preserved content).

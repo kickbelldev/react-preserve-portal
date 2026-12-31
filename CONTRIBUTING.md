@@ -10,6 +10,7 @@ Node 22.12+ or Node 24 is recommended. Install with `--frozen-lockfile`.
 - `model/store.ts` owns per-ID snapshots, subscriptions, and stable actions. It has no React dependency.
 - `model/usePortal.ts` connects a store to React through `useSyncExternalStore`.
 - `model/useCommittedEffect.ts` handles final cleanup across React 18 Suspense and React 19 Activity.
+- `model/moveNode.ts` moves the container and restores what the browser drops.
 - `components/InternalPortalHost.tsx` owns one stable DOM container, hydration, and movement.
 - `components/InternalPortalSlot.tsx` registers destinations with an ownership-safe callback ref.
 

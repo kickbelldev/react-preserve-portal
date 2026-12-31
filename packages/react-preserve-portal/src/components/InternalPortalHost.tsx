@@ -13,6 +13,7 @@ import { DEFAULT_PORTAL_ID, getPortalStore } from '../model/store'
 import { usePortalState } from '../model/usePortal'
 import { animateMove, measureMoveStart, type MoveStart } from '../model/animate'
 import { applyStyle } from '../model/applyStyle'
+import { moveNode } from '../model/moveNode'
 import { useCommittedEffect } from '../model/useCommittedEffect'
 import { warnOnce } from '../model/warn'
 
@@ -64,6 +65,7 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
   // just before a slot change, then animate from there after the move.
   const moveStart = useRef<MoveStart>(null)
   const running = useRef<Animation | null>(null)
+  const hiding = useRef(false)
   const animated = animate !== false
   useEffect(() => {
     if (!animated) return
@@ -98,39 +100,36 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
     }
     const start = moveStart.current
     moveStart.current = null
-    if (animate === false) {
+    const play = (hide: boolean) => {
+      // Cancel first so the end box is measured without the old transform.
       running.current?.cancel()
-      running.current = null
+      running.current =
+        animate === false
+          ? null
+          : animateMove(unmanagedNode, start, animate, hide)
+      hiding.current = hide && !!running.current
+      return running.current
     }
+    if (animate === false) play(false)
     if (!target) {
-      running.current?.cancel()
-      running.current = null
-      unmanagedNode.remove()
-    } else if (unmanagedNode.parentNode !== target) {
-      // moveBefore preserves browser-managed state for connected DOM moves.
-      // Older browsers still preserve the node and React state via appendChild.
-      if (
-        'moveBefore' in target &&
-        typeof target.moveBefore === 'function' &&
-        target.isConnected &&
-        unmanagedNode.isConnected &&
-        target.ownerDocument === unmanagedNode.ownerDocument
-      ) {
-        try {
-          target.moveBefore(unmanagedNode, null)
-        } catch {
-          // moveBefore can still throw for states the checks above miss (it is
-          // new and implementations differ); reinsertion preserves DOM and state.
-          target.appendChild(unmanagedNode)
+      // Host may re-render while the content fades out.
+      if (hiding.current && !start) return
+      const fade = unmanagedNode.isConnected ? play(true) : null
+      if (!fade) unmanagedNode.remove()
+      else
+        fade.onfinish = () => {
+          if (running.current !== fade) return
+          unmanagedNode.remove()
+          fade.cancel()
+          running.current = null
+          hiding.current = false
         }
-      } else {
-        target.appendChild(unmanagedNode)
-      }
-      if (animate !== false) {
-        // Cancel first so the end box is measured without the old transform.
-        running.current?.cancel()
-        running.current = animateMove(unmanagedNode, start, animate)
-      }
+    } else if (unmanagedNode.parentNode !== target) {
+      moveNode(unmanagedNode, target)
+      play(false)
+    } else if (hiding.current) {
+      // Shown again in the same Slot before the fade-out finished.
+      play(false)
     }
   }, [target, unmanagedNode, animate])
 

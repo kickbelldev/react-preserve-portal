@@ -61,16 +61,30 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 page.evaluate('''() => {
                   window.original = document.querySelector('#note');
                   original.focus(); original.setSelectionRange(1, 4);
+                  document.querySelector('#scroller').scrollTo({top: 120, behavior: 'instant'});
                   document.querySelector('#frame').contentWindow.marker = 42;
                   portalFixture.move('mini');
                 }''')
                 expect(page.locator('#mini #note')).to_have_value('edited')
                 assert page.evaluate('original === document.querySelector("#note")')
+                # Kept by moveBefore or restored by the library, depending on the engine.
+                assert page.evaluate('document.activeElement === original')
+                assert page.evaluate('[original.selectionStart, original.selectionEnd]') == [1, 4]
+                assert page.evaluate('document.querySelector("#scroller").scrollTop') == 120
                 if page.evaluate('portalFixture.nativeMove'):
-                    assert page.evaluate('document.activeElement === original')
-                    assert page.evaluate('[original.selectionStart, original.selectionEnd]') == [1, 4]
                     assert page.evaluate('portalFixture.state().moves.includes("moveBefore")')
                     assert page.evaluate('document.querySelector("#frame").contentWindow.marker') == 42
+                page.frame_locator('#frame').get_by_text('Frame ready').wait_for()
+                rich = page.evaluate('''() => {
+                  const rich = document.querySelector('#rich'), text = rich.firstChild;
+                  rich.focus();
+                  getSelection().setBaseAndExtent(text, 6, text, 2);
+                  portalFixture.move('main');
+                  portalFixture.move('mini');
+                  const { anchorNode, anchorOffset, focusOffset } = getSelection();
+                  return [document.activeElement === rich, anchorNode === text, anchorOffset, focusOffset];
+                }''')
+                assert rich == [True, True, 6, 2], rich
                 page.frame_locator('#frame').get_by_text('Frame ready').wait_for()
                 page.evaluate('document.querySelector("#frame").contentWindow.marker = 99')
                 page.evaluate('portalFixture.hide(true)')
@@ -128,6 +142,15 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             assert page.evaluate('portalAnimations.at(-1).playState') == 'idle'
             page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
             assert page.evaluate('portalAnimations.at(-1).playState') == 'running'
+            # Hiding fades out first; showing again in time keeps the content.
+            page.evaluate('portalFixture.move(null)')
+            assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'none'
+            page.evaluate('portalFixture.move("main")')
+            assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'auto'
+            page.evaluate('portalFixture.setAnimation({duration: 100}); portalFixture.move(null)')
+            page.wait_for_function('!original.isConnected')
+            page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
+            assert page.evaluate('original === document.querySelector("#main #note")')
             page.evaluate('portalFixture.unmount()')
             assert page.evaluate('portalAnimations.every(animation => animation.playState === "idle")')
             assert page.evaluate('portalFixture.dispose()') is True
