@@ -139,7 +139,7 @@ Edge 133+ and Firefox 144+ move the node with the browser's `moveBefore`. Older
 versions behave like Safari. Safari was tested on macOS, not yet on iOS.
 
 - **Hiding** keeps the component mounted, so its state stays and its effects keep
-  running. Pause media yourself when you hide it.
+  running. Playback can be interrupted, so pause media yourself when you hide it.
 - **Unmounting `Host`** ends the preservation, like any other React component.
 - **Server rendering:** the content renders only in the browser. Keep content that
   search engines need outside `Host`.
