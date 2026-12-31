@@ -5,7 +5,7 @@ description: 필요한 동작에 맞춰 CSS, React 포털, moveBefore, View Tran
 
 # 브라우저 API와 대안
 
-먼저 실제 DOM 위치를 바꿔야 하는지 확인하세요. 화면 배치만 바꾸는 경우와 살아 있는 컴포넌트를 다른 부모 요소로 옮기는 경우는 필요한 도구가 다릅니다.
+이 라이브러리는 살아 있는 컴포넌트를 다른 부모로 옮기는 문제 하나를 해결합니다. 모양이나 표시 위치만 바꾸면 된다면 브라우저나 React에 이미 있는 기능으로 충분할 수 있습니다.
 
 ## 필요한 동작으로 선택하기
 
@@ -18,25 +18,23 @@ description: 필요한 동작에 맞춰 CSS, React 포털, moveBefore, View Tran
 | 콘텐츠를 고정된 다른 DOM 위치에 렌더링하기        | React DOM의 `createPortal`                              |
 | 같은 컴포넌트와 DOM을 여러 목적지 사이에서 옮기기 | React Preserve Portal                                   |
 
-CSS로 순서를 바꿀 때는 화면의 순서와 키보드·스크린리더의 읽기 순서가 맞는지도 확인하세요. Popover와 dialog는 자체적으로 React 컴포넌트를 목적지 사이로 옮기는 기능이 아닙니다.
+CSS로 순서를 바꾼다면 키보드와 스크린리더가 읽는 순서도 자연스러운지 확인하세요.
 
 ## 라이브러리가 사용하는 `moveBefore`
 
-이동 전 컨테이너와 목적지가 같은 문서에 연결돼 있고 목적지가 `moveBefore`를 지원하면, 라이브러리가 자동으로 이 API를 사용합니다. 앱에서 직접 호출할 필요는 없습니다. 그 외의 정상적인 이동에는 `appendChild`를 사용하며, 다른 문서로의 이동은 거부합니다.
+`moveBefore`는 요소를 초기화하지 않고 옮기는 브라우저 메서드입니다. 두 Slot이 모두 화면에 있으면 라이브러리가 알아서 사용하고, 그렇지 않으면 `appendChild`를 사용합니다. 지원 여부는 다음과 같이 확인할 수 있습니다.
 
 ```ts
 const supportsMoveBefore = typeof Element.prototype.moveBefore === 'function'
 ```
 
-지원 여부는 [MDN 호환성 표](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore#browser_compatibility)와 실제 실행 환경에서 확인하세요. API가 있어도 첫 표시나 숨김 후 복귀처럼 이미 분리된 요소를 붙일 때는 `appendChild` 경로가 필요합니다.
-
-`moveBefore`는 연결된 이동에서 포커스, iframe 문서, 애니메이션 등 브라우저 상태를 보존하도록 설계돼 있습니다. 영상 파일의 재생, iframe 안의 플레이어, 앱이 직접 실행하는 초기화 코드는 각각 별개의 동작입니다. DOM을 유지한다는 이유만으로 모든 미디어의 연속 재생을 가정하지 마세요. [비디오 예제](./video-player)에서 앱이 관리할 재생 정책을 설명합니다.
+[MDN의 브라우저 지원 표](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore#browser_compatibility)와, 지원 여부에 따라 [무엇이 유지되는지](./preservation#preserved-state)를 참고하세요.
 
 ## 이동에 애니메이션 더하기
 
-View Transition은 이동 전후 화면을 애니메이션으로 연결합니다. 컴포넌트 상태 보존은 포털이 담당하므로, 애니메이션 없이 `setSlotKey()`만 호출해도 이동합니다.
+대부분은 [`<Host animate>`](../api#animate)로 충분합니다. 모든 브라우저에서 동작합니다.
 
-아래 함수는 클릭 같은 이벤트 핸들러에서 호출하는 선택적 보조 함수입니다. 인자로 `Player.usePortal()`의 `setSlotKey`를 전달하세요.
+옮길 때 화면의 다른 부분도 함께 움직여야 한다면 브라우저의 View Transition을 사용하세요. 클릭 핸들러에서 `Player.usePortal()`의 `setSlotKey`를 넘겨 호출합니다.
 
 ```tsx
 import { flushSync } from 'react-dom'
@@ -54,13 +52,13 @@ export function moveToMini(setSlotKey: (slot: 'mini') => void) {
 }
 ```
 
-`flushSync`는 전환 스냅샷 전에 React 변경을 반영하기 위해 이 핸들러 안에서만 사용합니다. 일반적인 이동에는 필요하지 않습니다. 전환이 생략돼도 슬롯 변경은 적용되며, 모션 줄이기 설정에서는 애니메이션을 시작하지 않습니다. [실제 예제](../playground)의 View Transition 스위치로 확인할 수 있습니다.
+`flushSync`는 브라우저가 화면을 기록하기 전에 React가 갱신을 마치게 합니다. 일반적인 이동에는 필요하지 않습니다. View Transition이 없는 브라우저나 모션 줄이기를 켠 환경에서는 애니메이션 없이 옮겨집니다. [인터랙티브 예제](../playground)에서 직접 켜 볼 수 있습니다.
 
 ## Activity와 함께 사용할 때
 
-React 19.2의 `Activity`는 같은 자리의 UI를 숨기면서 상태와 DOM을 유지하고 Effect를 정리합니다. 서로 다른 DOM 부모 사이로 옮기는 API는 아닙니다.
+`Activity`(React 19.2)는 콘텐츠를 제자리에서 숨깁니다. 상태와 DOM은 유지하고 Effect는 정리합니다. 다른 부모로 옮기지는 않습니다.
 
-반면 포털의 `setSlotKey(null)`은 컨테이너를 문서에서 분리하고 React 콘텐츠를 마운트한 채 둡니다. 두 숨김 방식의 Effect·연결 동작이 다릅니다. 함께 쓴다면 Host와 Slot 중 어떤 요소를 Activity 안에 둘지 [수명과 소유권](./lifecycle-safety)에서 확인하세요.
+`setSlotKey(null)`로 숨기는 것은 다릅니다. 콘텐츠를 화면에서 떼어 내지만 Effect는 계속 실행합니다. 둘을 함께 쓴다면 [Suspense와 Activity](./lifecycle-safety#suspense-and-activity)를 참고하세요.
 
 ## 관련 문서
 

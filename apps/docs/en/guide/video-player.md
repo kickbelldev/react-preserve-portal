@@ -5,13 +5,13 @@ description: Share one video element between a full player and a mini player, wi
 
 # Video player
 
-Use one `<video>` in Host and two empty Slots for its full and mini views. The portal chooses where the player appears; your application controls playback, source changes, and closing.
+Put one `<video>` in Host, and one Slot each for the full view and the mini player. The library moves the player. Playing, pausing and closing stay in your hands.
 
 ## A complete example
 
-Install the package as shown in the [quick start](./quick-start). Put a playable video at your app's `/video.mp4` URL, or replace `src` with your own media URL. In a Vite app, a file named `public/video.mp4` supplies that URL. Adapt it if your app uses a different base path.
+[Install the package](./quick-start), then put a video at `/video.mp4` or change `src` to your own URL. In a Vite app, that file is `public/video.mp4`.
 
-This example uses the browser's native `controls`, so it needs no separate playback-state store. It does not autoplay. Play the video, then select **Show in mini**.
+Play the video, then select **Show in mini**.
 
 ```tsx [App.tsx]
 import { useEffect, useRef } from 'react'
@@ -77,20 +77,26 @@ export default function App() {
 }
 ```
 
-## Why both Slots stay mounted
+## Keep both Slots mounted
 
-The mini player's `hidden` attribute changes its visibility without unmounting its Slot. The main Slot also stays in the document. This allows a connected move when the browser supports `moveBefore`.
+The mini player uses `hidden`, which hides it without removing its Slot from the page. The main Slot stays too. A move between two Slots on the page keeps the most, including playback.
 
-`mountWhen="connected"` waits for the first destination before mounting the video. It does not change what later moves or hiding mean.
+`mountWhen="connected"` waits until the first Slot is on the page before it mounts the video. It does not affect later moves.
 
 ## Closing and reopening
 
-The close button calls `reset()`. The video component observes `slotKey === null` and pauses. Selecting **Show in main** shows the same element again; use its Play control to resume.
+**Close player** calls `reset()`, which hides the video. The `Video` component sees `slotKey === null` and pauses. **Show in main** brings the same video back at the same position, and the viewer presses Play to continue.
 
-Pausing is a policy implemented by this example. The library's `reset()` does not call `pause()`, clear playback time, or reset component state. If you build custom controls, derive their state from `play`, `pause`, and `ended` events and handle rejected `play()` promises. See [troubleshooting](./troubleshooting#playback-controls-disagree-with-the-video).
+The library never pauses for you. Without that effect, a closed video could keep playing its sound.
 
-## What a move can preserve
+## If you build your own controls
 
-The video element and React component state remain the same while Host and its children stay mounted. Connected `moveBefore` moves can also preserve browser-managed state. An `appendChild` move or hide/show can interrupt playback; offer an explicit way to resume. Replacing `src` loads another media resource even though the element is the same.
+Use the video's `play`, `pause` and `ended` events as the source of truth, and handle a rejected `play()`. See [troubleshooting](./troubleshooting#playback-controls-disagree-with-the-video).
 
-Start with [the live example](../playground), then use [the routing guide](./routing) to select a destination from your application's URL.
+## What to expect
+
+- **Moving** keeps the video playing. Older browsers can still interrupt it, so always leave a way to press Play. See [what survives](./preservation#what-survives).
+- **Hiding** can interrupt playback.
+- **Changing `src`** loads a different video, even in the same element.
+
+Try the [playground](../playground), or continue with [routing](./routing) to choose the slot from the URL.

@@ -1,59 +1,87 @@
 ---
-description: Diagnose missing content, state resets, focus loss, and iframe reloads.
+description: Fix missing content, state that resets, lost focus, and iframes that reload.
 ---
 
 # Troubleshooting
 
-## Content is not visible
+## Nothing appears
 
-The initial `slotKey` is `null` unless you set [`defaultSlot`](../api#default-slot). Check that you selected a slot, for example with `setSlotKey('main')`, and mounted a Slot with that key. Selecting a missing destination leaves the content in a detached container.
+Check these in order:
 
-Check selection and registration separately. Guard the nullable `slotKey` before looking up its target:
+1. **Is a slot selected?** Without [`defaultSlot`](../api#default-slot), content stays hidden until you call `setSlotKey('main')`.
+2. **Is a Slot with that key mounted?** You can select a slot before it exists, but the content appears only once it does.
+3. **Is the Slot visible?** Look for `display: none` or a zero size on the Slot and its parents.
+
+This tells you which one it is:
 
 ```tsx
 const { slotKey, targets } = Player.usePortal()
 const target = slotKey === null ? undefined : targets.get(slotKey)
-// No target means no destination is registered.
-// target?.isConnected indicates document connection.
+// slotKey is null: nothing is selected.
+// target is undefined: no Slot is registered for that key.
+// target.isConnected is false: the Slot is not on the page.
 ```
 
-Here, `Player` is the portal defined by your app. Connected elements can still be hidden by CSS. Check for `display: none` or zero dimensions on it and its ancestors. Manually moving the portal container in developer tools can put the DOM out of sync with library state.
+Do not drag the portal container around in developer tools. The library does not notice, and its state no longer matches the page.
 
-## State resets during a move
+## State resets when the content moves
 
-- Check whether the factory is called inside a component function.
-- Check whether Host is conditionally removed or receives a new key.
-- Check whether the content's component type or key changes.
-- Confirm that your router actually preserves the shared layout.
+Something is remounting the content. Common causes:
 
-Development Strict Mode may run additional Effect setup and cleanup. Distinguish that from remounting during a real move. Check both an uncontrolled input's value and its DOM object identity.
+- `createPortal()` is called inside a component. Move it outside.
+- Host is rendered conditionally, or its `key` changes.
+- The content's own component type or `key` changes.
+- The router replaces the layout that contains Host.
 
-## An iframe reloads or focus disappears
+In development, Strict Mode runs effects an extra time. That is not a remount. To be sure, check whether an uncontrolled input keeps its text.
 
-DOM identity alone does not guarantee browser-managed state. Check `moveBefore` support, both elements' `isConnected` status before the move, and a shared `ownerDocument`. Removing the source Slot first or hiding content breaks the connected-move conditions. From 0.6.0, focus is restored after a connected move [without `moveBefore`](./preservation#without-movebefore), but iframes still reload.
+## An iframe reloads or focus is lost
 
-Cross-origin iframe content may prevent your application from inspecting its internal state. Test your actual supported browsers and player. See [browser APIs and alternatives](./web-platform) for the conditions.
+Iframes keep their page only when all of these are true:
 
-## Timers or media keep running while hidden
+- the browser supports `moveBefore` (Safari does not)
+- both Slots are on the page at the moment of the move
+- the content is not hidden in between
 
-Hiding through the portal does not unmount its React content. Your content can observe `slotKey === null` and stop work as needed, or manage playback state separately. Remember that `slotKey !== null` does not mean the content is actually visible. The [video guide](./video-player) includes a complete pause-on-close example.
+So keep both Slots mounted, and do not remove the old one first. From 0.6.0, focus is [restored in Safari too](./preservation#without-movebefore), but iframes still reload there.
 
-## Show content again after `reset()`
+## A video or timer keeps running while hidden
 
-Since 0.3.0, mounted Slots stay registered. Call `setSlotKey('main')` to show the content again. To clear the content's internal state, provide an explicit reset action or intentionally remount it with a different key.
+Hiding does not unmount the content. Stop the work yourself when `slotKey` becomes `null`. The [video guide](./video-player) has a complete example.
 
-## A target registration gets replaced
+A slot can also be selected while its Slot is not visible, so `slotKey !== null` does not mean that people can see the content.
 
-Check for multiple destinations using the same portal ID and slot key. The last registration wins, and when it goes away the content returns to the previous one still registered. Check the console for development warnings too. For external destinations, use [the returned cleanup function](../api#register-an-external-dom-destination). Mutating the `targets` Map directly bypasses notifications and cleanup.
+## Showing content again after `reset()`
+
+Call `setSlotKey('main')`. Slots stay registered after `reset()`.
+
+`reset()` does not clear the state inside your content. To do that, add a reset action to the content or change its `key`.
+
+## Content appears in the wrong Slot
+
+Check whether two mounted Slots use the same portal ID and slot key. The last one registered wins. When it unmounts, the content returns to the previous one. Development builds log a warning for undeclared slot keys and for several Hosts with one ID.
+
+If you register elements yourself, use [the cleanup function that `registerTarget` returns](../api#register-an-external-dom-destination), and never change the `targets` map directly.
 
 ## Playback controls disagree with the video
 
-Treat native `play`, `pause`, and `ended` events as the source of playback state. Handle the promise returned by `play()`; autoplay policy, source changes, and network errors can reject it. Do not simply invert a boolean when the user clicks. Pause explicitly before closing, and ignore stale play results after source changes or unmounting. A detached video can be paused by the browser even when its DOM identity survives. The live docs example uses MP4 and WebM files and handles retry after playback failure. The [video guide](./video-player) shows a simpler setup using native controls.
+- Take the state from the video's `play`, `pause` and `ended` events. Do not flip a boolean on click.
+- Handle the promise that `play()` returns. Autoplay rules, a new source or a network error can reject it.
+- Pause before you close the player. The browser can pause a hidden video on its own.
+- Ignore the result of an old `play()` call after the source changes.
 
-## CommonJS types fail with NodeNext
+The [video guide](./video-player) avoids most of this by using the browser's own controls.
 
-Check the installed library version. Version 0.4.1 supplies `.d.cts` declarations for the `require` export, fixing the mismatch in 0.4.0. Upgrade before adding local type workarounds. See [migration notes](../migration).
+## CommonJS type errors with NodeNext
+
+Upgrade to 0.4.1 or later. Version 0.4.0 shipped the wrong declaration format for `require`. See the [migration notes](../migration).
 
 ## Report a bug
 
-Open a [GitHub issue](https://github.com/kickbelldev/react-preserve-portal/issues) with library, React, and browser versions, a reproduction, Host/Slot lifetime around the move, and `moveBefore` support. Remove private data and credentials from reproductions.
+Open a [GitHub issue](https://github.com/kickbelldev/react-preserve-portal/issues) with:
+
+- the versions of the library, React and the browser
+- code that reproduces the problem
+- which Host and Slots are mounted before and after the move
+
+Leave out private data and credentials.
