@@ -1,3 +1,9 @@
+## Unreleased
+
+- Add `createPortal({ defaultSlot })` to show content in a slot from the start, without an Effect that calls `setSlotKey`. Without it, content still starts hidden. `reset()` still hides the content.
+- Accept `className` and `style` on `Host` for the container around the content, for example `style={{ height: '100%' }}` to fill a Slot.
+- Add `Portal.setSlotKey(key)` to move or hide content outside React components, such as in router callbacks and keyboard shortcuts.
+
 ## 0.5.1 (2026-10-29)
 
 - Honor returned Slot ref cleanup functions, including ref replacement, StrictMode and Activity hiding; legacy callback and object refs retain their behavior.

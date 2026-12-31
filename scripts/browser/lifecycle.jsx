@@ -72,13 +72,22 @@ function App({ mode, animated = false }) {
     controls.setSlotKey('main')
   }, [])
   const host = (
-    <Panel.Host mountWhen="connected" animate={animation}>
+    <Panel.Host
+      mountWhen="connected"
+      animate={animation}
+      className="host"
+      style={{ height: '100%', paddingTop: 4, lineHeight: 2 }}
+    >
       <Content />
     </Panel.Host>
   )
   return (
     <>
-      <Panel.Slot slotKey="main" id="main" style={{ width: 400 }} />
+      <Panel.Slot
+        slotKey="main"
+        id="main"
+        style={{ width: 400, height: 300 }}
+      />
       <Panel.Slot
         slotKey="mini"
         id="mini"
@@ -117,6 +126,7 @@ window.portalFixture = {
   hide: (value) => flushSync(() => setHidden(value)),
   remove: () => flushSync(() => setPresent(false)),
   unmount: () => flushSync(() => root.unmount()),
+  moveOutside: (key) => flushSync(() => Panel.setSlotKey(key)),
   dispose: Panel.dispose,
   state: () => ({ ...state }),
 }

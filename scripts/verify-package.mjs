@@ -58,6 +58,14 @@ const slotRef = <Portal.Slot slotKey="mini" as="canvas" ref={canvasRef} />
 const invalidAnimation = <Portal.Host animate={{ duration: 'slow' }}><input /></Portal.Host>
 // @ts-expect-error Ref element types must match the Slot's as tag.
 const invalidRef = <Portal.Slot slotKey="main" as="canvas" ref={createRef<HTMLVideoElement>()} />
+const styled = <Portal.Host className="fill" style={{ height: '100%' }}><input /></Portal.Host>
+const Initial = createPortal({ id: 'typed-default', slots: ['main', 'mini'], defaultSlot: 'main' })
+Initial.setSlotKey('mini')
+Initial.setSlotKey(null)
+// @ts-expect-error The default must be one of the declared slots.
+createPortal({ id: 'typed-invalid-default', slots: ['main'], defaultSlot: 'wrong' })
+// @ts-expect-error Slot keys must stay checked outside components.
+const invalidMove = () => Portal.setSlotKey('wrong')
 const disposed: boolean = Portal.dispose()
 // @ts-expect-error Slot content would overwrite the portal's DOM.
 const invalidChildren = <Portal.Slot slotKey="main">placeholder</Portal.Slot>
@@ -67,7 +75,7 @@ const invalidHTML = <Portal.Slot slotKey="main" dangerouslySetInnerHTML={{ __htm
 const invalidSlot = <Portal.Slot slotKey="wrong" />
 // @ts-expect-error The two content props are mutually exclusive.
 const invalidHost = <Portal.Host node="old">new</Portal.Host>
-void [children, legacy, slot, connected, animation, animated, defaultAnimation, slotRef, invalidAnimation, invalidRef, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
+void [children, legacy, slot, connected, animation, animated, defaultAnimation, slotRef, styled, invalidAnimation, invalidRef, invalidMove, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
 `,
   )
   writeFileSync(

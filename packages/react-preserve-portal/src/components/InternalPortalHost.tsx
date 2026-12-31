@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,11 +12,12 @@ import type { HostProps } from '../core/types'
 import { DEFAULT_PORTAL_ID, getPortalStore } from '../model/store'
 import { usePortal } from '../model/usePortal'
 import { animateMove, measureMoveStart, type MoveStart } from '../model/animate'
+import { applyStyle } from '../model/applyStyle'
 import { useCommittedEffect } from '../model/useCommittedEffect'
 import { warnOnce } from '../model/warn'
 
 type InternalPortalHostProps<T extends keyof HTMLElementTagNameMap> =
-  HostProps<T> & { portalId?: string }
+  HostProps<T> & { portalId?: string; defaultSlot?: string }
 
 const subscribe = () => () => {}
 const getClientSnapshot = () => true
@@ -23,17 +25,32 @@ const getServerSnapshot = () => false
 
 function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
   portalId = DEFAULT_PORTAL_ID,
+  defaultSlot,
   node,
   children,
   as: container = 'div' as T,
+  className,
+  style,
   mountWhen = 'immediate',
   animate = false,
 }: InternalPortalHostProps<T>) {
   const [unmanagedNode] = useState(() => document.createElement(container))
   const [hasMounted, setHasMounted] = useState(mountWhen === 'immediate')
-  const { slotKey, targets } = usePortal(portalId)
+  const { slotKey, targets } = usePortal(portalId, defaultSlot)
   const target = slotKey === null ? undefined : targets.get(slotKey)
-  const store = getPortalStore(portalId)
+  const store = getPortalStore(portalId, defaultSlot)
+
+  // React does not render the container, so apply its class and style here.
+  // Insertion effects run with React's own DOM updates, before any layout
+  // effect in the content measures the container.
+  useInsertionEffect(() => {
+    if (className) unmanagedNode.setAttribute('class', className)
+    else unmanagedNode.removeAttribute('class')
+  }, [className, unmanagedNode])
+  useInsertionEffect(
+    () => style && applyStyle(unmanagedNode, style),
+    [style, unmanagedNode],
+  )
 
   // Passive, so Hosts hidden by Activity do not count as duplicates.
   useEffect(() => store.retainHost(), [store])

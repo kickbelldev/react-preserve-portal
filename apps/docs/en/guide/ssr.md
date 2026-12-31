@@ -37,6 +37,6 @@ Keep essential text that must be readable by search engines or without JavaScrip
 
 ## Server state isolation
 
-The hook's server snapshot is the empty initial state. Server rendering therefore does not read mutable client store state. Do not use the ID store for request-specific data. Pass user and request data through your framework's normal props and data-loading paths.
+The hook's server snapshot is the initial state: no destinations, and `slotKey` set to [`defaultSlot`](../api#default-slot) or `null`. Server rendering therefore does not read mutable client store state. Do not use the ID store for request-specific data. Pass user and request data through your framework's normal props and data-loading paths.
 
 Even though Host does not render its children on the server, module imports may still execute. If a browser-only editor accesses `window` at module scope, you may also need your framework's client-only dynamic import mechanism.

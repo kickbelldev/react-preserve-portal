@@ -6,7 +6,7 @@ description: 보이지 않는 콘텐츠, 상태 초기화, 포커스와 iframe �
 
 ## 콘텐츠가 보이지 않아요
 
-`slotKey`의 초기값은 `null`입니다. `setSlotKey('main')`을 호출했는지, 해당 키의 Slot이 마운트됐는지 확인하세요. 선택만 하고 목적지가 없으면 콘텐츠는 분리된 컨테이너에 남습니다.
+[`defaultSlot`](../api#default-slot)을 지정하지 않으면 `slotKey`의 초기값은 `null`입니다. `setSlotKey('main')` 등으로 슬롯을 선택했는지, 해당 키의 Slot이 마운트됐는지 확인하세요. 선택만 하고 목적지가 없으면 콘텐츠는 분리된 컨테이너에 남습니다.
 
 선택과 등록을 구분해서 확인하세요. `slotKey`가 `null`일 수 있으므로 먼저 검사합니다.
 

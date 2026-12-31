@@ -13,23 +13,39 @@ interface Registration {
   target: HTMLElement
 }
 
-// Slots declared by createPortal, recorded in development to validate keys.
-const declaredSlots = new Map<string, readonly string[]>()
+// Options declared by createPortal, recorded in development to validate use.
+const declared = new Map<
+  string,
+  { slots: readonly string[]; defaultSlot?: string }
+>()
 
-export function declareSlots(portalId: string, slots: readonly string[]) {
-  const previous = declaredSlots.get(portalId)
-  if (previous && previous.join('\0') !== slots.join('\0')) {
+export function declarePortal(
+  portalId: string,
+  slots: readonly string[],
+  defaultSlot?: string,
+) {
+  const previous = declared.get(portalId)
+  if (previous && previous.slots.join('\0') !== slots.join('\0')) {
     warnOnce(
       `createPortal was called twice for id "${portalId}" with different slots ` +
-        `([${previous.join(', ')}] and [${slots.join(', ')}]). Factories with the ` +
+        `([${previous.slots.join(', ')}] and [${slots.join(', ')}]). Factories with the ` +
         'same id share state; use a distinct id for an independent portal.',
     )
   }
-  declaredSlots.set(portalId, slots)
+  if (previous && previous.defaultSlot !== defaultSlot) {
+    warnOnce(
+      `createPortal was called twice for id "${portalId}" with different ` +
+        `defaultSlot values (${previous.defaultSlot} and ${defaultSlot}). Only the ` +
+        'factory used first applies its defaultSlot.',
+    )
+  }
+  declared.set(portalId, { slots, defaultSlot })
+  if (defaultSlot !== undefined)
+    checkSlotKey(portalId, defaultSlot, 'defaultSlot')
 }
 
 function checkSlotKey(portalId: string, slotKey: string, action: string) {
-  const slots = declaredSlots.get(portalId)
+  const slots = declared.get(portalId)?.slots
   if (slots && !slots.includes(slotKey)) {
     warnOnce(
       `${action} used slot "${slotKey}", which portal "${portalId}" does not ` +
@@ -38,10 +54,10 @@ function checkSlotKey(portalId: string, slotKey: string, action: string) {
   }
 }
 
-function createPortalStore(portalId: string) {
+function createPortalStore(portalId: string, defaultSlot?: string) {
   const initialState: PortalInstance = {
     targets: new Map(),
-    slotKey: null,
+    slotKey: defaultSlot ?? null,
     returnPath: null,
   }
   let state = initialState
@@ -184,10 +200,11 @@ export function disposePortal(portalId: string): boolean {
   return true
 }
 
-export function getPortalStore(portalId: string) {
+/** `defaultSlot` applies only when this call creates the store. */
+export function getPortalStore(portalId: string, defaultSlot?: string) {
   let store = portals.get(portalId)
   if (!store) {
-    store = createPortalStore(portalId)
+    store = createPortalStore(portalId, defaultSlot)
     portals.set(portalId, store)
   }
   return store
