@@ -6,11 +6,11 @@
 **Move a React component to another place on the page without remounting it.**
 The video keeps playing, the input keeps its text, and the state stays.
 
-[![A card with a playing video, a note and a counter moves from a main view to a mini player and back. The video keeps playing and the values stay.](https://raw.githubusercontent.com/kickbelldev/react-preserve-portal/main/assets/media/demo.gif)](https://kickbelldev.github.io/react-preserve-portal/en/playground.html)
+[![A card with a playing video, a note and a counter moves from a main view to a mini player and back. The video keeps playing and the values stay.](https://raw.githubusercontent.com/kickbelldev/react-preserve-portal/main/assets/media/demo.gif)](https://kickbelldev.github.io/react-preserve-portal/playground.html)
 
-[**Try it live**](https://kickbelldev.github.io/react-preserve-portal/en/playground.html)
-· [Documentation](https://kickbelldev.github.io/react-preserve-portal/en/)
-· [한국어 문서](https://kickbelldev.github.io/react-preserve-portal/)
+[**Try it live**](https://kickbelldev.github.io/react-preserve-portal/playground.html)
+· [Documentation](https://kickbelldev.github.io/react-preserve-portal/)
+· [한국어 문서](https://kickbelldev.github.io/react-preserve-portal/ko/)
 
 ## Why
 
@@ -123,7 +123,7 @@ Panel.setSlotKey('mini')
 const slotKey = Panel.useSlotKey()
 ```
 
-See the [API reference](https://kickbelldev.github.io/react-preserve-portal/en/api.html) for every option.
+See the [API reference](https://kickbelldev.github.io/react-preserve-portal/api.html) for every option.
 
 ## What is kept
 
@@ -144,18 +144,18 @@ versions behave like Safari. Safari was tested on macOS, not yet on iOS.
 - **Server rendering:** the content renders only in the browser. Keep content that
   search engines need outside `Host`.
 
-[How preservation works](https://kickbelldev.github.io/react-preserve-portal/en/guide/preservation.html)
+[How preservation works](https://kickbelldev.github.io/react-preserve-portal/guide/preservation.html)
 explains the details and the remaining limits.
 
 ## Guides
 
-- [Mini player](https://kickbelldev.github.io/react-preserve-portal/en/guide/video-player.html)
-  and [routing](https://kickbelldev.github.io/react-preserve-portal/en/guide/routing.html)
-- [Server rendering](https://kickbelldev.github.io/react-preserve-portal/en/guide/ssr.html)
-- [Lifecycle and cleanup](https://kickbelldev.github.io/react-preserve-portal/en/guide/lifecycle-safety.html)
-- [When CSS or a browser API is enough](https://kickbelldev.github.io/react-preserve-portal/en/guide/web-platform.html)
-- [Troubleshooting](https://kickbelldev.github.io/react-preserve-portal/en/guide/troubleshooting.html)
-- [Upgrading from an older version](https://kickbelldev.github.io/react-preserve-portal/en/migration.html)
+- [Mini player](https://kickbelldev.github.io/react-preserve-portal/guide/video-player.html)
+  and [routing](https://kickbelldev.github.io/react-preserve-portal/guide/routing.html)
+- [Server rendering](https://kickbelldev.github.io/react-preserve-portal/guide/ssr.html)
+- [Lifecycle and cleanup](https://kickbelldev.github.io/react-preserve-portal/guide/lifecycle-safety.html)
+- [When CSS or a browser API is enough](https://kickbelldev.github.io/react-preserve-portal/guide/web-platform.html)
+- [Troubleshooting](https://kickbelldev.github.io/react-preserve-portal/guide/troubleshooting.html)
+- [Upgrading from an older version](https://kickbelldev.github.io/react-preserve-portal/migration.html)
   and the [changelog](https://github.com/kickbelldev/react-preserve-portal/blob/main/packages/react-preserve-portal/CHANGELOG.md)
 
 To contribute, see [CONTRIBUTING](https://github.com/kickbelldev/react-preserve-portal/blob/main/CONTRIBUTING.md).

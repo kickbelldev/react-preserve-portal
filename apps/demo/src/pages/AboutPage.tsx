@@ -58,7 +58,7 @@ export function AboutPage() {
       <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <a
           className="text-zinc-200 underline underline-offset-4 decoration-zinc-600 hover:decoration-zinc-200"
-          href="https://kickbelldev.github.io/react-preserve-portal/guide/video-player.html"
+          href="https://kickbelldev.github.io/react-preserve-portal/ko/guide/video-player.html"
           target="_blank"
           rel="noreferrer"
         >

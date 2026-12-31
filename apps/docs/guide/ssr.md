@@ -1,15 +1,15 @@
 ---
-title: SSR과 하이드레이션
-description: 서버 HTML, 클라이언트 경계와 하이드레이션 시점의 동작을 알아봅니다.
+title: SSR & hydration
+description: Understand server HTML, client boundaries, and when portal content mounts.
 ---
 
-# SSR과 하이드레이션
+# SSR & hydration
 
-`Host` 안의 콘텐츠는 하이드레이션이 끝난 뒤 브라우저에서만 렌더링됩니다. 서버에서 `Host`는 아무것도 렌더링하지 않고, `Slot`은 빈 요소를 렌더링합니다.
+The content inside `Host` renders only in the browser, after hydration. On the server, `Host` renders nothing and each `Slot` renders an empty element.
 
-## 클라이언트 경계
+## Client boundaries
 
-Next.js처럼 React Server Component를 쓰는 프레임워크에서는 `createPortal()`과 이를 사용하는 코드를 `'use client'`가 있는 파일에 두세요.
+In Next.js and other frameworks with React Server Components, put `createPortal()` and the code that uses it in a file with `'use client'`.
 
 ```tsx [ClientPanel.tsx]
 'use client'
@@ -26,7 +26,7 @@ export function ClientPanel() {
   return (
     <>
       <Panel.Host>
-        <input aria-label="메모" />
+        <input aria-label="Note" />
       </Panel.Host>
       <Panel.Slot slotKey="main" style={{ minHeight: 120 }} />
     </>
@@ -34,15 +34,15 @@ export function ClientPanel() {
 }
 ```
 
-- 검색 엔진이 읽어야 하는 글은 Host 밖에 두세요.
-- Slot에 크기를 지정하면 콘텐츠가 나타날 때 화면이 밀리지 않습니다.
+- Keep text that search engines need outside Host.
+- Give the Slot a size, so the page does not jump when the content appears.
 
-## 서버의 데이터
+## Data on the server
 
-서버는 항상 초기 상태에서 시작합니다. 등록된 Slot은 없고, 선택한 슬롯은 [`defaultSlot`](../api#default-slot) 또는 `null`입니다. 요청끼리 상태가 섞이지 않습니다.
+The server always starts from the initial state: no Slots, and [`defaultSlot`](../api#default-slot) or `null` as the selection. Requests do not see each other's state.
 
-사용자나 요청별 데이터를 포털 ID에 저장하지 말고, 서버에서 `Player.setSlotKey()`를 호출하지 마세요. 데이터는 평소처럼 props로 전달하세요.
+Do not store user or request data under a portal ID, and do not call `Player.setSlotKey()` on the server. Pass data through props as usual.
 
-## 브라우저에서만 동작하는 라이브러리
+## Browser-only libraries
 
-서버에서 Host가 콘텐츠를 렌더링하지 않아도 콘텐츠 파일은 import됩니다. 에디터나 지도 라이브러리가 import되자마자 `window`를 읽는다면, `ssr: false`를 지정한 `next/dynamic`처럼 프레임워크가 제공하는 브라우저 전용 import로 불러오세요.
+Host does not render its content on the server, but the content's file is still imported there. If an editor or map library reads `window` as soon as it is imported, load it with your framework's client-only import, such as `next/dynamic` with `ssr: false`.

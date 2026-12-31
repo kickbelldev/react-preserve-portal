@@ -15,6 +15,8 @@ from browser_support import launch_browser, preview, wait_for_video
 base = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '--local' else
         'http://127.0.0.1:4173/react-preserve-portal/').rstrip('/') + '/'
 
+LANGUAGES = 9
+
 
 def check_metadata(page, route):
     canonical = 'https://kickbelldev.github.io/react-preserve-portal/' + route
@@ -27,9 +29,42 @@ def check_metadata(page, route):
     assert page.title() == title or page.title().startswith(title + ' | ')
     expect(page.locator('meta[name="twitter:title"]')).to_have_attribute('content', title)
     expect(page.locator('meta[property="og:description"]')).to_have_attribute('content', page.locator('meta[name="description"]').get_attribute('content'))
-    expect(page.locator('meta[property="og:locale"]')).to_have_attribute('content', 'en_US' if route.startswith('en/') else 'ko_KR')
-    expect(page.locator('link[rel="alternate"][hreflang]')).to_have_count(2)
+    expect(page.locator('meta[property="og:locale"]')).to_have_attribute('content', 'ko_KR' if route.startswith('ko/') else 'en_US')
+    expect(page.locator('link[rel="alternate"][hreflang]')).to_have_count(LANGUAGES + 1)  # and x-default
     expect(page.locator('meta[name="robots"]')).to_have_count(0)
+
+
+def check_search(page, query, title):
+    page.locator('.VPNavBarSearch button').click()
+    page.locator('#localsearch-input').fill(query)
+    expect(page.locator('.VPLocalSearchBox .result').first).to_contain_text(title)
+    page.keyboard.press('Escape')
+
+
+def check_old_addresses(page):
+    # Published READMEs link to /en/, and to the root for Korean.
+    for old, new in [('en/', ''), ('en/playground.html', 'playground.html'),
+                     ('en/guide/preservation.html?from=npm#what-survives', 'guide/preservation.html?from=npm#what-survives')]:
+        page.goto(base + old)
+        expect(page).to_have_url(base + new)
+        expect(page.locator('h1').first).to_be_visible()
+
+
+def check_language_notice(browser):
+    context = browser.new_context(locale='ko-KR')
+    page = context.new_page()
+    page.goto(base + 'guide/routing.html', wait_until='networkidle')
+    notice = page.locator('.language-notice')
+    notice.get_by_role('link', name='이 페이지를 한국어로 보기').click()
+    expect(page).to_have_url(base + 'ko/guide/routing.html')
+    expect(notice).to_have_count(0)
+    page.goto(base, wait_until='networkidle')
+    notice.get_by_role('button', name='닫기').click()
+    expect(notice).to_have_count(0)
+    page.goto(base + 'api.html', wait_until='networkidle')
+    expect(page.locator('h1')).to_have_text('API reference')
+    expect(notice).to_have_count(0)
+    context.close()
 
 
 def check_preservation(page, fallback=False):
@@ -49,9 +84,9 @@ def check_preservation(page, fallback=False):
       window.originalVideo = document.querySelector('video');
       originalVideo.pause();
     }''')
-    page.get_by_role('button', name='재생', exact=True).click()
+    page.get_by_role('button', name='Play', exact=True).click()
     page.wait_for_function('!originalVideo.paused && originalVideo.currentTime > 0.2')
-    expect(page.get_by_role('button', name='일시정지', exact=True)).to_be_visible()
+    expect(page.get_by_role('button', name='Pause', exact=True)).to_be_visible()
     note.fill('Persistent note / 유지되는 메모')
     page.get_by_test_id('increment').click()
     page.get_by_test_id('increment').click()
@@ -83,11 +118,11 @@ def check_preservation(page, fallback=False):
       window.originalPlay = originalVideo.play;
       originalVideo.play = () => Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
     }''')
-    page.get_by_role('button', name='재생', exact=True).click()
+    page.get_by_role('button', name='Play', exact=True).click()
     expect(page.get_by_test_id('playback-error')).to_be_visible()
     page.evaluate('() => { originalVideo.play = originalPlay }')
-    page.get_by_role('button', name='재생', exact=True).click()
-    expect(page.get_by_role('button', name='일시정지', exact=True)).to_be_visible()
+    page.get_by_role('button', name='Play', exact=True).click()
+    expect(page.get_by_role('button', name='Pause', exact=True)).to_be_visible()
     expect(page.get_by_test_id('playback-error')).to_have_count(0)
     page.emulate_media(reduced_motion='reduce')
     expect(page.get_by_role('checkbox', name='View Transition')).to_be_disabled()
@@ -121,23 +156,24 @@ with server as base, sync_playwright() as p:
     expect(page.get_by_role('heading', name='PAGE NOT FOUND', exact=True)).to_be_visible()
     expect(page.locator('meta[name="robots"]')).to_have_attribute('content', 'noindex, follow')
     expect(page.locator('link[rel="canonical"]')).to_have_count(0)
-    page.get_by_role('link', name='go to home', exact=True).click()
+    page.get_by_role('link', name='Take me home', exact=True).click()
     expect(page.get_by_test_id('preserved-input')).to_be_visible()
     check_metadata(page, '')
-    for missing in ['__missing_page__.html', 'en/__missing__/page.html']:
+    for missing in ['__missing_page__.html', 'ko/__missing__/page.html']:
         url = base + missing
         if '--local' in sys.argv:
             # Model GitHub Pages serving the same 404.html at an unknown URL.
             page.route(url, lambda route: route.fulfill(status=404, content_type='text/html', body=not_found_html))
         response = page.goto(url, wait_until='networkidle')
         assert response.status == 404
-        expect(page.get_by_role('heading', name='PAGE NOT FOUND', exact=True)).to_be_visible()
+        korean = missing.startswith('ko/')
+        expect(page.get_by_role('heading', name='페이지를 찾을 수 없습니다' if korean else 'PAGE NOT FOUND', exact=True)).to_be_visible()
         expect(page.locator('meta[name="robots"]')).to_have_count(1)
         expect(page.locator('meta[name="robots"]')).to_have_attribute('content', 'noindex, follow')
         expect(page.locator('link[rel="canonical"]')).to_have_count(0)
-        page.get_by_role('link', name='go to home', exact=True).click()
+        page.get_by_role('link', name='홈으로 가기' if korean else 'Take me home', exact=True).click()
         expect(page.get_by_test_id('preserved-input')).to_be_visible()
-        check_metadata(page, 'en/' if missing.startswith('en/') else '')
+        check_metadata(page, 'ko/' if korean else '')
     image_page = context.new_page()
     image = image_page.goto(base + 'social-card.png')
     assert image.status == 200 and image.headers['content-type'].startswith('image/png')
@@ -146,24 +182,25 @@ with server as base, sync_playwright() as p:
 
     page.goto(base + 'guide/introduction.html', wait_until='networkidle')
     check_metadata(page, 'guide/introduction.html')
-    page.locator('.VPNavBarSearch button').click()
-    page.locator('#localsearch-input').fill('보존')
-    expect(page.locator('.VPLocalSearchBox')).to_contain_text('보존 원리와 수명')
-    page.keyboard.press('Escape')
+    expect(page.locator('.language-notice')).to_have_count(0)
+    check_search(page, 'preservation', 'How preservation works')
     page.get_by_role('button', name='Change language').click()
-    page.locator('.VPNavBarTranslations').get_by_role('link', name='English').click()
-    expect(page).to_have_url(base + 'en/guide/introduction.html')
-    expect(page.locator('h1')).to_have_text('Introduction')
-    check_metadata(page, 'en/guide/introduction.html')
-    page.locator('.VPNavBarSearch button').click()
-    page.locator('#localsearch-input').fill('preservation')
-    expect(page.locator('.VPLocalSearchBox')).to_contain_text('How preservation works')
-    page.keyboard.press('Escape')
+    page.locator('.VPNavBarTranslations').get_by_role('link', name='한국어').click()
+    expect(page).to_have_url(base + 'ko/guide/introduction.html')
+    expect(page.locator('h1')).to_have_text('소개')
+    check_metadata(page, 'ko/guide/introduction.html')
+    check_search(page, '보존', '보존 원리와 수명')
+    # A word in the middle of a sentence: Chinese and Japanese have no spaces.
+    page.goto(base + 'ja/guide/introduction.html', wait_until='networkidle')
+    check_search(page, '所有権', 'ライフサイクルと所有権')
+    page.goto(base + 'zh-cn/guide/introduction.html', wait_until='networkidle')
+    check_search(page, '所有权', '生命周期与所有权')
+    page.goto(base + 'guide/introduction.html', wait_until='networkidle')
     page.locator('.VPNavBarAppearance button').click()
     expect(page.locator('html')).to_have_class(re.compile(r'(^|\s)dark(\s|$)'))  # VitePress adds 'mac' on macOS
     page.get_by_role('link', name='Playground', exact=True).first.click()
     expect(page.get_by_test_id('preserved-input')).to_be_visible()
-    check_metadata(page, 'en/playground.html')
+    check_metadata(page, 'playground.html')
     expect(page.get_by_test_id('increment')).to_contain_text('0')
     page.get_by_test_id('to-mini').click()
     expect(page.get_by_test_id('mini-slot').locator('input')).to_be_visible()
@@ -175,15 +212,24 @@ with server as base, sync_playwright() as p:
     assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile horizontal overflow'
     mobile.get_by_role('button', name='mobile navigation').click()
     mobile.locator('.VPNavScreen').get_by_role('link', name='API', exact=True).click()
-    expect(mobile.locator('h1')).to_have_text('API 레퍼런스')
+    expect(mobile.locator('h1')).to_have_text('API reference')
     check_metadata(mobile, 'api.html')
     mobile.emulate_media(reduced_motion='reduce')
     mobile.goto(base + 'playground.html', wait_until='networkidle')
     expect(mobile.get_by_role('checkbox', name='View Transition')).to_be_disabled()
     assert mobile.locator('video').evaluate('(video) => video.paused && !video.autoplay')
 
+    # Long words and text without spaces must both fit a phone.
+    for folder in ['ko', 'ja', 'zh-cn', 'zh-tw', 'es', 'fr', 'de', 'pt-br']:
+        mobile.goto(f'{base}{folder}/', wait_until='networkidle')
+        expect(mobile.get_by_test_id('preserved-input')).to_be_visible()
+        assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{folder}: mobile horizontal overflow'
+
+    check_old_addresses(page)
+    check_language_notice(browser)
+
     fallback = context.new_page()
     check_preservation(fallback, fallback=True)
     assert errors == [], errors
     browser.close()
-    print(f'PASS: docs {os.environ.get("PORTAL_BROWSER", "chromium")}: real video, play failure/retry, dynamic reduced motion, native/fallback DOM identity, state, hide/reset, native focus/selection, View Transition, Korean/English search, locale navigation, dark mode, mobile navigation, reduced motion, metadata on client navigation, 404 recovery, share image; no page errors.')
+    print(f'PASS: docs {os.environ.get("PORTAL_BROWSER", "chromium")}: real video, play failure/retry, dynamic reduced motion, native/fallback DOM identity, state, hide/reset, native focus/selection, View Transition, English/Korean/Japanese/Chinese search, locale navigation, old addresses, language notice, dark mode, mobile navigation, reduced motion, metadata on client navigation, 404 recovery, share image; no page errors.')

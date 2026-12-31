@@ -13,6 +13,7 @@
   "include": [
     ".vitepress/config.mts",
     ".vitepress/theme/playground.tsx",
-    ".vitepress/theme/not-found.ts"
+    ".vitepress/theme/not-found.ts",
+    ".vitepress/theme/messages.ts"
   ]
 }

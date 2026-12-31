@@ -1,56 +1,56 @@
 ---
-title: 소개
-description: 컴포넌트를 다시 마운트하지 않고 화면의 다른 자리로 옮길 때 React Preserve Portal을 사용합니다.
+title: Introduction
+description: Use React Preserve Portal to move a component to another place on the page without remounting it.
 ---
 
-# 소개
+# Introduction
 
-React Preserve Portal은 **React 컴포넌트를 다시 마운트하지 않고 화면의 다른 자리로 옮기는 라이브러리**입니다. 영상은 계속 재생되고, 입력한 글과 컴포넌트 상태도 그대로 남습니다.
+React Preserve Portal **moves a React component to another place on the page without remounting it**. A video keeps playing, an input keeps its text, and the component's state stays.
 
-## 어떤 문제를 해결하나요?
+## The problem
 
-컴포넌트의 부모가 바뀌면 React는 기존 컴포넌트를 언마운트하고 새로 마운트합니다. React 상태는 스토어에 두었다가 복원할 수 있지만, DOM 노드가 직접 가진 상태는 노드와 함께 사라집니다.
+When a component moves to a different parent, React unmounts it and mounts a new one. You can lift React state into a store and restore it, but some state lives in the DOM node itself and is lost with it:
 
-- `<video>`가 받아 둔 데이터와 재생 위치
-- `<iframe>` 안에 열린 페이지
-- `<canvas>`의 WebGL 컨텍스트
-- 지도나 에디터 라이브러리가 만든 DOM
-- 입력 중인 글의 커서, 선택 영역, 스크롤 위치
+- the data a `<video>` has loaded and its playback position
+- the page inside an `<iframe>`
+- the WebGL context of a `<canvas>`
+- DOM that a map or editor library created
+- the cursor, selection and scroll position of text being edited
 
-이런 상태를 지키려면 노드를 새로 만들지 않고 그대로 옮겨야 합니다.
+The way to keep all of this is to keep the node and move it.
 
-## 어떻게 동작하나요?
+## How it works
 
-콘텐츠를 **Host**에 한 번 넣고, 표시할 자리마다 빈 **Slot**을 둡니다. 다른 Slot을 선택하면 같은 DOM 노드가 그 자리로 옮겨집니다.
+Render the content once in a **Host**, and put empty **Slots** where it can appear. Selecting another Slot moves the same DOM node there.
 
-| 구성 요소            | 하는 일                                                              |
-| -------------------- | -------------------------------------------------------------------- |
-| `createPortal()`     | 포털과 슬롯 이름을 정의합니다. 컴포넌트 바깥에서 한 번만 호출합니다. |
-| `Player.Host`        | 콘텐츠를 담습니다. 포털마다 하나만 사용합니다.                       |
-| `Player.Slot`        | 콘텐츠가 나타날 자리입니다. 비워 둡니다.                             |
-| `Player.usePortal()` | 현재 슬롯을 읽고 `setSlotKey()`로 바꿉니다.                          |
+| Part                 | What it does                                                             |
+| -------------------- | ------------------------------------------------------------------------ |
+| `createPortal()`     | Defines the portal and its slot names. Call it once, outside components. |
+| `Player.Host`        | Holds the content. Use one Host per portal.                              |
+| `Player.Slot`        | Marks a place where the content can appear. Leave it empty.              |
+| `Player.usePortal()` | Reads the current slot and changes it with `setSlotKey()`.               |
 
-Slot이 두 개라면 플레이어가 두 개인 것이 아니라, 플레이어 하나가 나타날 자리가 두 곳인 것입니다.
+Two Slots are two places for one player, not two players.
 
-## React의 `createPortal`과 무엇이 다른가요?
+## Compared with React's `createPortal`
 
-React DOM의 `createPortal(children, target)`도 콘텐츠를 다른 자리에 렌더링합니다. 하지만 `target`을 바꾸면 React는 다른 포털로 보고 콘텐츠를 다시 마운트합니다.
+React DOM's `createPortal(children, target)` also renders somewhere else on the page. But if you change `target`, React treats it as a different portal and mounts the content again.
 
-이 라이브러리는 React에 항상 같은 컨테이너를 전달하고, 그 컨테이너를 Slot 사이로 옮깁니다. React가 보기에는 바뀐 것이 없으므로 다시 마운트하지 않습니다.
+This library always gives React the same container and moves that container between Slots. React sees no change, so nothing remounts.
 
-## 언제 쓰면 좋은가요?
+## When to use it
 
-- 재생 중인 영상을 미니플레이어로 줄일 때
-- 다시 불러오는 데 오래 걸리는 iframe, 지도, WebGL 캔버스를 다른 패널로 옮길 때
-- 글을 쓰고 있는 에디터를 옮길 때
-- 라우트가 바뀌어도 위젯을 유지하면서 표시할 자리만 바꿀 때
+- A playing video shrinks into a mini player.
+- An iframe, map or WebGL canvas moves to another panel, and loading it again is slow.
+- An editor moves while someone is typing in it.
+- A widget stays alive across routes, but appears in different places.
 
-필요하지 않은 경우도 있습니다. CSS Grid나 Flex로 배치를 바꿀 수 있거나 모달, 팝오버, 탭을 만든다면 [브라우저 API와 대안](./web-platform)을 먼저 보세요.
+You may not need it. If CSS Grid or Flex can change the layout, or if you need a modal, popover or tabs, see [browser APIs and alternatives](./web-platform).
 
-## 시작하기 전에
+## Before you start
 
-- React와 React DOM **18 이상**이 필요합니다. TypeScript를 쓴다면 **5 이상**이 필요합니다.
-- 콘텐츠를 유지하는 동안 Host를 계속 마운트해 두세요. 라우팅을 한다면 공통 레이아웃에 둡니다.
-- 일부 상태는 브라우저에 따라 다릅니다. 예를 들어 Safari에서는 iframe이 다시 로드됩니다. [무엇이 유지되나요?](./preservation#preserved-state)를 참고하세요.
+- You need React and React DOM **18 or later**. With TypeScript, use **5 or later**.
+- Keep Host mounted for as long as the content should live. For routing, that means a shared layout.
+- Some browser state depends on the browser. Safari reloads iframes, for example. See [what is kept](./preservation#what-survives).
 
-이제 [빠르게 시작하기](./quick-start)에서 첫 포털을 만들어 보세요.
+Next, build your first portal in the [quick start](./quick-start).

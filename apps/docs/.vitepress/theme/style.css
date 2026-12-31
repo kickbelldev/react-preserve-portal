@@ -17,6 +17,21 @@
   --demo-radius: 14px;
   --demo-shadow: 0 1px 2px #0000000a, 0 10px 30px -12px #18181b29;
 }
+:root:lang(ja) {
+  --vp-font-family-base:
+    'Inter', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Noto Sans CJK JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+}
+:root:lang(zh-CN) {
+  --vp-font-family-base:
+    'Inter', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC',
+    'Microsoft YaHei', sans-serif;
+}
+:root:lang(zh-TW) {
+  --vp-font-family-base:
+    'Inter', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC',
+    'Microsoft JhengHei', sans-serif;
+}
 .dark {
   --vp-c-brand-1: #fafafa;
   --vp-c-brand-2: #d4d4d8;
@@ -37,6 +52,12 @@
   --demo-shadow: 0 1px 2px #0000004d, 0 14px 34px -14px #000000aa;
 }
 
+/* Korean has spaces between words, and breaking only there reads better. Japanese
+   and Chinese have none, so the same rule would push their lines off the screen. */
+:root:lang(ko) :is(.VPHero, .home-lab, .vp-doc) {
+  word-break: keep-all;
+}
+
 /* Hero */
 .VPHome .VPHero .name {
   font-size: clamp(32px, 4vw, 52px);
@@ -46,14 +67,12 @@
   font-size: clamp(34px, 4.4vw, 58px);
   line-height: 1.15;
   letter-spacing: -0.045em;
-  word-break: keep-all;
   text-wrap: balance;
 }
 .VPHome .VPHero .tagline {
   max-width: 540px;
   font-size: 18px;
   line-height: 1.7;
-  word-break: keep-all;
 }
 .VPHome .VPHero .image-src {
   max-width: 300px;
@@ -86,6 +105,39 @@
 .VPFeature .icon svg {
   width: 22px;
   height: 22px;
+}
+
+/* Offer a translation on English pages */
+.language-notice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 0 24px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg-soft);
+  font-size: 14px;
+}
+.language-notice a {
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.language-notice button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--vp-c-text-2);
+}
+.language-notice button:hover {
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+.VPHome > .language-notice {
+  margin: 24px auto 0;
 }
 
 /* Home lab */
@@ -558,7 +610,6 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-  word-break: keep-all;
 }
 
 /* Landing: notes and next steps */
@@ -582,7 +633,6 @@
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   text-decoration: none;
-  word-break: keep-all;
   transition:
     border-color 0.2s,
     transform 0.2s;
@@ -618,7 +668,6 @@
 
 /* Reading pages */
 .vp-doc {
-  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 .vp-doc h1 {

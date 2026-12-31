@@ -60,8 +60,18 @@ execution context that permits local sockets.
 
 ## Documentation website
 
-The bilingual VitePress site lives in `apps/docs`. Keep Korean pages and their
-`en/` counterparts in sync. Document actual guarantees separately from proposals.
+The VitePress site lives in `apps/docs`. English pages are at the top, and each
+translation has a folder with the same pages: `ko`, `ja`, `zh-cn`, `zh-tw`, `es`,
+`fr`, `de` and `pt-br`. When you change an English page, change the others in the
+same pull request. Give a translated heading the English section ID, such as
+`## 설치 {#install}`; the output check fails if a page or section is missing in any
+language. Menu, search and playground text is in `.vitepress/locales.ts`,
+`.vitepress/theme/messages.ts` and `.vitepress/theme/playground-messages.ts`.
+
+English pages used to live under `/en/`, and published READMEs still link there.
+The build writes a forwarding page at each old address; do not remove them.
+
+Document actual guarantees separately from proposals.
 The playground dynamically mounts the real React library after hydration; React
 and the interactive example are not required to read the static documentation.
 
@@ -73,11 +83,11 @@ corepack pnpm docs:preview
 
 Filename-labelled TSX blocks (for example `tsx [App.tsx]`) must be complete,
 copyable modules. The docs typecheck task compiles them against the public package
-in both locales; leave partial API fragments unlabelled and explain their inputs.
+in every language; leave partial API fragments unlabelled and explain their inputs.
 
 The production build writes `dist/apps/docs` and fails on broken internal page
 links. The site base is `/react-preserve-portal/`; use VitePress-relative links so
-assets, search, and navigation work under that subpath. Validate both locales,
+assets, search, and navigation work under that subpath. Validate translations,
 mobile layouts, local search, dark mode, and preservation in the real playground.
 With Python Playwright and the selected browser installed,
 `python scripts/docs-smoke.py --local` starts a preview and checks these flows,
