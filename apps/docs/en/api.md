@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Types, defaults, and behavior for createPortal, Host, Slot, usePortal, setSlotKey, and dispose.
+description: Types, defaults, and behavior for createPortal, Host, Slot, usePortal, useSlotKey, setSlotKey, and dispose.
 ---
 
 # API reference
@@ -13,7 +13,7 @@ Define a portal with the factory, render its content in Host, then select a Slot
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
-// Returns { id, slots, Host, Slot, usePortal, setSlotKey, dispose }
+// Returns { id, slots, Host, Slot, usePortal, useSlotKey, setSlotKey, dispose }
 // Player.Slot's slotKey: 'main' | 'mini'
 ```
 
@@ -175,6 +175,14 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 ```
 
 Every registration has a distinct identity, even when reusing the same element. The returned cleanup removes only its own registration, leaving other registrations intact. Prefer it over a manual `unregisterTarget` call to avoid removing a newer destination. Destinations must be in Host's document and cannot be its container or descendants. The library rejects cross-document adoption and cyclic moves before changing the DOM.
+
+## `useSlotKey()` {#use-slot-key}
+
+```tsx
+const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
+```
+
+From 0.6.0, use this hook when a component only needs to know which slot is selected. `usePortal()` subscribes to the whole state, so it also re-renders when any Slot registers or `returnPath` changes. That adds up in a list where each row mounts a Slot. `useSlotKey()` re-renders only when the selection changes. Combine it with [`setSlotKey`](#set-slot-key) when the component also moves the content.
 
 ## `setSlotKey(key)` {#set-slot-key}
 

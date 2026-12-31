@@ -2,7 +2,7 @@ import { forwardRef, type Ref } from 'react'
 
 import { InternalPortalHost } from '../components/InternalPortalHost'
 import { InternalPortalSlot } from '../components/InternalPortalSlot'
-import { usePortal } from '../model/usePortal'
+import { usePortal, usePortalState } from '../model/usePortal'
 import { declarePortal, disposePortal, getPortalStore } from '../model/store'
 
 import type {
@@ -57,6 +57,8 @@ export function createPortal<
     Host,
     Slot,
     usePortal: useTypedPortal,
+    useSlotKey: () =>
+      usePortalState(id, defaultSlot, (state) => state.slotKey) as TSlot | null,
     // Look the store up per call: dispose() replaces it.
     setSlotKey: (key: TSlot | null) =>
       getPortalStore(id, defaultSlot).setSlotKey(key),

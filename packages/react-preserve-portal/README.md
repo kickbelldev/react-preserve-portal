@@ -109,6 +109,9 @@ const Panel = createPortal({
 
 // Move from a router callback or shortcut, outside React components.
 Panel.setSlotKey('mini')
+
+// Read only the selected slot, without re-rendering when Slots register.
+const slotKey = Panel.useSlotKey()
 ```
 
 ## Preservation limits
