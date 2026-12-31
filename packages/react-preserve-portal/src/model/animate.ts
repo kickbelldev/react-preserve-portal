@@ -34,15 +34,32 @@ export function measureMoveStart(node: HTMLElement): MoveStart {
 }
 
 /**
+ * Paint a moving container over the page. Its new Slot can come before the old
+ * one in the document, and later elements would cover it on the way. Separate
+ * from the move, so that one can still run on the compositor.
+ */
+function raise(node: HTMLElement, timing: KeyframeAnimationOptions) {
+  const { position, zIndex } = getComputedStyle(node)
+  const frame = {
+    // z-index needs a position. The transform already makes the container the
+    // containing block of its content, so relative changes nothing else.
+    position: position === 'static' ? 'relative' : position,
+    zIndex: zIndex === 'auto' ? 2147483647 : zIndex,
+  }
+  return node.animate([frame, frame], timing)
+}
+
+/**
  * Animate the container from where it was to where it is now, or fade it out
  * in place with `hide`. Layout runs once (the measurement below) per move.
+ * The first animation returned is the one to wait for; cancel all of them.
  */
 export function animateMove(
   node: HTMLElement,
   start: MoveStart,
   options: true | PortalAnimation,
   hide = false,
-): Animation | null {
+): Animation[] {
   if (
     !start ||
     typeof node.animate !== 'function' ||
@@ -50,7 +67,7 @@ export function animateMove(
       '(prefers-reduced-motion: reduce)',
     ).matches
   )
-    return null
+    return []
   // A slight overshoot reads as a spring without per-frame JavaScript.
   const { duration = 450, easing = 'cubic-bezier(.2,.9,.3,1.08)' } =
     options === true ? {} : options
@@ -58,7 +75,7 @@ export function animateMove(
   try {
     const { opacity } = getComputedStyle(node)
     if (start === 'enter')
-      return node.animate([{ opacity: 0 }, { opacity }], fade)
+      return [node.animate([{ opacity: 0 }, { opacity }], fade)]
     const end = node.getBoundingClientRect()
     const dx = start.left - end.left
     const dy = start.top - end.top
@@ -86,16 +103,23 @@ export function animateMove(
     if (hide) {
       // Stay at the current position, and keep it until the caller removes it.
       from.pointerEvents = 'none'
-      return node.animate(
+      const timing = { ...fade, fill: 'forwards' as const }
+      const hidden = node.animate(
         [
           { ...from, opacity: start.opacity },
           { ...from, opacity: 0 },
         ],
-        { ...fade, fill: 'forwards' },
+        timing,
       )
+      // Hidden in the middle of a move, the content is still between Slots.
+      return from.transform ? [hidden, raise(node, timing)] : [hidden]
     }
-    if (from.transform) return node.animate([from, to], { duration, easing })
-    return from.opacity ? node.animate([from, to], fade) : null
+    if (from.transform)
+      return [
+        node.animate([from, to], { duration, easing }),
+        raise(node, { duration }),
+      ]
+    return from.opacity ? [node.animate([from, to], fade)] : []
   } catch {
     // An optional visual effect must not turn a successful DOM move into a
     // React commit error (which can unmount the preserved content).
@@ -103,6 +127,6 @@ export function animateMove(
       warnOnce(
         'The browser rejected a portal animation. Check duration/easing; content moved without animation.',
       )
-    return null
+    return []
   }
 }

@@ -1,19 +1,37 @@
 import { Activity, StrictMode, Suspense } from 'react'
 import { act, render, renderHook, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest'
 
 import type { PortalAnimation } from '../index'
 import { createPortal } from './createPortal'
 
 type Keyframes = Keyframe[]
-let animate: ReturnType<typeof vi.fn>
-let animations: {
-  cancel: ReturnType<typeof vi.fn>
-  onfinish?: () => void
-}[]
+type Animate = (
+  frames: Keyframes,
+  timing: KeyframeAnimationOptions,
+) => { cancel: Mock; onfinish?: () => void }
+let animate: Mock<Animate>
+// The z-index animation that accompanies a move, kept apart from `animate`.
+let raise: Mock<Animate>
+let raised: ReturnType<Animate>[]
+let animations: ReturnType<Animate>[]
 
 beforeEach(() => {
   animations = []
+  raised = []
+  raise = vi.fn(() => {
+    const animation = { cancel: vi.fn() }
+    raised.push(animation)
+    return animation
+  })
   animate = vi.fn(() => {
     const animation = { cancel: vi.fn() }
     animations.push(animation)
@@ -21,7 +39,11 @@ beforeEach(() => {
   })
   Object.defineProperty(HTMLElement.prototype, 'animate', {
     configurable: true,
-    value: animate,
+    value(frames: Keyframes, timing: KeyframeAnimationOptions) {
+      return 'zIndex' in frames[0]
+        ? raise(frames, timing)
+        : animate(frames, timing)
+    },
   })
   // jsdom has no layout: each Slot declares its box in data-rect.
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
@@ -187,6 +209,51 @@ describe('Host animate', () => {
       'transformOrigin',
     ])
     expect(timing.duration).toBe(450)
+  })
+
+  it('paints over the page only while moving between Slots', () => {
+    const { actions } = setup('animate-raise', true)
+    // Fading in place needs no raise.
+    act(() => actions().setSlotKey('a'))
+    expect(raise).not.toHaveBeenCalled()
+
+    act(() => actions().setSlotKey('b'))
+    expect(raise).toHaveBeenCalledTimes(1)
+    expect(raise.mock.calls[0][1]).toEqual({ duration: 450 })
+
+    act(() => actions().setSlotKey('a'))
+    expect(raised[0].cancel).toHaveBeenCalled()
+    act(() => actions().setSlotKey(null))
+    expect(raised[1].cancel).toHaveBeenCalled()
+  })
+
+  it.each([
+    // Spelled out because jsdom does not compute initial values.
+    [
+      { position: 'static', zIndex: 'auto' },
+      { position: 'relative', zIndex: 2147483647 },
+    ],
+    [
+      { position: 'sticky', zIndex: 5 },
+      { position: 'sticky', zIndex: '5' },
+    ],
+  ] as const)('raises a Host styled %j with %j', (style, frame) => {
+    const Portal = createPortal({
+      id: `animate-raise-${style.position}`,
+      slots: ['a', 'b'],
+      defaultSlot: 'a',
+    })
+    render(
+      <>
+        <Portal.Host animate style={style}>
+          content
+        </Portal.Host>
+        <Portal.Slot slotKey="a" data-rect="0,0,400,200" />
+        <Portal.Slot slotKey="b" data-rect="500,300,200,100" />
+      </>,
+    )
+    act(() => Portal.setSlotKey('b'))
+    expect(raise.mock.calls[0][0]).toEqual([frame, frame])
   })
 
   it('does nothing without the animate prop', () => {

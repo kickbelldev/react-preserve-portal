@@ -64,7 +64,7 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
   // Measure only when animating: record where the container is on screen
   // just before a slot change, then animate from there after the move.
   const moveStart = useRef<MoveStart>(null)
-  const running = useRef<Animation | null>(null)
+  const running = useRef<Animation[]>([])
   const hiding = useRef(false)
   const animated = animate !== false
   useEffect(() => {
@@ -102,26 +102,26 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
     moveStart.current = null
     const play = (hide: boolean) => {
       // Cancel first so the end box is measured without the old transform.
-      running.current?.cancel()
+      running.current.forEach((animation) => animation.cancel())
       running.current =
         animate === false
-          ? null
+          ? []
           : animateMove(unmanagedNode, start, animate, hide)
-      hiding.current = hide && !!running.current
+      hiding.current = hide && running.current.length > 0
       return running.current
     }
     if (animate === false) play(false)
     if (!target) {
       // Host may re-render while the content fades out.
       if (hiding.current && !start) return
-      const fade = unmanagedNode.isConnected ? play(true) : null
-      if (!fade) unmanagedNode.remove()
+      const animations = unmanagedNode.isConnected ? play(true) : []
+      if (!animations.length) unmanagedNode.remove()
       else
-        fade.onfinish = () => {
-          if (running.current !== fade) return
+        animations[0].onfinish = () => {
+          if (running.current !== animations) return
           unmanagedNode.remove()
-          fade.cancel()
-          running.current = null
+          animations.forEach((animation) => animation.cancel())
+          running.current = []
           hiding.current = false
         }
     } else if (unmanagedNode.parentNode !== target) {
@@ -162,8 +162,8 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
   // Track final deletion across React 18 Suspense and React 19 Activity.
   useCommittedEffect(
     () => () => {
-      running.current?.cancel()
-      running.current = null
+      running.current.forEach((animation) => animation.cancel())
+      running.current = []
       unmanagedNode.remove()
     },
     [unmanagedNode],

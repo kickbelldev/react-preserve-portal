@@ -43,7 +43,9 @@ export type HostProps<T extends keyof HTMLElementTagNameMap = 'div'> = {
   mountWhen?: 'immediate' | 'connected'
   /**
    * Animate the container from its old box when `setSlotKey` moves it.
-   * Uses transform/opacity only and respects reduced motion. Default false.
+   * Uses transform/opacity only and respects reduced motion. The container is
+   * painted over the page while it moves, unless it has its own z-index.
+   * Default false.
    */
   animate?: boolean | PortalAnimation
 } & (

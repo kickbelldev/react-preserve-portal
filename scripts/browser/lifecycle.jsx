@@ -100,7 +100,13 @@ function App({ mode, animated = false }) {
       <Panel.Slot
         slotKey="mini"
         id="mini"
-        style={{ width: 200, marginLeft: 450 }}
+        // Positioned, so it paints over content moving out of it to #main.
+        style={{
+          position: 'relative',
+          width: 200,
+          minHeight: 100,
+          marginLeft: 450,
+        }}
       />
       {present &&
         (mode === 'activity' ? (
