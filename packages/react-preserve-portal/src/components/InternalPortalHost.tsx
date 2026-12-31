@@ -13,6 +13,7 @@ import { DEFAULT_PORTAL_ID, getPortalStore } from '../model/store'
 import { usePortal } from '../model/usePortal'
 import { animateMove, measureMoveStart, type MoveStart } from '../model/animate'
 import { applyStyle } from '../model/applyStyle'
+import { moveNode } from '../model/moveNode'
 import { useCommittedEffect } from '../model/useCommittedEffect'
 import { warnOnce } from '../model/warn'
 
@@ -102,25 +103,7 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
       running.current = null
       unmanagedNode.remove()
     } else if (unmanagedNode.parentNode !== target) {
-      // moveBefore preserves browser-managed state for connected DOM moves.
-      // Older browsers still preserve the node and React state via appendChild.
-      if (
-        'moveBefore' in target &&
-        typeof target.moveBefore === 'function' &&
-        target.isConnected &&
-        unmanagedNode.isConnected &&
-        target.ownerDocument === unmanagedNode.ownerDocument
-      ) {
-        try {
-          target.moveBefore(unmanagedNode, null)
-        } catch {
-          // moveBefore can still throw for states the checks above miss (it is
-          // new and implementations differ); reinsertion preserves DOM and state.
-          target.appendChild(unmanagedNode)
-        }
-      } else {
-        target.appendChild(unmanagedNode)
-      }
+      moveNode(unmanagedNode, target)
       if (animate !== false) {
         // Cancel first so the end box is measured without the old transform.
         running.current?.cancel()

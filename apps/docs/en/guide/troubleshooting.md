@@ -30,7 +30,7 @@ Development Strict Mode may run additional Effect setup and cleanup. Distinguish
 
 ## An iframe reloads or focus disappears
 
-DOM identity alone does not guarantee browser-managed state. Check `moveBefore` support, both elements' `isConnected` status before the move, and a shared `ownerDocument`. Removing the source Slot first or hiding content breaks the connected-move conditions.
+DOM identity alone does not guarantee browser-managed state. Check `moveBefore` support, both elements' `isConnected` status before the move, and a shared `ownerDocument`. Removing the source Slot first or hiding content breaks the connected-move conditions. From 0.6.0, focus is restored after a connected move [without `moveBefore`](./preservation#without-movebefore), but iframes still reload.
 
 Cross-origin iframe content may prevent your application from inspecting its internal state. Test your actual supported browsers and player. See [browser APIs and alternatives](./web-platform) for the conditions.
 

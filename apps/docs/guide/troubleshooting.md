@@ -30,7 +30,7 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 
 ## iframe이 새로 로드되거나 포커스가 사라져요
 
-같은 DOM 노드를 유지하는 것만으로 브라우저 내부 상태를 보장하지는 않습니다. `moveBefore` 지원 여부, 이동 전 양쪽의 `isConnected`, 같은 `ownerDocument`인지 확인하세요. 출발 Slot을 먼저 제거하거나 콘텐츠를 숨기면 연결 보존 조건이 깨집니다.
+같은 DOM 노드를 유지하는 것만으로 브라우저 내부 상태를 보장하지는 않습니다. `moveBefore` 지원 여부, 이동 전 양쪽의 `isConnected`, 같은 `ownerDocument`인지 확인하세요. 출발 Slot을 먼저 제거하거나 콘텐츠를 숨기면 연결 보존 조건이 깨집니다. 0.6.0부터는 [`moveBefore` 없이](./preservation#without-movebefore) 연결된 이동을 해도 포커스를 되살리지만, iframe은 여전히 다시 로드됩니다.
 
 iframe의 교차 출처 콘텐츠는 앱에서 내부 상태를 직접 검사할 수 없을 수 있습니다. 실제 지원 브라우저와 플레이어로 확인하세요. [브라우저 API와 대안](./web-platform)에 상세 조건이 있습니다.
 

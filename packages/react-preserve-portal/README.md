@@ -113,12 +113,13 @@ Panel.setSlotKey('mini')
 
 ## Preservation limits
 
-| Situation                                                                          | Behavior                                                                                             |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Moving between Slots with the same mounted Host                                    | DOM nodes and React component state are preserved.                                                   |
-| Connected moves where `Element.moveBefore` is available and succeeds               | The browser can preserve state such as playback, iframe documents and focus.                         |
-| `appendChild` fallback, hiding with `null`, or removing a destination              | DOM identity remains, but browser-managed state may reset. Uninterrupted playback is not guaranteed. |
-| Unmounting Host, changing its React key, or replacing the content's component type | Normal React unmount/remount rules apply; preservation ends.                                         |
+| Situation                                                                          | Behavior                                                                                                      |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Moving between Slots with the same mounted Host                                    | DOM nodes and React component state are preserved.                                                            |
+| Connected moves where `Element.moveBefore` is available and succeeds               | The browser can preserve state such as playback, iframe documents and focus.                                  |
+| Connected moves without `moveBefore` (Safari)                                      | From 0.6.0, the library restores focus and scroll positions. Iframes reload, and playback can be interrupted. |
+| Hiding with `null`, or removing a destination                                      | DOM identity remains, but browser-managed state may reset. Uninterrupted playback is not guaranteed.          |
+| Unmounting Host, changing its React key, or replacing the content's component type | Normal React unmount/remount rules apply; preservation ends.                                                  |
 
 Hiding with `setSlotKey(null)` or `reset()` keeps the React subtree mounted;
 Effects and timers continue. Pause media explicitly when closing it. Outer

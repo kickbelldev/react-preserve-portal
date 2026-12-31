@@ -61,16 +61,30 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 page.evaluate('''() => {
                   window.original = document.querySelector('#note');
                   original.focus(); original.setSelectionRange(1, 4);
+                  document.querySelector('#scroller').scrollTo({top: 120, behavior: 'instant'});
                   document.querySelector('#frame').contentWindow.marker = 42;
                   portalFixture.move('mini');
                 }''')
                 expect(page.locator('#mini #note')).to_have_value('edited')
                 assert page.evaluate('original === document.querySelector("#note")')
+                # moveBefore keeps focus and scroll; the fallback restores them.
+                assert page.evaluate('document.activeElement === original')
+                assert page.evaluate('[original.selectionStart, original.selectionEnd]') == [1, 4]
+                assert page.evaluate('document.querySelector("#scroller").scrollTop') == 120
                 if page.evaluate('portalFixture.nativeMove'):
-                    assert page.evaluate('document.activeElement === original')
-                    assert page.evaluate('[original.selectionStart, original.selectionEnd]') == [1, 4]
                     assert page.evaluate('portalFixture.state().moves.includes("moveBefore")')
                     assert page.evaluate('document.querySelector("#frame").contentWindow.marker') == 42
+                page.frame_locator('#frame').get_by_text('Frame ready').wait_for()
+                rich = page.evaluate('''() => {
+                  const rich = document.querySelector('#rich'), text = rich.firstChild;
+                  rich.focus();
+                  getSelection().setBaseAndExtent(text, 6, text, 2);
+                  portalFixture.move('main');
+                  portalFixture.move('mini');
+                  const { anchorNode, anchorOffset, focusOffset } = getSelection();
+                  return [document.activeElement === rich, anchorNode === text, anchorOffset, focusOffset];
+                }''')
+                assert rich == [True, True, 6, 2], rich
                 page.frame_locator('#frame').get_by_text('Frame ready').wait_for()
                 page.evaluate('document.querySelector("#frame").contentWindow.marker = 99')
                 page.evaluate('portalFixture.hide(true)')

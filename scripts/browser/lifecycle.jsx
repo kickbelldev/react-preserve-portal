@@ -47,6 +47,15 @@ function Content() {
       <button id="counter" onClick={() => setCount((n) => n + 1)}>
         {count}
       </button>
+      <div
+        id="scroller"
+        style={{ height: 40, overflow: 'auto', scrollBehavior: 'smooth' }}
+      >
+        <div style={{ height: 400 }} />
+      </div>
+      <div id="rich" contentEditable suppressContentEditableWarning>
+        rich text
+      </div>
       <iframe id="frame" srcDoc="<p>Frame ready</p>" />
     </div>
   )
