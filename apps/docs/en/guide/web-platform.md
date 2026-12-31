@@ -5,7 +5,7 @@ description: Choose CSS, React portals, moveBefore, View Transition or Activity 
 
 # Browser APIs and alternatives
 
-First decide whether the DOM really needs to move. Changing a visual layout and moving a live component to a different parent element need different tools.
+This library solves one problem: moving a live component to a different parent. If you only need to change how things look or where they appear, the browser or React may already have what you need.
 
 ## Choose by task
 
@@ -18,25 +18,23 @@ First decide whether the DOM really needs to move. Changing a visual layout and 
 | Render content into another, fixed DOM location      | React DOM's `createPortal`                                 |
 | Move the same component and DOM between destinations | React Preserve Portal                                      |
 
-When reordering with CSS, also check keyboard and screen-reader reading order. Popover and dialog do not themselves move React components between destinations.
+If you change the order with CSS, check that the keyboard and screen reader order still makes sense.
 
 ## How the library uses `moveBefore`
 
-If the container and destination are connected to the same document and the destination supports `moveBefore`, the library uses it automatically. You do not need to call it yourself. Other valid moves use `appendChild`; cross-document destinations are rejected.
+`moveBefore` is a browser method that moves an element without resetting it. The library uses it for you when both Slots are on the page, and falls back to `appendChild` otherwise. You can check for support like this:
 
 ```ts
 const supportsMoveBefore = typeof Element.prototype.moveBefore === 'function'
 ```
 
-Check the [MDN compatibility table](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore#browser_compatibility) and the actual runtime. Even supporting browsers need the `appendChild` path to attach an already detached element, including first display and return from hiding.
-
-`moveBefore` is designed to preserve browser-managed state such as focus, iframe documents and animations during connected moves. A video file, a player inside an iframe, and initialization performed by your application each have their own behavior. Keeping a DOM node does not establish uninterrupted playback for every media integration. The [video guide](./video-player) explains the playback policy your app controls.
+See [browser support on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore#browser_compatibility), and [what survives a move](./preservation#what-survives) with and without it.
 
 ## Animate a move
 
-View Transition animates the old and new views. The portal preserves component state, so calling `setSlotKey()` without an animation still moves the content.
+For most cases, use [`<Host animate>`](../api#animate). It works in every browser.
 
-This optional helper is intended for an event handler such as a button click. Pass the `setSlotKey` action from `Player.usePortal()` as its argument.
+Use the browser's View Transition instead when other parts of the page should animate along with the move. Call this from a click handler with the `setSlotKey` from `Player.usePortal()`:
 
 ```tsx
 import { flushSync } from 'react-dom'
@@ -54,13 +52,13 @@ export function moveToMini(setSlotKey: (slot: 'mini') => void) {
 }
 ```
 
-Use `flushSync` here to commit the update before the transition snapshot; ordinary moves do not need it. Skipping the animation still applies the selection, and a reduced-motion preference prevents starting an animation. Try the View Transition switch in the [live example](../playground).
+`flushSync` makes React update before the browser takes its snapshot. Ordinary moves do not need it. In browsers without View Transition, or with reduced motion, the content moves without an animation. You can try it in the [playground](../playground).
 
 ## Combining with Activity
 
-React 19.2's `Activity` hides UI in place, preserves its state and DOM, and cleans up Effects. It does not move content between different DOM parents.
+`Activity` (React 19.2) hides content in place. It keeps the state and DOM, and cleans up effects. It does not move content to another parent.
 
-The portal's `setSlotKey(null)` detaches the container while keeping the React content mounted. The two forms of hiding have different connection and Effect behavior. If you combine them, see [lifecycle and ownership](./lifecycle-safety) before deciding which Hosts and Slots belong inside Activity.
+Hiding with `setSlotKey(null)` is different: it takes the content off the page but keeps its effects running. If you use both, see [Suspense and Activity](./lifecycle-safety#suspense-and-activity).
 
 ## References
 

@@ -5,15 +5,15 @@ description: Rules for first measurements, Suspense and Activity, manual destina
 
 # Lifecycle and ownership
 
-Use this guide when integrating initial measurements, Suspense/Activity boundaries, manually owned DOM targets, or dynamic portal IDs. For ordinary movement, the [quick start](./quick-start) is sufficient.
+You do not need this page for ordinary moves. Read it when you measure content on its first render, use Suspense or Activity, register your own DOM elements, or create portal IDs dynamically.
 
-The basic rule is that React owns the content **inside** Host's container, while the library owns the container's placement. Keep Slots empty so the two do not compete for their children.
+One rule explains most of it: React owns what is **inside** Host's container, and the library owns **where** the container is.
 
-## Slots are empty destinations
+## Keep Slots empty
 
-Passing `children` or `dangerouslySetInnerHTML` to Slot is rejected by types and at runtime. React could otherwise overwrite the portal container when updating that content. Render loading indicators and placeholders as siblings. External code must not overwrite a Slot's `textContent` or `innerHTML` either.
+A Slot does not accept `children` or `dangerouslySetInnerHTML`; both are type errors and throw at runtime. React would overwrite the portal content when it updated them. Put loading indicators and placeholders next to the Slot. Code outside React must not change a Slot's `textContent` or `innerHTML` either.
 
-## Mount after connecting
+## Wait until the content is on the page {#mount-after-connecting}
 
 ```tsx
 <Panel.Host mountWhen="connected">
@@ -21,33 +21,51 @@ Passing `children` or `dangerouslySetInnerHTML` to Slot is rejected by types and
 </Panel.Host>
 ```
 
-The default remains `"immediate"`. `"connected"` delays the first content mount until the active container connects to the document, supporting initial layout-effect measurements and `autoFocus`. Moving or hiding it afterwards does not remount the content.
+By default (`"immediate"`), content can mount before its container is on the page. With `"connected"`, the first mount waits, so measurements in a layout effect and `autoFocus` work. It affects only the first mount. Later moves and hiding never remount the content.
 
-Document child-list changes are observed only while waiting for that first connection. Observation stops after connecting or deleting Host. Prefer connecting manual destinations before registering them. This is not an API for automatically tracking external changes inside Shadow DOM. Connected content can still measure zero under hidden ancestors or zero-sized layouts. Use `ResizeObserver` for later size changes.
+- Content on the page can still measure zero, for example inside a hidden parent. Use `ResizeObserver` for later size changes.
+- Add your own destination elements to the page before you register them. The library watches the document only until the first connection, and it does not watch inside a Shadow DOM.
 
-## Hidden boundaries versus deletion
+## Suspense and Activity
 
-If the destination Slot stays registered and connected, Effect cleanup by Suspense/Activity around Host does not by itself remove the container. React controls visibility and Effects according to the boundary; actual Host deletion removes the container. Activity requires React 19.2 or later. The hidden-Host deletion fix for React 19.0/19.1 is included in 0.4.1.
+What happens depends on which part is inside the hidden boundary:
 
-`setSlotKey(null)` and `reset()` still **detach** the container. A Slot that disappears or unregisters under a hidden boundary is no longer a destination. Use persistent Slots for iframes that must remain connected. React state, DOM objects, browser documents, and Effects have distinct lifetimes.
+| Inside the boundary   | Result                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| Host, Slot is outside | The container stays in its Slot. React hides the content and cleans up its effects. |
+| The selected Slot     | The Slot can unregister, which removes the content from the page.                   |
 
-## Registration ownership and disposal
+`setSlotKey(null)` and `reset()` also remove the content from the page. If an iframe must not reload, keep its Slot mounted and registered.
 
-Re-registering the same element under the same key creates a new registration. Old cleanup cannot remove the latest registration. The snapshot still changes only when the destination element changes, avoiding additional renders. `targets` is a read-only snapshot.
+`Activity` needs React 19.2 or later. With React 19.0 or 19.1, use version 0.4.1 or later of this library, which fixes removing a hidden Host.
+
+## Registering your own elements
+
+Each registration is separate, even for the same element and key. The cleanup function removes only its own registration, so an old cleanup never removes a newer one. `targets` is a read-only snapshot, and it changes only when a destination element changes.
+
+## Releasing an ID {#dispose}
+
+State is stored per ID until the page closes. If your app creates IDs dynamically, release the ones you no longer need:
 
 ```tsx
-// After actually unmounting every React owner of this ID:
+// After every React owner of this ID has unmounted:
 root.unmount()
 cleanupManualTarget()
 const released = Panel.dispose()
 ```
 
-`dispose(): boolean` returns `false` while a Host, Slot, hook owner, subscriber, or manual target remains. This includes owners hidden by Activity. Success removes the ID store; an absent store also returns `true`. Do not call it during component render or while mounting/transferring ownership of the same ID.
+- `dispose()` returns `true` when the state is gone, including when there was none.
+- It returns `false` and does nothing while a Host, Slot, hook, subscriber or manual registration remains, even one hidden by Activity.
+- Do not call it while rendering, or while components with the same ID are mounting.
+- Actions you kept from `usePortal()` throw afterwards. Old cleanup functions do nothing. Mounting the portal again starts with fresh state.
 
-Mounting the same factory again uses a fresh empty store. Previously retained actions throw instead of mutating a retired store. Old registration cleanup remains a safe no-op. Keep using `reset()` to hide an active portal.
+To hide a portal that is still in use, call `reset()` instead.
 
-## Supported boundaries
+## What is not supported
 
-Destinations must belong to the same `document` as Host and cannot be the portal container or its descendants. Moves are validated first. Adopting the container into another document does not migrate React's document-level event subscriptions, so moving into Document PiP or iframe documents is not supported by the basic API.
+- **Other documents.** A destination must be in the same document as Host, so Document Picture-in-Picture windows and iframe documents do not work. React's event listeners would not move with the content.
+- **Its own content.** A destination cannot be the portal container or anything inside it.
+- **Isolated events across React roots.** If a Slot belongs to another root, that root's event handlers can run too.
+- **Shadow DOM text input.** Selection and IME input are not guaranteed there.
 
-Within one root, React events and context follow Host's tree. When moving into another React root, that destination root's capture/bubble handlers may also run. Shadow DOM selection and IME behavior have React/browser constraints and are not fully guaranteed. The library does not globally stop event propagation to simulate isolation.
+The first two are checked before anything moves, and throw an error.

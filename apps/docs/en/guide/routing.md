@@ -5,13 +5,13 @@ description: Keep the player in a shared layout and select its destination from 
 
 # Routing
 
-Keep Host in a layout that survives route changes. Changing the route should select a Slot, not recreate the player. For a basic player without routing, start with [the video guide](./video-player).
+Put Host in a layout that stays mounted across routes, and let each route choose a Slot. If you have not built a player yet, start with [the video guide](./video-player).
 
 ## Connect your router to a shared layout
 
-The following component accepts `pathname`, `navigate`, and the active route's content as props. Obtain those values from your router and render `PlayerLayout` above the route content. For React Router, they can come from `useLocation().pathname`, `useNavigate()`, and an `<Outlet />`. **The library does not install or control a router.**
+This layout works with any router. It needs the current path, a function to navigate, and the page to show. In React Router, those are `useLocation().pathname`, `useNavigate()` and `<Outlet />`.
 
-The example treats `/watch/*` as the full-player route. Supply a video at `/video.mp4` or replace that URL; this example keeps one source across routes.
+Pages under `/watch/` show the full player. Leaving them moves the video to the mini player.
 
 ```tsx [PlayerLayout.tsx]
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -92,12 +92,18 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Close the mini player, then visit another non-watch route | Keep it hidden. Merely changing a route does not reopen it. |
 | Visit a watch route again                                 | Show the main player; playback is controlled by the user.   |
 
-`returnPath` is metadata only. The return button calls your router's `navigate`; neither setting `returnPath` nor calling `reset()` changes the URL.
+`returnPath` is only a note of where to go back to. Your router does the navigation; `setReturnPath()` and `reset()` never change the URL.
 
-## Keep destinations mounted when connection matters
+## Keep both Slots in the layout
 
-Both Slots stay mounted in this layout. `hidden` changes visibility, not DOM membership. Removing a route-local Slot can temporarily detach the content before the next route registers its destination. React state can survive that gap while Host remains mounted, but iframe documents and focus may not.
+Both Slots stay mounted here, and `hidden` only changes whether they are visible. If each page had its own Slot instead, the old one could disappear before the new one exists. The state would survive, but iframes would reload and focus could be lost.
 
-Persistent Slots allow connected `moveBefore` moves in supporting browsers. They do not override browser media policies; playback can still pause, especially during hiding or fallback moves. The player keeps native controls available for resuming.
+Hiding can interrupt playback, and older browsers can interrupt it during a move. Keep the video's controls available.
 
-If the shared layout itself unmounts, or Host gets `key={pathname}`, its content starts over. Full page navigation also creates a new document. See [preservation and lifetime](./preservation) for these boundaries.
+## When the content starts over
+
+- The shared layout unmounts.
+- Host gets a changing key, such as `key={pathname}`.
+- The browser loads a new page instead of navigating inside the app.
+
+See [how preservation works](./preservation) for details.

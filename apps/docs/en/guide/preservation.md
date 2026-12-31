@@ -1,59 +1,71 @@
 ---
-description: Understand React state, DOM identity, browser-managed state, and Host lifetime.
+description: See what survives a move in each browser, what hiding does, and how long the content lives.
 ---
 
 # How preservation works
 
-`Host` creates one container and always passes that node to React's `createPortal`. Changing slots only changes the container's DOM parent. From React's perspective, the portal destination stays the same.
+`Host` creates one container element and always renders your content into it. Selecting another Slot moves the container. React keeps rendering into the same element, so it has no reason to remount anything.
 
 ## What survives?
 
-| Operation                               | React state and DOM identity      | Browser-managed state                                                                 |
-| --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
-| Connected slot → connected slot         | Preserved                         | `moveBefore` also preserves focus, iframe state, animations, and more where supported |
-| Connected move without `moveBefore`     | Preserved                         | Focus and scroll positions are [restored](#without-movebefore); iframes reload        |
-| Select `null` or remove the destination | Preserved in a detached container | Focus or iframe state may be lost                                                     |
-| Unmount `Host` or change its key        | Discarded                         | Discarded                                                                             |
+For a move between two Slots that are both on the page:
+
+|                                       | Chrome and Edge 133+, Firefox 144+ | Safari and older versions                 |
+| ------------------------------------- | ---------------------------------- | ----------------------------------------- |
+| DOM nodes, React state, input values  | Kept                               | Kept                                      |
+| Focus, scroll position, editor cursor | Kept                               | [Restored](#without-movebefore)           |
+| Video playback                        | Kept                               | [Kept in most cases](#without-movebefore) |
+| Iframe contents, CSS animations       | Kept                               | Start over                                |
+
+Other changes keep less:
+
+| What happens                                  | DOM nodes and React state | Focus, playback, iframes |
+| --------------------------------------------- | ------------------------- | ------------------------ |
+| You hide the content with `null` or `reset()` | Kept                      | Can be lost              |
+| The selected Slot is removed from the page    | Kept                      | Can be lost              |
+| `Host` unmounts, or its `key` changes         | Lost                      | Lost                     |
+
+::: warning Hiding is not pausing
+Hidden content stays mounted. Its effects, timers and subscriptions keep running. To stop a video, call `pause()` yourself.
+:::
 
 ### Browsers without `moveBefore` {#without-movebefore}
 
-Safari does not support `moveBefore` as of December 2026, so the library reinserts the container with `appendChild`. From 0.6.0, it then puts back what the browser drops:
+Newer browsers have `moveBefore`, which moves an element without resetting it. The library uses it when it can. Safari does not support it as of December 2026, so there the library inserts the container again with `appendChild` and then repairs what the browser dropped. This is new in 0.6.0.
 
-- **Focus** returns to the element that had it. The element receives a `focus` event again.
-- **Scroll positions** inside the content are restored without a scroll animation. Scroll areas inside a Shadow DOM are not.
+- **Focus** returns to the element that had it. That element receives another `focus` event.
+- **Scroll positions** inside the content come back without a scroll animation, except inside a Shadow DOM.
+- **Video** keeps playing. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS, not on iOS.
 
-It also lays the content out right after the move. Otherwise Safari can rebuild a playing video's output, which makes the sound skip or stall for about a second.
+Iframes reload and CSS animations restart. The library never calls `play()` or `pause()` for you.
 
-Iframes reload, CSS animations restart, and playback can still be interrupted in other cases, such as hiding a video. The library does not call `play()` or `pause()`.
+Two repairs also apply to browsers that have `moveBefore`: the text selection in a focused `contenteditable` editor, and scroll positions in Firefox versions that reset them, such as 153 ESR.
 
-The selection in a focused `contenteditable` editor is restored in every browser, because `moveBefore` collapses it too. Scroll positions are also restored in Firefox versions whose `moveBefore` resets them, such as 153 ESR.
+## When a move is not a plain move
 
-## Limits
+`moveBefore` only works when the container and the new Slot are both in the same document. The first appearance, hiding and coming back from hiding always use `appendChild`. Moving to another document is not supported.
 
-`moveBefore` does not solve initial attachment, hiding, or cross-document moves. The library checks support, connectivity, and a shared `ownerDocument` before using it.
+## First render
 
-::: warning Hiding is not pausing
-`setSlotKey(null)` and `reset()` do not unmount the React subtree. Effects, timers, and subscriptions continue running. To stop media, call the content's own API, such as `pause()`.
-:::
+By default, content can mount before its container is on the page. A size measured in the first effect can then be zero, and `autoFocus` can fail. Use `mountWhen="connected"` to wait until the container is on the page. See [lifecycle and ownership](./lifecycle-safety#mount-after-connecting).
 
-## Initial connection and hidden boundaries
+## React tree and DOM tree
 
-The default `mountWhen="immediate"` can first mount children in a detached container; initial measurements can be zero and `autoFocus` can fail. Choose `mountWhen="connected"` to wait for the first document connection. If the destination Slot remains registered and connected, Effect cleanup by Suspense/Activity around Host does not by itself remove the container; React controls visibility and Effects. Hiding/removing a Slot itself can unregister the destination and detach content. See [lifecycle and ownership](./lifecycle-safety) for these distinct lifetimes.
+The content belongs to two trees at once:
 
-The table describes content that has already mounted. While `mountWhen="connected"` waits for its first connection, the children have not mounted yet.
+- **React context and events** follow `Host`. A Provider placed only around a Slot does not reach the content.
+- **CSS inheritance and native DOM events** follow the Slot, where the content really is.
 
-## React tree versus DOM tree
+If the Slot belongs to a different React root, that root's event handlers can run too. Text selection and IME input inside a Shadow DOM are not guaranteed.
 
-Within one React root, context and synthetic events follow the tree containing `Host`. Moving into another root can also invoke that destination root's capture/bubble handlers; this is not event isolation. Cross-document adoption and Shadow DOM selection/IME are not guaranteed. CSS inheritance and native event paths follow the physical DOM. A Provider placed only above a destination Slot does not provide context to the Host's content.
+## Hosts and IDs
 
-`Host` chooses its `as` tag when creating the container. Keep it stable while mounted. If a different tag is essential, remount the Host with a new key; this resets its internal state.
-
-## Lifetime and IDs
-
-Prefer one Host per portal. Multiple Hosts render separate content while sharing the active slot state; development builds warn when this happens.
-
-Stores remain registered by ID for the lifetime of the module. `reset()` does not delete a store. Avoid generating unlimited IDs per render or per item. Use stable application-level IDs. Use [explicit disposal](./lifecycle-safety) after all owners and manual destinations have been released.
+- Use one Host per portal. Several Hosts each render their own content but share one selected slot, and development builds warn about it.
+- Use fixed IDs. State is stored per ID until the page closes, so do not create a new ID for every render or list item. If you must, release it with [`dispose()`](./lifecycle-safety#dispose).
+- Keep Host's `as` tag the same while it is mounted. To change it, give Host a new `key`, which resets the content.
 
 ## Accessibility
 
-Place slots so that reading order remains meaningful after a move. Connected moves can preserve focus in supporting browsers, but hiding detaches the focused element. Your application should decide where focus goes, such as back to the control that hid the content. A portal does not automatically provide modal focus trapping or ARIA semantics.
+- Place Slots so that the reading order still makes sense after a move.
+- Hiding removes the focused element from the page. Move focus somewhere useful, such as the button that hid the content.
+- The library does not add focus trapping or ARIA roles.

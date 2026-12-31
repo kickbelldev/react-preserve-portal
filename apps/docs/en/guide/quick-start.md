@@ -5,7 +5,7 @@ description: Install the package, then move one editor between two destinations 
 
 # Quick start
 
-This example moves one input and counter between two locations. You can try preservation without a video file, router, or extra state library.
+Move an input and a counter between two places on the page. You need no video file, router or other library.
 
 ## 1. Install
 
@@ -25,11 +25,11 @@ yarn add @charley-kim/react-preserve-portal
 
 :::
 
-Use an existing React app with React and React DOM 18+. TypeScript users need TypeScript 5+.
+You need an app with React and React DOM 18 or later. With TypeScript, use 5 or later.
 
 ## 2. Add the example
 
-Paste this into your app's `App.tsx`. Define `Panel` outside the component so its Host and Slot component types remain stable.
+Paste this into `App.tsx`. In Next.js, add `'use client'` at the top. Keep `createPortal()` outside the component; calling it inside would remount the content on every render.
 
 ```tsx [App.tsx]
 import { useState } from 'react'
@@ -83,12 +83,14 @@ export default function App() {
 2. Select **Show in mini**. Both values should follow the content.
 3. Select **Hide**, then **Show in main**. The values should still be there.
 
-There is one `Editor` inside Host. Slots only define its destinations; they do not render copies. Headings and placeholders go beside Slots, not inside them.
+There is only one `Editor`, inside Host. Slots mark where it can appear and stay empty, so put headings and placeholders next to them.
 
-## How the first selection works
+## Good to know
 
-`defaultSlot: 'main'` selects the main area from the start. Without it, `slotKey` starts as `null` and nothing is visible until you call `setSlotKey`. With the default `mountWhen="immediate"`, the content can mount before its container connects to the document. Use `mountWhen="connected"` if the first layout measurement or autofocus needs a connected element.
+- **Starting slot.** `defaultSlot: 'main'` shows the content from the start. Without it, the content is hidden until you call `setSlotKey`.
+- **Host's lifetime.** The values last as long as Host stays mounted.
+- **Slots can come later.** You can select a slot before its Slot mounts. The content appears when it does.
+- **One ID per portal.** Give each portal its own `id`.
+- **Measuring or autofocus.** If the content does either when it first renders, add [`mountWhen="connected"`](./lifecycle-safety#mount-after-connecting) to Host.
 
-Selecting a Slot before it mounts is supported: content attaches when that destination registers. Keep Host mounted for as long as its content needs to survive. Give independent portals different IDs.
-
-Continue with [a video player](./video-player), [routing](./routing), or the [API reference](../api).
+Next, build [a mini player](./video-player), connect it to [routing](./routing), or look up the [API](../api).

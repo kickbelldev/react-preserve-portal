@@ -5,11 +5,11 @@ description: Understand server HTML, client boundaries, and when portal content 
 
 # SSR & hydration
 
-`Host` returns `null` on the server and on the first hydration render. After hydration, it creates a DOM container and mounts its content on the client. `Slot` renders its ordinary HTML element on the server too.
+The content inside `Host` renders only in the browser, after hydration. On the server, `Host` renders nothing and each `Slot` renders an empty element.
 
 ## Client boundaries
 
-In React Server Component frameworks, put the factory and code using the portal behind a `'use client'` boundary.
+In Next.js and other frameworks with React Server Components, put `createPortal()` and the code that uses it in a file with `'use client'`.
 
 ```tsx [ClientPanel.tsx]
 'use client'
@@ -34,10 +34,15 @@ export function ClientPanel() {
 }
 ```
 
-Keep essential text that must be readable by search engines or without JavaScript outside Host. Reserve space on the Slot to reduce layout shifts when client content appears.
+- Keep text that search engines need outside Host.
+- Give the Slot a size, so the page does not jump when the content appears.
 
-## Server state isolation
+## Data on the server
 
-The hook's server snapshot is the initial state: no destinations, and `slotKey` set to [`defaultSlot`](../api#default-slot) or `null`. Server rendering therefore does not read mutable client store state. Do not use the ID store for request-specific data. Pass user and request data through your framework's normal props and data-loading paths.
+The server always starts from the initial state: no Slots, and [`defaultSlot`](../api#default-slot) or `null` as the selection. Requests do not see each other's state.
 
-Even though Host does not render its children on the server, module imports may still execute. If a browser-only editor accesses `window` at module scope, you may also need your framework's client-only dynamic import mechanism.
+Do not store user or request data under a portal ID, and do not call `Player.setSlotKey()` on the server. Pass data through props as usual.
+
+## Browser-only libraries
+
+Host does not render its content on the server, but the content's file is still imported there. If an editor or map library reads `window` as soon as it is imported, load it with your framework's client-only import, such as `next/dynamic` with `ssr: false`.
