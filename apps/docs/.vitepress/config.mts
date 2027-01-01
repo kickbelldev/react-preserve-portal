@@ -40,18 +40,16 @@ function sidebar(key: LocaleKey): DefaultTheme.SidebarItem[] {
       items: [
         item(text.videoPlayer, '/guide/video-player'),
         item(text.routing, '/guide/routing'),
+        item(text.animation, '/guide/animation'),
         item(text.ssr, '/guide/ssr'),
+        item(text.advanced, '/guide/lifecycle-safety'),
         item(text.webPlatform, '/guide/web-platform'),
         item(text.troubleshooting, '/guide/troubleshooting'),
       ],
     },
     {
       text: text.reference,
-      items: [
-        item(text.api, '/api'),
-        item(text.lifecycle, '/guide/lifecycle-safety'),
-        item(text.migration, '/migration'),
-      ],
+      items: [item(text.api, '/api'), item(text.migration, '/migration')],
     },
   ]
 }

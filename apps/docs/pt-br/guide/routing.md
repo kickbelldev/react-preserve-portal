@@ -93,13 +93,9 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Fechar o miniplayer e visitar outra rota fora de watch | Continua oculto. Só mudar de rota não o reabre.             |
 | Visitar uma rota watch de novo                         | Mostra o player principal; o usuário controla a reprodução. |
 
-Aqui, `returnPath` é um estado comum deste layout. Quem navega é o seu roteador; mover ou ocultar o player nunca muda a URL.
-
 ## Mantenha os dois Slots no layout {#keep-both-slots-in-the-layout}
 
 Aqui os dois Slots continuam montados, e `hidden` muda apenas se eles estão visíveis. Se cada página tivesse seu próprio Slot, o antigo poderia sumir antes de o novo existir. O estado sobreviveria, mas os iframes seriam recarregados e o foco poderia se perder.
-
-Ocultar pode interromper a reprodução, e navegadores mais antigos podem interrompê-la durante um movimento. Mantenha os controles do vídeo disponíveis.
 
 ## Quando o conteúdo recomeça do zero {#when-the-content-starts-over}
 

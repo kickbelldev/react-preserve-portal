@@ -1,17 +1,11 @@
 ---
-title: Ciclo de vida e responsabilidades
-description: Regras para as primeiras medições, Suspense e Activity, destinos manuais e liberação de IDs de portal.
+title: Uso avançado
+description: Meça o conteúdo na primeira renderização, use Suspense e Activity, libere IDs de portal e veja o que não é suportado.
 ---
 
-# Ciclo de vida e responsabilidades
+# Uso avançado
 
-Você não precisa desta página para movimentos comuns. Leia-a quando medir o conteúdo na primeira renderização, usar Suspense ou Activity, registrar seus próprios elementos do DOM ou criar IDs de portal dinamicamente.
-
-Uma regra explica quase tudo: o React cuida do que está **dentro** do contêiner do Host, e a biblioteca cuida de **onde** o contêiner está.
-
-## Mantenha os Slots vazios {#keep-slots-empty}
-
-Um Slot não aceita `children` nem `dangerouslySetInnerHTML`; ambos são erros de tipo e lançam uma exceção em tempo de execução. O React sobrescreveria o conteúdo do portal ao atualizá-los. Coloque indicadores de carregamento e placeholders ao lado do Slot. Código fora do React também não pode alterar o `textContent` ou o `innerHTML` de um Slot.
+Você não precisa desta página para movimentos comuns. Leia-a quando medir o conteúdo na primeira renderização, usar Suspense ou Activity, ou criar IDs de portal dinamicamente.
 
 ## Espere o conteúdo estar na página {#mount-after-connecting}
 
@@ -35,17 +29,13 @@ O que acontece depende de qual parte está dentro do limite oculto:
 | Host, com o Slot fora | O contêiner permanece em seu Slot. O React oculta o conteúdo e limpa seus efeitos. |
 | O Slot selecionado    | O Slot pode cancelar seu registro, o que remove o conteúdo da página.              |
 
-`setSlotKey(null)` também remove o conteúdo da página. Se um iframe não pode ser recarregado, mantenha seu Slot montado e registrado.
+Ocultar com `setSlotKey(null)` é diferente: tira o conteúdo da página, mas mantém seus efeitos rodando. Se um iframe não pode ser recarregado, mantenha seu Slot montado e registrado.
 
-`Activity` precisa do React 19.2 ou mais recente. Com o React 19.0 ou 19.1, use a versão 0.4.1 ou mais recente desta biblioteca, que corrige a remoção de um Host oculto.
-
-## Registrando seus próprios elementos {#registering-your-own-elements}
-
-Cada registro é independente, mesmo para o mesmo elemento e a mesma chave. A função de limpeza remove apenas o próprio registro, então uma limpeza antiga nunca remove um registro mais novo. `targets` é um snapshot somente leitura e muda apenas quando um elemento de destino muda.
+`Activity` precisa do React 19.2 ou mais recente.
 
 ## Liberando um ID {#dispose}
 
-O estado é guardado por ID até a página ser fechada. Se o seu app cria IDs dinamicamente, libere os que não precisa mais:
+O estado é guardado por ID até a página ser fechada, então não crie um ID novo a cada renderização ou item de lista. Se o seu app precisa criar IDs dinamicamente, libere os que não usa mais:
 
 ```tsx
 // After every React owner of this ID has unmounted:

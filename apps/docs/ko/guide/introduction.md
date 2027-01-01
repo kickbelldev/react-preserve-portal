@@ -45,12 +45,8 @@ React DOM의 `createPortal(children, target)`도 콘텐츠를 다른 자리에 �
 - 글을 쓰고 있는 에디터를 옮길 때
 - 라우트가 바뀌어도 위젯을 유지하면서 표시할 자리만 바꿀 때
 
+일부 상태는 브라우저에 따라 다릅니다. 예를 들어 Safari에서는 iframe이 다시 로드됩니다. [무엇이 유지되나요?](./preservation#what-survives)를 참고하세요.
+
 필요하지 않은 경우도 있습니다. CSS Grid나 Flex로 배치를 바꿀 수 있거나 모달, 팝오버, 탭을 만든다면 [브라우저 API와 대안](./web-platform)을 먼저 보세요.
-
-## 시작하기 전에 {#before-you-start}
-
-- React와 React DOM **18 이상**이 필요합니다. TypeScript를 쓴다면 **5 이상**이 필요합니다.
-- 콘텐츠를 유지하는 동안 Host를 계속 마운트해 두세요. 라우팅을 한다면 공통 레이아웃에 둡니다.
-- 일부 상태는 브라우저에 따라 다릅니다. 예를 들어 Safari에서는 iframe이 다시 로드됩니다. [무엇이 유지되나요?](./preservation#what-survives)를 참고하세요.
 
 이제 [빠르게 시작하기](./quick-start)에서 첫 포털을 만들어 보세요.

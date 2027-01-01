@@ -45,12 +45,8 @@ This library always gives React the same container and moves that container betw
 - An editor moves while someone is typing in it.
 - A widget stays alive across routes, but appears in different places.
 
+Some browser state depends on the browser. Safari reloads iframes, for example. See [what is kept](./preservation#what-survives).
+
 You may not need it. If CSS Grid or Flex can change the layout, or if you need a modal, popover or tabs, see [browser APIs and alternatives](./web-platform).
-
-## Before you start
-
-- You need React and React DOM **18 or later**. With TypeScript, use **5 or later**.
-- Keep Host mounted for as long as the content should live. For routing, that means a shared layout.
-- Some browser state depends on the browser. Safari reloads iframes, for example. See [what is kept](./preservation#what-survives).
 
 Next, build your first portal in the [quick start](./quick-start).

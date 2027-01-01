@@ -23,8 +23,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-Ziehe den Portal-Container nicht in den Entwicklertools herum. Die Bibliothek bemerkt das nicht, und ihr Zustand passt dann nicht mehr zur Seite.
-
 ## Der Zustand wird beim Verschieben zurückgesetzt {#state-resets-when-the-content-moves}
 
 Etwas mountet den Inhalt neu. Häufige Ursachen:
@@ -44,7 +42,7 @@ iframes behalten ihre Seite nur, wenn all das zutrifft:
 - beide Slots sind im Moment des Verschiebens auf der Seite
 - der Inhalt wird zwischendurch nicht ausgeblendet
 
-Lass also beide Slots gemountet und entferne nicht zuerst den alten. Seit 0.6.0 wird der Fokus [auch in Safari wiederhergestellt](./preservation#without-movebefore), aber iframes laden dort weiterhin neu.
+Lass also beide Slots gemountet und entferne nicht zuerst den alten. Der Fokus wird [auch in Safari wiederhergestellt](./preservation#without-movebefore), aber iframes laden dort weiterhin neu.
 
 ## Ein Video oder Timer läuft trotz Ausblenden weiter {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -52,9 +50,7 @@ Ausblenden entfernt den Inhalt nicht. Beende die Arbeit selbst, wenn `slotKey` z
 
 Ein Slot kann auch gewählt sein, während er nicht sichtbar ist. `slotKey !== null` bedeutet also nicht, dass der Inhalt zu sehen ist.
 
-## Inhalt nach dem Ausblenden wieder anzeigen {#showing-content-again-after-reset}
-
-Rufe `setSlotKey('main')` auf. Slots bleiben nach `setSlotKey(null)` registriert.
+## Inhalt behält nach dem Ausblenden seinen alten Zustand {#old-state-after-hiding}
 
 `setSlotKey(null)` löscht nicht den Zustand in deinem Inhalt. Ergänze dafür im Inhalt eine Aktion zum Zurücksetzen oder ändere seinen `key`.
 
@@ -72,10 +68,6 @@ Wenn du Elemente selbst registrierst, verwende [die Aufräumfunktion, die `regis
 - Ignoriere das Ergebnis eines alten `play()`-Aufrufs, nachdem die Quelle gewechselt hat.
 
 Die [Video-Anleitung](./video-player) umgeht das meiste davon mit den Bedienelementen des Browsers.
-
-## CommonJS-Typfehler mit NodeNext {#commonjs-type-errors-with-nodenext}
-
-Aktualisiere auf 0.4.1 oder neuer. Version 0.4.0 enthielt das falsche Deklarationsformat für `require`. Siehe die [Hinweise zum Umstieg](../migration).
 
 ## Einen Fehler melden {#report-a-bug}
 

@@ -40,7 +40,7 @@ Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements lau
 
 ### Browser ohne `moveBefore` {#without-movebefore}
 
-Neuere Browser haben `moveBefore`, das ein Element verschiebt, ohne es zurückzusetzen. Die Bibliothek verwendet es, wann immer es geht. Safari unterstützt es Stand Dezember 2026 nicht. Dort fügt die Bibliothek den Container mit `appendChild` neu ein und repariert danach, was der Browser verworfen hat. Das ist neu in 0.6.0.
+Neuere Browser haben [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore), das ein Element verschiebt, ohne es zurückzusetzen. Die Bibliothek verwendet es, wann immer es geht. Safari unterstützt es Stand Dezember 2026 nicht. Dort fügt die Bibliothek den Container mit `appendChild` neu ein und repariert danach, was der Browser verworfen hat.
 
 - **Der Fokus** kehrt zu dem Element zurück, das ihn hatte. Dieses Element erhält ein weiteres `focus`-Ereignis.
 - **Scrollpositionen** im Inhalt kommen ohne Scroll-Animation zurück, außer in einem Shadow DOM.
@@ -56,24 +56,12 @@ Zwei der Reparaturen gelten auch für Browser mit `moveBefore`: die Textauswahl 
 
 Sehr große Inhalte zu verschieben dauert mit jeder Methode, weil der Browser ihr Layout neu berechnet. In unserem Test mit Chromium brauchten etwa 10.000 Elemente rund 90 ms.
 
-## Erstes Rendern {#first-render}
-
-Standardmäßig kann der Inhalt gemountet werden, bevor sein Container auf der Seite ist. Eine im ersten Effekt gemessene Größe kann dann null sein, und `autoFocus` kann fehlschlagen. Mit `mountWhen="connected"` wartest du, bis der Container auf der Seite ist. Siehe [Lebenszyklus und Zuständigkeit](./lifecycle-safety#mount-after-connecting).
-
 ## React-Baum und DOM-Baum {#react-tree-and-dom-tree}
 
 Der Inhalt gehört gleichzeitig zu zwei Bäumen:
 
 - **React-Kontext und React-Ereignisse** folgen `Host`. Ein Provider, der nur einen Slot umschließt, erreicht den Inhalt nicht.
 - **CSS-Vererbung und native DOM-Ereignisse** folgen dem Slot, in dem der Inhalt tatsächlich liegt.
-
-Gehört der Slot zu einer anderen React-Root, können auch die Event-Handler dieser Root ausgeführt werden. Textauswahl und IME-Eingabe in einem Shadow DOM werden nicht garantiert.
-
-## Hosts und IDs {#hosts-and-ids}
-
-- Verwende einen Host pro Portal. Mehrere Hosts rendern jeweils ihren eigenen Inhalt, teilen sich aber einen gewählten Slot, und Entwicklungs-Builds warnen davor.
-- Verwende feste IDs. Der Zustand wird pro ID gespeichert, bis die Seite geschlossen wird. Erzeuge also nicht für jedes Rendern oder jeden Listeneintrag eine neue ID. Wenn es sein muss, gib sie mit [`dispose()`](./lifecycle-safety#dispose) frei.
-- Lass das `as`-Tag von Host gleich, solange er gemountet ist. Um es zu ändern, gib Host einen neuen `key`. Das setzt den Inhalt zurück.
 
 ## Barrierefreiheit {#accessibility}
 

@@ -23,8 +23,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-不要在开发者工具中拖动 Portal 容器。本库不会察觉，它的状态就会与页面不一致。
-
 ## 移动内容时状态被重置 {#state-resets-when-the-content-moves}
 
 有什么东西在重新挂载内容。常见原因：
@@ -44,7 +42,7 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 - 移动的那一刻，两个 Slot 都在页面上
 - 中间没有隐藏过内容
 
-因此请让两个 Slot 都保持挂载，不要先移除旧的。从 0.6.0 起，焦点[在 Safari 中也会恢复](./preservation#without-movebefore)，但 iframe 在 Safari 中仍会重新加载。
+因此请让两个 Slot 都保持挂载，不要先移除旧的。焦点[在 Safari 中也会恢复](./preservation#without-movebefore)，但 iframe 在 Safari 中仍会重新加载。
 
 ## 隐藏后视频或定时器仍在运行 {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -52,9 +50,7 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 
 插槽被选中时，它的 Slot 也可能不可见，所以 `slotKey !== null` 并不表示用户能看到内容。
 
-## 隐藏之后再次显示内容 {#showing-content-again-after-reset}
-
-调用 `setSlotKey('main')`。`setSlotKey(null)` 之后，Slot 仍保持注册。
+## 隐藏之后内容仍保留旧状态 {#old-state-after-hiding}
 
 `setSlotKey(null)` 不会清除内容内部的状态。如需清除，请给内容添加重置操作，或更改它的 `key`。
 
@@ -72,10 +68,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 - 源改变之后，忽略旧的 `play()` 调用的结果。
 
 [视频指南](./video-player)使用浏览器自带的控件，避开了其中大部分问题。
-
-## 使用 NodeNext 时的 CommonJS 类型错误 {#commonjs-type-errors-with-nodenext}
-
-请升级到 0.4.1 或更高版本。0.4.0 为 `require` 提供的声明格式有误。请看[迁移说明](../migration)。
 
 ## 报告 bug {#report-a-bug}
 

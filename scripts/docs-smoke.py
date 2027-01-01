@@ -188,12 +188,12 @@ with server as base, sync_playwright() as p:
     expect(page).to_have_url(base + 'ko/guide/introduction.html')
     expect(page.locator('h1')).to_have_text('소개')
     check_metadata(page, 'ko/guide/introduction.html')
-    check_search(page, '보존', '보존 원리와 수명')
+    check_search(page, '보존', '보존 원리')
     # A word in the middle of a sentence: Chinese and Japanese have no spaces.
     page.goto(base + 'ja/guide/introduction.html', wait_until='networkidle')
-    check_search(page, '所有権', 'ライフサイクルと所有権')
+    check_search(page, '使い方', '高度な使い方')
     page.goto(base + 'zh-cn/guide/introduction.html', wait_until='networkidle')
-    check_search(page, '所有权', '生命周期与所有权')
+    check_search(page, '用法', '高级用法')
     page.goto(base + 'guide/introduction.html', wait_until='networkidle')
     page.locator('.VPNavBarAppearance button').click()
     expect(page.locator('html')).to_have_class(re.compile(r'(^|\s)dark(\s|$)'))  # VitePress adds 'mac' on macOS

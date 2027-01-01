@@ -45,12 +45,8 @@ Diese Bibliothek gibt React immer denselben Container und verschiebt diesen Cont
 - Ein Editor wandert, während jemand darin tippt.
 - Ein Widget lebt über Routen hinweg weiter, erscheint aber an verschiedenen Stellen.
 
+Ein Teil des Zustands hängt vom Browser ab. Safari lädt zum Beispiel iframes neu. Sieh nach, [was erhalten bleibt](./preservation#what-survives).
+
 Vielleicht brauchst du es nicht. Wenn CSS Grid oder Flex das Layout ändern können, oder wenn du ein Modal, ein Popover oder Tabs brauchst, lies [Browser-APIs und Alternativen](./web-platform).
-
-## Bevor du anfängst {#before-you-start}
-
-- Du brauchst React und React DOM **18 oder neuer**. Mit TypeScript verwende **5 oder neuer**.
-- Lass Host gemountet, solange der Inhalt leben soll. Beim Routing heißt das: in einem gemeinsamen Layout.
-- Ein Teil des Zustands hängt vom Browser ab. Safari lädt zum Beispiel iframes neu. Sieh nach, [was erhalten bleibt](./preservation#what-survives).
 
 Als Nächstes baust du im [Schnellstart](./quick-start) dein erstes Portal.

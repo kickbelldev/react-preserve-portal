@@ -22,8 +22,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-Do not drag the portal container around in developer tools. The library does not notice, and its state no longer matches the page.
-
 ## State resets when the content moves
 
 Something is remounting the content. Common causes:
@@ -43,7 +41,7 @@ Iframes keep their page only when all of these are true:
 - both Slots are on the page at the moment of the move
 - the content is not hidden in between
 
-So keep both Slots mounted, and do not remove the old one first. From 0.6.0, focus is [restored in Safari too](./preservation#without-movebefore), but iframes still reload there.
+So keep both Slots mounted, and do not remove the old one first. Focus is [restored in Safari too](./preservation#without-movebefore), but iframes still reload there.
 
 ## A video or timer keeps running while hidden
 
@@ -51,9 +49,7 @@ Hiding does not unmount the content. Stop the work yourself when `slotKey` becom
 
 A slot can also be selected while its Slot is not visible, so `slotKey !== null` does not mean that people can see the content.
 
-## Showing content again after hiding it {#showing-content-again-after-reset}
-
-Call `setSlotKey('main')`. Slots stay registered after `setSlotKey(null)`.
+## Content keeps its old state after hiding {#old-state-after-hiding}
 
 `setSlotKey(null)` does not clear the state inside your content. To do that, add a reset action to the content or change its `key`.
 
@@ -71,10 +67,6 @@ If you register elements yourself, use [the cleanup function that `registerTarge
 - Ignore the result of an old `play()` call after the source changes.
 
 The [video guide](./video-player) avoids most of this by using the browser's own controls.
-
-## CommonJS type errors with NodeNext
-
-Upgrade to 0.4.1 or later. Version 0.4.0 shipped the wrong declaration format for `require`. See the [migration notes](../migration).
 
 ## Report a bug
 

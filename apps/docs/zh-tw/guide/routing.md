@@ -93,13 +93,9 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | 關閉迷你播放器，再造訪另一個非 watch 路由 | 保持隱藏。僅僅切換路由不會重新開啟它。           |
 | 再次造訪 watch 路由                       | 顯示主播放器，播放由使用者控制。                 |
 
-這裡的 `returnPath` 是這個版面自己的一般狀態。導覽由路由器完成；移動或隱藏播放器從不更改 URL。
-
 ## 把兩個 Slot 都放在版面配置中 {#keep-both-slots-in-the-layout}
 
 這裡兩個 Slot 都保持掛載，`hidden` 只改變它們是否可見。如果每個頁面各有自己的 Slot，舊的可能會在新的出現之前消失。狀態會保留，但 iframe 會重新載入，焦點也可能遺失。
-
-隱藏可能會中斷播放，較舊的瀏覽器在移動時也可能中斷。請保留影片的控制項。
 
 ## 內容會重新開始的情況 {#when-the-content-starts-over}
 

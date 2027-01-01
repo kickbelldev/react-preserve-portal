@@ -21,7 +21,7 @@ description: 移動備註、計數器和影片，看看哪些狀態會保留，�
 
 ## 動畫開關 {#the-animation-switches}
 
-- **移動動畫 (FLIP)** 是本函式庫自帶的 [`<Host animate>`](./api#animate)，在所有瀏覽器中都能使用。
+- **移動動畫 (FLIP)** 是本函式庫自帶的 [`<Host animate>`](./guide/animation)，在所有瀏覽器中都能使用。
 - **View Transition** 是瀏覽器自己的效果，只有在支援它的瀏覽器中才能使用。
 
 一次只能開啟一個。保留狀態並不需要它們。如果系統設定了減少動態效果，動畫和影片自動播放都會關閉，正在播放的影片也會暫停。

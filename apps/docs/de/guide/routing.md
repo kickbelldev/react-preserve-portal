@@ -93,13 +93,9 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Den Miniplayer schließen und eine weitere Route außerhalb von watch besuchen | Er bleibt ausgeblendet. Ein Routenwechsel allein öffnet ihn nicht wieder. |
 | Wieder eine watch-Route besuchen                                             | Zeigt den Hauptplayer; die Wiedergabe steuert der Benutzer.               |
 
-`returnPath` ist hier gewöhnlicher Zustand dieses Layouts. Das Navigieren übernimmt dein Router; den Player zu verschieben oder auszublenden ändert nie die URL.
-
 ## Beide Slots im Layout behalten {#keep-both-slots-in-the-layout}
 
 Hier bleiben beide Slots gemountet, und `hidden` ändert nur ihre Sichtbarkeit. Hätte jede Seite ihren eigenen Slot, könnte der alte verschwinden, bevor es den neuen gibt. Der State bliebe erhalten, aber iframes würden neu laden, und der Fokus könnte verloren gehen.
-
-Ausblenden kann die Wiedergabe unterbrechen, und ältere Browser können sie auch beim Verschieben unterbrechen. Halte die Bedienelemente des Videos verfügbar.
 
 ## Wann der Inhalt von vorn beginnt {#when-the-content-starts-over}
 

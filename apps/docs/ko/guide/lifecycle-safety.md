@@ -1,17 +1,11 @@
 ---
-title: 수명과 소유권
-description: 초기 측정, Suspense·Activity, 수동 목적지와 ID 해제를 다룰 때 필요한 규칙을 설명합니다.
+title: 고급 사용법
+description: 첫 렌더링에서 크기 재기, Suspense와 Activity, ID 해제, 지원하지 않는 것을 설명합니다.
 ---
 
-# 수명과 소유권
+# 고급 사용법
 
-콘텐츠를 옮기기만 한다면 이 문서를 읽지 않아도 됩니다. 첫 렌더링에서 크기를 재거나, Suspense나 Activity를 쓰거나, 직접 만든 DOM 요소를 등록하거나, 포털 ID를 동적으로 만들 때 읽으세요.
-
-대부분은 규칙 하나로 설명됩니다. Host 컨테이너의 **안쪽**은 React가 관리하고, 컨테이너의 **위치**는 라이브러리가 관리합니다.
-
-## Slot은 비워 두기 {#keep-slots-empty}
-
-Slot에는 `children`이나 `dangerouslySetInnerHTML`을 넣을 수 없습니다. 타입 오류가 나고, 실행할 때도 오류가 발생합니다. React가 그 내용을 갱신하면서 포털 콘텐츠를 덮어쓸 수 있기 때문입니다. 로딩 표시나 빈 상태 안내는 Slot 옆에 두세요. React 밖의 코드로 Slot의 `textContent`나 `innerHTML`을 바꾸는 것도 피하세요.
+콘텐츠를 옮기기만 한다면 이 문서를 읽지 않아도 됩니다. 첫 렌더링에서 크기를 재거나, Suspense나 Activity를 쓰거나, 포털 ID를 동적으로 만들 때 읽으세요.
 
 ## 화면에 붙은 뒤 마운트하기 {#mount-after-connecting}
 
@@ -35,17 +29,13 @@ Slot에는 `children`이나 `dangerouslySetInnerHTML`을 넣을 수 없습니다
 | Host (Slot은 경계 바깥) | 컨테이너는 Slot에 남습니다. React가 콘텐츠를 숨기고 Effect를 정리합니다. |
 | 선택한 Slot             | Slot의 등록이 해제되어 콘텐츠가 화면에서 제거될 수 있습니다.             |
 
-`setSlotKey(null)`도 콘텐츠를 화면에서 제거합니다. iframe이 다시 로드되면 안 된다면 Slot을 계속 마운트하고 등록된 상태로 두세요.
+`setSlotKey(null)`로 숨기는 것은 다릅니다. 콘텐츠를 화면에서 떼어 내지만 Effect는 계속 실행합니다. iframe이 다시 로드되면 안 된다면 Slot을 계속 마운트하고 등록된 상태로 두세요.
 
-`Activity`는 React 19.2 이상에서 쓸 수 있습니다. React 19.0이나 19.1을 쓴다면 숨겨진 Host를 제거하는 문제가 수정된 0.4.1 이상을 사용하세요.
-
-## 직접 만든 요소 등록하기 {#registering-your-own-elements}
-
-같은 요소를 같은 키로 등록해도 매번 별개의 등록입니다. 정리 함수는 자신이 만든 등록만 제거하므로, 오래된 정리 함수가 새 등록을 지우는 일은 없습니다. `targets`는 읽기 전용이며 목적지 요소가 바뀔 때만 갱신됩니다.
+`Activity`는 React 19.2 이상에서 쓸 수 있습니다.
 
 ## ID 해제하기 {#dispose}
 
-상태는 페이지를 닫을 때까지 ID별로 저장됩니다. ID를 동적으로 만드는 앱이라면 더 쓰지 않는 ID를 해제하세요.
+상태는 페이지를 닫을 때까지 ID별로 저장되므로, 렌더링이나 목록 항목마다 새 ID를 만들지 마세요. ID를 동적으로 만들어야 한다면 더 쓰지 않는 ID를 해제하세요.
 
 ```tsx
 // 해당 ID를 쓰는 React 컴포넌트를 모두 언마운트한 뒤:

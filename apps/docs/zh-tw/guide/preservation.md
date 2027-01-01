@@ -40,7 +40,7 @@ description: 了解各瀏覽器在移動時保留什麼、隱藏時會發生什�
 
 ### 沒有 `moveBefore` 的瀏覽器 {#without-movebefore}
 
-較新的瀏覽器提供 `moveBefore`，它移動元素時不會重置元素。只要可用，本函式庫就會使用它。截至 2026 年 12 月，Safari 尚不支援，因此本函式庫在 Safari 中用 `appendChild` 重新插入容器，再修復瀏覽器遺漏的內容。這是 0.6.0 新增的功能。
+較新的瀏覽器提供 [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore)，它移動元素時不會重置元素。只要可用，本函式庫就會使用它。截至 2026 年 12 月，Safari 尚不支援，因此本函式庫在 Safari 中用 `appendChild` 重新插入容器，再修復瀏覽器遺漏的內容。
 
 - **焦點**會回到原來的元素。該元素會再收到一次 `focus` 事件。
 - 內容中的**捲動位置**會恢復，且沒有捲動動畫。Shadow DOM 內部除外。
@@ -56,24 +56,12 @@ iframe 會重新載入，CSS 動畫會重新開始，全螢幕會退出。本函
 
 移動非常大的內容時，無論用什麼方法都需要時間，因為瀏覽器要重新計算版面。在我們的 Chromium 測試中，約 10,000 個元素用了 90 ms 左右。
 
-## 首次渲染 {#first-render}
-
-預設情況下，內容可能在容器進入頁面之前就掛載。這時，在第一個 Effect 中測得的尺寸可能為零，`autoFocus` 也可能失效。使用 `mountWhen="connected"` 可以等到容器進入頁面。請看[生命週期與所有權](./lifecycle-safety#mount-after-connecting)。
-
 ## React 樹與 DOM 樹 {#react-tree-and-dom-tree}
 
 內容同時屬於兩棵樹：
 
 - **React context 和事件**跟隨 `Host`。只包住 Slot 的 Provider 無法作用於內容。
 - **CSS 繼承和原生 DOM 事件**跟隨 Slot，也就是內容實際所在的位置。
-
-如果 Slot 屬於另一個 React root，那個 root 的事件處理函式也可能執行。Shadow DOM 中的文字選擇和輸入法輸入不作保證。
-
-## Host 與 ID {#hosts-and-ids}
-
-- 每個 Portal 使用一個 Host。多個 Host 會各自渲染自己的內容，卻共用一個選中的插槽，開發版組建會對此發出警告。
-- 使用固定的 ID。狀態按 ID 儲存，直到頁面關閉，所以不要為每次渲染或每個清單項建立新的 ID。如果必須這樣做，請用 [`dispose()`](./lifecycle-safety#dispose) 釋放。
-- Host 掛載期間，不要改變它的 `as` 標籤。如果要更改，請給 Host 一個新的 `key`，這會重置內容。
 
 ## 無障礙 {#accessibility}
 

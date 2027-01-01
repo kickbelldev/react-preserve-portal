@@ -1,17 +1,11 @@
 ---
-title: Lebenszyklus und Zuständigkeit
-description: Regeln für erste Messungen, Suspense und Activity, manuelle Ziele und das Freigeben von Portal-IDs.
+title: Fortgeschrittene Nutzung
+description: Inhalt beim ersten Rendern messen, Suspense und Activity verwenden, Portal-IDs freigeben und was nicht unterstützt wird.
 ---
 
-# Lebenszyklus und Zuständigkeit
+# Fortgeschrittene Nutzung
 
-Für gewöhnliches Verschieben brauchst du diese Seite nicht. Lies sie, wenn du Inhalt beim ersten Rendern misst, Suspense oder Activity verwendest, eigene DOM-Elemente registrierst oder Portal-IDs dynamisch erzeugst.
-
-Eine Regel erklärt das meiste: React ist dafür zuständig, was **im** Container von Host ist, und die Bibliothek dafür, **wo** der Container ist.
-
-## Slots leer lassen {#keep-slots-empty}
-
-Ein Slot akzeptiert weder `children` noch `dangerouslySetInnerHTML`; beides sind Typfehler und lösen zur Laufzeit einen Fehler aus. React würde beim Aktualisieren den Portal-Inhalt überschreiben. Setze Ladeanzeigen und Platzhalter neben den Slot. Auch Code außerhalb von React darf `textContent` oder `innerHTML` eines Slots nicht ändern.
+Für gewöhnliches Verschieben brauchst du diese Seite nicht. Lies sie, wenn du Inhalt beim ersten Rendern misst, Suspense oder Activity verwendest oder Portal-IDs dynamisch erzeugst.
 
 ## Warten, bis der Inhalt auf der Seite ist {#mount-after-connecting}
 
@@ -35,17 +29,13 @@ Was passiert, hängt davon ab, welcher Teil in der ausgeblendeten Grenze liegt:
 | Host, der Slot liegt außerhalb | Der Container bleibt in seinem Slot. React blendet den Inhalt aus und räumt seine Effekte auf. |
 | Der gewählte Slot              | Der Slot kann sich abmelden, wodurch der Inhalt von der Seite entfernt wird.                   |
 
-`setSlotKey(null)` entfernt den Inhalt ebenfalls von der Seite. Wenn ein iframe nicht neu laden darf, lass seinen Slot gemountet und registriert.
+Ausblenden mit `setSlotKey(null)` ist etwas anderes: Es nimmt den Inhalt von der Seite, lässt aber seine Effekte weiterlaufen. Wenn ein iframe nicht neu laden darf, lass seinen Slot gemountet und registriert.
 
-`Activity` braucht React 19.2 oder neuer. Mit React 19.0 oder 19.1 verwende Version 0.4.1 oder neuer dieser Bibliothek. Sie behebt das Entfernen eines ausgeblendeten Hosts.
-
-## Eigene Elemente registrieren {#registering-your-own-elements}
-
-Jede Registrierung ist eigenständig, auch bei gleichem Element und gleichem Schlüssel. Die Aufräumfunktion entfernt nur ihre eigene Registrierung, ein altes Aufräumen entfernt also nie eine neuere. `targets` ist ein schreibgeschützter Snapshot und ändert sich nur, wenn sich ein Zielelement ändert.
+`Activity` braucht React 19.2 oder neuer.
 
 ## Eine ID freigeben {#dispose}
 
-Der Zustand wird pro ID gespeichert, bis die Seite geschlossen wird. Wenn deine App IDs dynamisch erzeugt, gib nicht mehr benötigte frei:
+Der Zustand wird pro ID gespeichert, bis die Seite geschlossen wird. Erzeuge deshalb nicht für jedes Rendern oder jeden Listeneintrag eine neue ID. Wenn deine App IDs dynamisch erzeugen muss, gib nicht mehr benötigte frei:
 
 ```tsx
 // After every React owner of this ID has unmounted:

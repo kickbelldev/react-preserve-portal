@@ -23,8 +23,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-開発者ツールでポータルのコンテナーをドラッグしないでください。ライブラリは気付かず、状態がページと合わなくなります。
-
 ## 移動すると状態がリセットされる {#state-resets-when-the-content-moves}
 
 何かがコンテンツを再マウントしています。よくある原因は次のとおりです。
@@ -44,7 +42,7 @@ iframe のページが保たれるのは、次のすべてを満たす場合だ�
 - 移動の瞬間に、両方の Slot がページ上にある
 - 途中でコンテンツを隠さない
 
-そのため、両方の Slot をマウントしておき、古いほうを先に取り除かないでください。0.6.0 からは、フォーカスは [Safari でも復元されます](./preservation#without-movebefore)が、iframe は Safari では今も再読み込みされます。
+そのため、両方の Slot をマウントしておき、古いほうを先に取り除かないでください。フォーカスは [Safari でも復元されます](./preservation#without-movebefore)が、iframe は Safari では今も再読み込みされます。
 
 ## 隠しても動画やタイマーが動き続ける {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -52,9 +50,7 @@ iframe のページが保たれるのは、次のすべてを満たす場合だ�
 
 また、Slot が見えていなくてもスロットは選ばれていることがあります。`slotKey !== null` は、コンテンツが見えているという意味ではありません。
 
-## 隠した後にもう一度表示する {#showing-content-again-after-reset}
-
-`setSlotKey('main')` を呼びます。`setSlotKey(null)` の後も Slot は登録されたままです。
+## 隠した後も前の状態が残っている {#old-state-after-hiding}
 
 `setSlotKey(null)` は、コンテンツの中の状態を消しません。消したい場合は、コンテンツにリセットの操作を加えるか、`key` を変えてください。
 
@@ -72,10 +68,6 @@ iframe のページが保たれるのは、次のすべてを満たす場合だ�
 - ソースが変わった後は、古い `play()` の結果を無視してください。
 
 [動画のガイド](./video-player)は、ブラウザ標準のコントロールを使うことで、この問題のほとんどを避けています。
-
-## NodeNext での CommonJS の型エラー {#commonjs-type-errors-with-nodenext}
-
-0.4.1 以降に上げてください。0.4.0 では、`require` 用の型定義の形式が間違っていました。[移行ガイド](../migration)をご覧ください。
 
 ## バグを報告する {#report-a-bug}
 

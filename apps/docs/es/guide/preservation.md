@@ -40,7 +40,7 @@ El contenido oculto sigue montado. Sus efectos, temporizadores y suscripciones s
 
 ### Navegadores sin `moveBefore` {#without-movebefore}
 
-Los navegadores más recientes tienen `moveBefore`, que mueve un elemento sin reiniciarlo. La biblioteca lo usa siempre que puede. Safari no lo admite a fecha de diciembre de 2026, así que allí la biblioteca vuelve a insertar el contenedor con `appendChild` y luego repara lo que el navegador haya descartado. Esto es nuevo en 0.6.0.
+Los navegadores más recientes tienen [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore), que mueve un elemento sin reiniciarlo. La biblioteca lo usa siempre que puede. Safari no lo admite a fecha de diciembre de 2026, así que allí la biblioteca vuelve a insertar el contenedor con `appendChild` y luego repara lo que el navegador haya descartado.
 
 - **El foco** vuelve al elemento que lo tenía. Ese elemento recibe otro evento `focus`.
 - **Las posiciones de desplazamiento** dentro del contenido vuelven sin animación, excepto dentro de un Shadow DOM.
@@ -56,24 +56,12 @@ Dos de las reparaciones también se aplican en navegadores que tienen `moveBefor
 
 Mover contenido muy grande lleva tiempo con cualquier método, porque el navegador vuelve a calcular su layout. En nuestra prueba con Chromium, unos 10.000 elementos tardaron alrededor de 90 ms.
 
-## Primer renderizado {#first-render}
-
-De forma predeterminada, el contenido puede montarse antes de que su contenedor esté en la página. En ese caso, un tamaño medido en el primer efecto puede ser cero y `autoFocus` puede fallar. Usa `mountWhen="connected"` para esperar a que el contenedor esté en la página. Consulta [ciclo de vida y propiedad](./lifecycle-safety#mount-after-connecting).
-
 ## Árbol de React y árbol del DOM {#react-tree-and-dom-tree}
 
 El contenido pertenece a dos árboles a la vez:
 
 - **El contexto y los eventos de React** siguen a `Host`. Un Provider que solo envuelve un Slot no llega al contenido.
 - **La herencia de CSS y los eventos nativos del DOM** siguen al Slot, que es donde está realmente el contenido.
-
-Si el Slot pertenece a otra raíz de React, también pueden ejecutarse los manejadores de eventos de esa raíz. No se garantizan la selección de texto ni la entrada con IME dentro de un Shadow DOM.
-
-## Hosts e IDs {#hosts-and-ids}
-
-- Usa un Host por portal. Si hay varios, cada uno renderiza su propio contenido pero comparten un único slot seleccionado, y las compilaciones de desarrollo lo advierten.
-- Usa IDs fijos. El estado se guarda por ID hasta que se cierra la página, así que no crees un ID nuevo en cada renderizado ni para cada elemento de una lista. Si no tienes más remedio, libéralo con [`dispose()`](./lifecycle-safety#dispose).
-- No cambies la etiqueta `as` de Host mientras esté montado. Para cambiarla, da a Host una `key` nueva, lo que reinicia el contenido.
 
 ## Accesibilidad {#accessibility}
 

@@ -21,7 +21,7 @@ Indica si tu navegador admite `moveBefore`, que es lo que más conserva durante 
 
 ## Los interruptores de animación {#the-animation-switches}
 
-- **Animación de movimiento (FLIP)** es el [`<Host animate>`](./api#animate) de la propia biblioteca. Funciona en todos los navegadores.
+- **Animación de movimiento (FLIP)** es el [`<Host animate>`](./guide/animation) de la propia biblioteca. Funciona en todos los navegadores.
 - **View Transition** es el efecto del navegador, y solo está disponible donde el navegador lo admite.
 
 Solo puedes activar uno a la vez. Ninguno es necesario para conservar el estado. Si tu sistema pide reducir el movimiento, la animación y la reproducción automática se desactivan, y un vídeo en reproducción se pausa.

@@ -22,8 +22,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected가 false: Slot이 화면에 붙어 있지 않습니다.
 ```
 
-개발자 도구에서 포털 컨테이너를 직접 옮기지 마세요. 라이브러리가 알 수 없어서 상태와 화면이 어긋납니다.
-
 ## 옮기면 상태가 초기화돼요 {#state-resets-when-the-content-moves}
 
 무언가가 콘텐츠를 다시 마운트하고 있습니다. 흔한 원인은 다음과 같습니다.
@@ -43,7 +41,7 @@ iframe은 다음 조건을 모두 만족할 때만 내용을 유지합니다.
 - 옮기는 순간 두 Slot이 모두 화면에 있습니다.
 - 도중에 콘텐츠를 숨기지 않습니다.
 
-두 Slot을 모두 마운트해 두고, 이전 Slot을 먼저 제거하지 마세요. 0.6.0부터는 [Safari에서도 포커스를 되살리지만](./preservation#without-movebefore) iframe은 여전히 다시 로드됩니다.
+두 Slot을 모두 마운트해 두고, 이전 Slot을 먼저 제거하지 마세요. [Safari에서도 포커스를 되살리지만](./preservation#without-movebefore) iframe은 여전히 다시 로드됩니다.
 
 ## 숨겼는데 영상이나 타이머가 계속 실행돼요 {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -51,9 +49,7 @@ iframe은 다음 조건을 모두 만족할 때만 내용을 유지합니다.
 
 슬롯을 선택했어도 그 Slot이 보이지 않는 상태일 수 있습니다. 그래서 `slotKey !== null`이 콘텐츠가 화면에 보인다는 뜻은 아닙니다.
 
-## 숨긴 뒤에 다시 표시하고 싶어요 {#showing-content-again-after-reset}
-
-`setSlotKey('main')`을 호출하세요. `setSlotKey(null)` 뒤에도 Slot은 등록된 상태로 남습니다.
+## 숨겼다가 다시 표시하면 이전 상태가 남아 있어요 {#old-state-after-hiding}
 
 `setSlotKey(null)`은 콘텐츠 안의 상태를 지우지 않습니다. 지우려면 콘텐츠에 초기화 기능을 만들거나 `key`를 바꾸세요.
 
@@ -71,10 +67,6 @@ iframe은 다음 조건을 모두 만족할 때만 내용을 유지합니다.
 - 소스가 바뀐 뒤에는 이전 `play()` 호출의 결과를 무시하세요.
 
 [비디오 플레이어](./video-player) 예제는 브라우저 기본 컨트롤을 써서 이런 문제를 대부분 피합니다.
-
-## CommonJS와 NodeNext에서 타입 오류가 나요 {#commonjs-type-errors-with-nodenext}
-
-0.4.1 이상으로 업그레이드하세요. 0.4.0에는 `require`용 타입 선언의 형식이 잘못 들어 있었습니다. [마이그레이션 안내](../migration)를 참고하세요.
 
 ## 버그 보고 {#report-a-bug}
 

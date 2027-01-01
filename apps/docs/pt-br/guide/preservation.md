@@ -40,7 +40,7 @@ O conteúdo oculto continua montado. Seus efeitos, timers e inscrições continu
 
 ### Navegadores sem `moveBefore` {#without-movebefore}
 
-Navegadores mais novos têm `moveBefore`, que move um elemento sem reiniciá-lo. A biblioteca o usa sempre que pode. Em dezembro de 2026, o Safari não oferece suporte, então nele a biblioteca insere o contêiner de novo com `appendChild` e depois conserta o que o navegador descartou. Isso é novo na 0.6.0.
+Navegadores mais novos têm [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore), que move um elemento sem reiniciá-lo. A biblioteca o usa sempre que pode. Em dezembro de 2026, o Safari não oferece suporte, então nele a biblioteca insere o contêiner de novo com `appendChild` e depois conserta o que o navegador descartou.
 
 - **O foco** volta ao elemento que o tinha. Esse elemento recebe outro evento `focus`.
 - **As posições de rolagem** dentro do conteúdo voltam sem animação, exceto dentro de um Shadow DOM.
@@ -56,24 +56,12 @@ Dois consertos também valem para navegadores que têm `moveBefore`: a seleção
 
 Mover conteúdo muito grande leva tempo com qualquer método, porque o navegador recalcula o layout. No nosso teste com Chromium, cerca de 10.000 elementos levaram por volta de 90 ms.
 
-## Primeira renderização {#first-render}
-
-Por padrão, o conteúdo pode ser montado antes de seu contêiner estar na página. Nesse caso, um tamanho medido no primeiro efeito pode ser zero, e `autoFocus` pode falhar. Use `mountWhen="connected"` para esperar o contêiner estar na página. Veja [ciclo de vida e responsabilidades](./lifecycle-safety#mount-after-connecting).
-
 ## Árvore do React e árvore do DOM {#react-tree-and-dom-tree}
 
 O conteúdo pertence a duas árvores ao mesmo tempo:
 
 - **O contexto e os eventos do React** seguem o `Host`. Um Provider colocado só em volta de um Slot não alcança o conteúdo.
 - **A herança de CSS e os eventos nativos do DOM** seguem o Slot, onde o conteúdo realmente está.
-
-Se o Slot pertencer a outra raiz do React, os manipuladores de eventos dessa raiz também podem ser executados. A seleção de texto e a entrada por IME dentro de um Shadow DOM não são garantidas.
-
-## Hosts e IDs {#hosts-and-ids}
-
-- Use um Host por portal. Vários Hosts renderizam cada um seu próprio conteúdo, mas compartilham um único slot selecionado, e os builds de desenvolvimento avisam sobre isso.
-- Use IDs fixos. O estado é guardado por ID até a página ser fechada, então não crie um ID novo a cada renderização ou item de lista. Se for inevitável, libere-o com [`dispose()`](./lifecycle-safety#dispose).
-- Não mude a tag `as` do Host enquanto ele estiver montado. Para mudá-la, dê ao Host uma nova `key`, o que reinicia o conteúdo.
 
 ## Acessibilidade {#accessibility}
 

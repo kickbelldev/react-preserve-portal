@@ -103,24 +103,10 @@ with the component. They also survive **Hide**.
 </Panel.Host>
 ```
 
-**Fill the slot's height**
-
-```tsx
-<Panel.Host style={{ height: '100%' }}>
-  <Editor />
-</Panel.Host>
-```
-
 **Move from outside React**, such as a router callback or a keyboard shortcut
 
 ```tsx
 Panel.setSlotKey('mini')
-```
-
-**Read only the current slot**
-
-```tsx
-const slotKey = Panel.useSlotKey()
 ```
 
 See the [API reference](https://kickbelldev.github.io/react-preserve-portal/api.html) for every option.
@@ -136,8 +122,8 @@ See the [API reference](https://kickbelldev.github.io/react-preserve-portal/api.
 
 This applies to moves between two slots that are both on the page. Chrome and
 Edge 133+ and Firefox 144+ move the node with the browser's `moveBefore`. Older
-versions behave like Safari. Safari was tested on macOS
-and in the iOS 27.3 simulator, not on a physical iPhone.
+versions behave like Safari. Safari was tested on macOS and in the iOS 27.3
+simulator, not on a physical iPhone.
 
 - **Hiding** keeps the component mounted, so its state stays and its effects keep
   running. Playback can be interrupted, so pause media yourself when you hide it.
@@ -152,8 +138,9 @@ explains the details and the remaining limits.
 
 - [Mini player](https://kickbelldev.github.io/react-preserve-portal/guide/video-player.html)
   and [routing](https://kickbelldev.github.io/react-preserve-portal/guide/routing.html)
+- [Animation](https://kickbelldev.github.io/react-preserve-portal/guide/animation.html)
 - [Server rendering](https://kickbelldev.github.io/react-preserve-portal/guide/ssr.html)
-- [Lifecycle and cleanup](https://kickbelldev.github.io/react-preserve-portal/guide/lifecycle-safety.html)
+- [Advanced usage](https://kickbelldev.github.io/react-preserve-portal/guide/lifecycle-safety.html)
 - [When CSS or a browser API is enough](https://kickbelldev.github.io/react-preserve-portal/guide/web-platform.html)
 - [Troubleshooting](https://kickbelldev.github.io/react-preserve-portal/guide/troubleshooting.html)
 - [Upgrading from an older version](https://kickbelldev.github.io/react-preserve-portal/migration.html)
