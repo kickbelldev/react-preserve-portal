@@ -10,14 +10,14 @@ description: 옮길 때 브라우저마다 무엇이 유지되는지, 숨기면 
 
 화면에 있는 두 Slot 사이로 옮길 때는 다음과 같습니다.
 
-|                                              | Chrome·Edge 133+, Firefox 144+ | Safari와 이전 버전                 |
-| -------------------------------------------- | ------------------------------ | ---------------------------------- |
-| DOM 노드, React 상태, 입력값, canvas와 WebGL | 유지                           | 유지                               |
-| 포커스, 스크롤 위치, 에디터 커서             | 유지                           | [되살림](#without-movebefore)      |
-| 영상 재생                                    | 유지                           | [대부분 유지](#without-movebefore) |
-| iframe 내용, CSS 애니메이션                  | 유지                           | 처음부터 다시 시작                 |
-| 전체 화면                                    | 유지                           | 풀림                               |
-| 한글이나 일본어처럼 아직 조합 중인 글자      | 끊길 수 있음                   | 끊길 수 있음                       |
+|                                              | Chrome·Edge 133+, Firefox 144+          | Safari와 이전 버전                 |
+| -------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| DOM 노드, React 상태, 입력값, canvas와 WebGL | 유지                                    | 유지                               |
+| 포커스, 스크롤 위치, 에디터 커서             | 유지                                    | [되살림](#without-movebefore)      |
+| 영상 재생                                    | 유지                                    | [대부분 유지](#without-movebefore) |
+| iframe 내용, CSS 애니메이션                  | 유지                                    | 처음부터 다시 시작                 |
+| 전체 화면                                    | 유지                                    | 풀림                               |
+| 한글이나 일본어처럼 아직 조합 중인 글자      | [중복되거나 나뉠 수 있음](#composition) | 끊길 수 있음                       |
 
 다른 변경에서는 유지되는 것이 줄어듭니다.
 
@@ -31,11 +31,57 @@ description: 옮길 때 브라우저마다 무엇이 유지되는지, 숨기면 
 
 **Firefox의 예외.** 콘텐츠 안에 `<iframe>`과 `@keyframes`를 정의한 `<style>`이 함께 있으면 CSS 애니메이션이 처음부터 다시 시작합니다. 라이브러리 없이 `moveBefore`만 써도 같습니다. 그 `<style>`은 `Host` 밖에 두세요.
 
-**조합 중인 글자.** 되도록 `compositionend` 이벤트 뒤에 옮기세요. 조합 중에 옮기면 글자가 나뉠 수 있고, 조합이 끝났다는 것을 브라우저가 에디터에 알려 주지 않을 때도 있습니다. Chromium 시험에서는 Quill이 그다음에 친 글자를 다음 조합이 끝날 때까지 알아채지 못했습니다.
-
 ::: warning 숨기기는 일시정지가 아닙니다
 숨긴 콘텐츠도 마운트된 상태입니다. Effect, 타이머, 구독이 계속 실행됩니다. 영상을 멈추려면 `pause()`를 직접 호출하세요.
 :::
+
+### 조합 중인 글자 {#composition}
+
+한국어, 일본어, 중국어 입력기는 키를 여러 번 눌러 글자 하나를 만듭니다. 그동안에는 되도록 에디터를 옮기지 마세요.
+
+- **Chromium**에서는 TipTap이나 Quill 같은 `contenteditable` 에디터에 완성되지 않은 글자가 남을 수 있습니다. `안`을 치면서 키마다 옮기면 `ㅇ아안`이 됐습니다. 일반 `<input>`은 정상이었습니다.
+- **Firefox**에서는 `ㅇㅏㄴ`처럼 글자가 나뉠 수 있습니다.
+- macOS의 **Safari**와 iPhone의 앱 속 웹뷰에서는 한글로 시험했을 때 글자가 그대로였습니다.
+
+`moveBefore`만 써도 브라우저는 똑같이 동작합니다. 사용자가 글자를 치는 동안 옮길 수도 있다면, 글자가 완성될 때까지 기다리세요.
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// Notes.setSlotKey 대신 이 함수를 쓰세요.
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+짧게 기다리는 부분은 빼지 마세요. Firefox는 글자가 들어오기 조금 전에 `compositionend`를 알릴 수 있고, 그 순간에 옮기면 글자가 사라집니다.
 
 ### `moveBefore`가 없는 브라우저 {#without-movebefore}
 
@@ -43,7 +89,7 @@ description: 옮길 때 브라우저마다 무엇이 유지되는지, 숨기면 
 
 - **포커스**는 원래 있던 요소로 돌아갑니다. 그 요소는 `focus` 이벤트를 다시 받습니다.
 - 콘텐츠 안의 **스크롤 위치**는 스크롤 애니메이션 없이 돌아옵니다. Shadow DOM 안은 제외됩니다.
-- **영상**은 대부분 계속 재생됩니다. 옮긴 직후 레이아웃을 바로 계산하기 때문입니다. 그러지 않으면 Safari가 영상 출력을 새로 만들면서 소리가 건너뛰거나 1초쯤 끊길 수 있습니다. macOS의 Safari와 iOS 27.3 시뮬레이터에서 확인했고, 실제 iPhone에서는 측정하지 않았습니다.
+- **영상**은 대부분 계속 재생됩니다. 옮긴 직후 레이아웃을 바로 계산하기 때문입니다. 그러지 않으면 Safari가 영상 출력을 새로 만들면서 소리가 건너뛰거나 1초쯤 끊길 수 있습니다. macOS의 Safari, iOS 27.3 시뮬레이터, 실제 iPhone의 앱 속 웹뷰에서 확인했습니다.
 
 iframe은 다시 로드되고, CSS 애니메이션은 처음부터 시작하며, 전체 화면은 풀립니다. 라이브러리가 `play()`나 `pause()`를 대신 호출하지는 않습니다.
 

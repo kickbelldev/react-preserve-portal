@@ -10,14 +10,14 @@ description: See what survives a move in each browser, what hiding does, and how
 
 For a move between two Slots that are both on the page:
 
-|                                                        | Chrome and Edge 133+, Firefox 144+ | Safari and older versions                 |
-| ------------------------------------------------------ | ---------------------------------- | ----------------------------------------- |
-| DOM nodes, React state, input values, canvas and WebGL | Kept                               | Kept                                      |
-| Focus, scroll position, editor cursor                  | Kept                               | [Restored](#without-movebefore)           |
-| Video playback                                         | Kept                               | [Kept in most cases](#without-movebefore) |
-| Iframe contents, CSS animations                        | Kept                               | Start over                                |
-| Fullscreen                                             | Kept                               | Ends                                      |
-| Text still being composed, as in Korean or Japanese    | Can be cut off                     | Can be cut off                            |
+|                                                        | Chrome and Edge 133+, Firefox 144+         | Safari and older versions                 |
+| ------------------------------------------------------ | ------------------------------------------ | ----------------------------------------- |
+| DOM nodes, React state, input values, canvas and WebGL | Kept                                       | Kept                                      |
+| Focus, scroll position, editor cursor                  | Kept                                       | [Restored](#without-movebefore)           |
+| Video playback                                         | Kept                                       | [Kept in most cases](#without-movebefore) |
+| Iframe contents, CSS animations                        | Kept                                       | Start over                                |
+| Fullscreen                                             | Kept                                       | Ends                                      |
+| Text still being composed, as in Korean or Japanese    | Can be [duplicated or split](#composition) | Can be cut off                            |
 
 Other changes keep less:
 
@@ -31,11 +31,57 @@ Other changes keep less:
 
 **One exception in Firefox.** CSS animations start over if the content contains both an `<iframe>` and the `<style>` that defines their `@keyframes`. Firefox does this with `moveBefore` alone too. Keep that `<style>` outside `Host`.
 
-**Text being composed.** If you can, move the content after the `compositionend` event. A move in the middle can split the syllable, and browsers do not always tell the editor that the composition ended. In our Chromium test, Quill then missed what was typed next until another composition finished.
-
 ::: warning Hiding is not pausing
 Hidden content stays mounted. Its effects, timers and subscriptions keep running. To stop a video, call `pause()` yourself.
 :::
+
+### Text being composed {#composition}
+
+Korean, Japanese and Chinese input methods build one letter from several key presses. Try not to move an editor while that is going on.
+
+- **Chromium** can leave the unfinished letters in a `contenteditable` editor, such as TipTap or Quill. Moving at every key while typing `안` gave `ㅇ아안`. A plain `<input>` stayed correct.
+- **Firefox** can split the letter, as in `ㅇㅏㄴ`.
+- **Safari** on macOS and an app’s web view on an iPhone kept the text correct in our tests with Korean.
+
+The browsers do this with `moveBefore` alone too. If a move can happen while the user types, wait until the letter is finished:
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// Use this instead of Notes.setSlotKey.
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+Keep the short wait. Firefox can report `compositionend` slightly before the letter arrives, and moving at that moment loses it.
 
 ### Browsers without `moveBefore` {#without-movebefore}
 
@@ -43,7 +89,7 @@ Newer browsers have [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/
 
 - **Focus** returns to the element that had it. That element receives another `focus` event.
 - **Scroll positions** inside the content come back without a scroll animation, except inside a Shadow DOM.
-- **Video** keeps playing in most cases. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS and in the iOS 27.3 simulator, not on a physical iPhone.
+- **Video** keeps playing in most cases. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS, in the iOS 27.3 simulator, and in an app’s web view on an iPhone.
 
 Iframes reload, CSS animations restart and fullscreen ends. The library never calls `play()` or `pause()` for you.
 
