@@ -1,6 +1,7 @@
-## Unreleased
+## 0.7.0 (2027-01-01)
 
 - **Breaking:** remove `returnPath`, `setReturnPath`, `unregisterTarget`, `reset` and `Host node`, which 0.6.2 deprecated. Keep the return path in your own state, call the cleanup that `registerTarget` returns, call `setSlotKey(null)`, and pass the content as `children`. Without TypeScript, `Host node` now shows nothing, so search your code for it. See the [migration guide](https://kickbelldev.github.io/react-preserve-portal/migration#from-0-6-x-to-0-7-0).
+- State [what a move keeps](https://kickbelldev.github.io/react-preserve-portal/guide/preservation#what-survives) in the documentation, now including canvas, fullscreen and text being composed, with the known exceptions.
 
 ## 0.6.2 (2027-01-01)
 
