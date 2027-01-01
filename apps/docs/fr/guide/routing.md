@@ -93,13 +93,9 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Fermer le mini-lecteur, puis visiter une autre route hors watch | Il reste masqué. Changer de route ne suffit pas à le rouvrir.              |
 | Visiter à nouveau une route watch                               | Affiche le lecteur principal ; la lecture est contrôlée par l’utilisateur. |
 
-Ici, `returnPath` est un état ordinaire de ce layout. C’est votre routeur qui navigue ; déplacer ou masquer le lecteur ne change jamais l’URL.
-
 ## Gardez les deux Slots dans le layout {#keep-both-slots-in-the-layout}
 
 Ici, les deux Slots restent montés, et `hidden` change seulement leur visibilité. Si chaque page avait son propre Slot, l’ancien pourrait disparaître avant que le nouveau existe. L’état serait conservé, mais les iframes se rechargeraient et le focus pourrait être perdu.
-
-Masquer peut interrompre la lecture, et les navigateurs plus anciens peuvent l’interrompre pendant un déplacement. Gardez les commandes de la vidéo accessibles.
 
 ## Quand le contenu repart de zéro {#when-the-content-starts-over}
 

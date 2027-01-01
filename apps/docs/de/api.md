@@ -5,7 +5,7 @@ description: Typen, Standardwerte und Verhalten von createPortal, Host, Slot, us
 
 # API-Referenz
 
-Diese Seite führt jede Option und ihre Wirkung auf. Wenn du neu hier bist, beginne mit dem [Schnellstart](./guide/quick-start).
+Wenn du neu hier bist, beginne mit dem [Schnellstart](./guide/quick-start).
 
 ## `createPortal({ id, slots, defaultSlot })` {#createportal-id-slots}
 
@@ -21,13 +21,13 @@ export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
 | ------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `id`          | `string`                                 | Schlüssel, unter dem eine geladene Instanz der Bibliothek den Zustand teilt. Verwende für jedes unabhängige Portal eine eigene ID. |
 | `slots`       | `readonly string[]`                      | Erlaubte Slot-Schlüssel. TypeScript 5+ leitet Literale automatisch ab.                                                             |
-| `defaultSlot` | Ein deklarierter Slot-Schlüssel / keiner | Der am Anfang gewählte Slot. Ohne ihn beginnt der Inhalt ausgeblendet. Ab 0.6.0.                                                   |
+| `defaultSlot` | Ein deklarierter Slot-Schlüssel / keiner | Der am Anfang gewählte Slot. Ohne ihn beginnt der Inhalt ausgeblendet.                                                             |
 
 Rufe es einmal auf, außerhalb von Komponenten. Ein Aufruf während des Renderns erzeugt neue Komponententypen und mountet den Inhalt neu. TypeScript prüft die Slot-Namen; Werte in reinem JavaScript werden nicht geprüft.
 
 ### In einem Slot starten {#default-slot}
 
-Zeige den Inhalt von Anfang an, ohne `setSlotKey` aufzurufen. Ab 0.6.0.
+Zeige den Inhalt von Anfang an, ohne `setSlotKey` aufzurufen.
 
 ```tsx
 const Player = createPortal({
@@ -51,14 +51,14 @@ const Player = createPortal({
 </Player.Host>
 ```
 
-| Prop        | Typ / Standard                               | Bedeutung                                                                               |
-| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | Inhalt, der erhalten bleiben soll.                                                      |
-| `as`        | HTML-Tag / `'div'`                           | Tag des Containers, beim Erzeugen festgelegt. Lass es gleich, solange er gemountet ist. |
-| `className` | `string`                                     | Klasse des Containers, der den Inhalt umschließt. Ab 0.6.0.                             |
-| `style`     | `CSSProperties`                              | Inline-Stil dieses Containers. Ab 0.6.0.                                                |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mountet den Inhalt sofort oder wartet auf die erste Verbindung mit dem Dokument.        |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | Animiert beim Slot-Wechsel von der alten zur neuen Position. Siehe [unten](#animate).   |
+| Prop        | Typ / Standard                               | Bedeutung                                                                                                                                    |
+| ----------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | Inhalt, der erhalten bleiben soll.                                                                                                           |
+| `as`        | HTML-Tag / `'div'`                           | Tag des Containers. Ändere ihn nicht, solange Host gemountet ist. Um ihn zu ändern, gib Host einen neuen `key`; das setzt den Inhalt zurück. |
+| `className` | `string`                                     | Klasse des Containers, der den Inhalt umschließt.                                                                                            |
+| `style`     | `CSSProperties`                              | Inline-Stil dieses Containers.                                                                                                               |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mountet den Inhalt sofort oder wartet auf die erste Verbindung mit dem Dokument.                                                             |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Animiert beim Slot-Wechsel von der alten zur neuen Position. Siehe [unten](#animate).                                                        |
 
 `mountWhen="connected"` hilft, wenn der Inhalt sich beim ersten Rendern selbst misst oder `autoFocus` verwendet. [Details](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -81,33 +81,11 @@ Setze mit `animate` hier weder `transform` noch `opacity` oder `clip-path`, weil
 
 ### Animation beim Verschieben {#animate}
 
-Host lässt den Inhalt vom alten zum neuen Slot gleiten und skaliert ihn. Das funktioniert mit jedem Inhalt und braucht keine weitere Bibliothek. Ab 0.5.0.
+Animiert das Verschieben zwischen Slots und blendet den Inhalt beim Ausblenden allmählich aus. `true` verwendet 450 ms und `cubic-bezier(.2,.9,.3,1.08)`. Was in welchem Fall passiert, steht unter [Animation](./guide/animation).
 
 ```tsx
-<Player.Host animate>
-  <VideoPlayer />
-</Player.Host>
-
-// Duration and easing are configurable.
 <Player.Host animate={{ duration: 300, easing: 'ease-out' }}>…</Player.Host>
 ```
-
-| Situation                                          | Was du siehst                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Verschieben in einen anderen Slot                  | Bewegt sich 450 ms lang mit leichtem Überschwingen, `cubic-bezier(.2,.9,.3,1.08)`    |
-| Ausblenden oder erneutes Anzeigen                  | Blendet über die halbe Dauer. Beim Ausblenden ab 0.6.0.                              |
-| Erneutes Verschieben vor dem Ende                  | Läuft von der momentanen Position des Inhalts weiter                                 |
-| Slots unterschiedlicher Größe                      | Skaliert gleichmäßig passend zur Breite, sodass Text und Video nicht verzerrt werden |
-| Der Benutzer bevorzugt reduzierte Bewegung         | Keine Animation                                                                      |
-| Verschieben aus einem ausgeblendeten Elternelement | Keine Animation                                                                      |
-
-**Während des Ausblendens** bleibt der Inhalt auf der Seite, ignoriert aber Klicks und Tastatur und verliert den Fokus, falls er ihn hatte. `slotKey` wird sofort zu `null`, Code, der ein Video bei `null` pausiert, wird also nicht verzögert. Wird der gewählte Slot selbst entfernt, verschwindet der Inhalt sofort.
-
-**Wenn sich die Höhe des Inhalts mit seiner Breite ändert**, wird zusätzliche Höhe während des Verschiebens aufgedeckt (ab 0.6.0). Wegfallende Höhe verschwindet zu Beginn des Verschiebens.
-
-**Während des Verschiebens wird der Inhalt über der Seite gezeichnet**, sodass Elemente weiter hinten im Dokument ihn unterwegs nicht verdecken. Um die Ebene selbst zu wählen, setze `zIndex` im `style` von Host. Liegt der neue Slot in einem Element mit `overflow: hidden` oder mit eigenem Stapelkontext (etwa durch `position: fixed` oder einen `z-index`), bleibt der Inhalt innerhalb dieses Elements. Verwende eine [View Transition](./guide/web-platform), wenn er eine solche Grenze überqueren muss.
-
-**Leistung.** Die Bibliothek misst einmal vor und einmal nach einem Verschieben, nicht in jedem Frame. Die Animation ändert nur `transform`, `opacity` und `clip-path` und löst daher keine Layout-Berechnung aus, während sie läuft. Ohne `animate` wird nichts gemessen.
 
 ## `Slot`
 
@@ -127,7 +105,7 @@ Host lässt den Inhalt vom alten zum neuen Slot gleiten und skaliert ihn. Das fu
 | `ref`          | `Ref` für das Tag               | Erhält das Zielelement, zum Beispiel zum Messen.                |
 | HTML-Attribute | `HTMLAttributes` je nach Tag    | `className`, `id`, Ereignisse, ARIA, data-Attribute und mehr.   |
 
-Ein Slot muss leer bleiben. `children` und `dangerouslySetInnerHTML` sind Typfehler und lösen zur Laufzeit einen Fehler aus. Setze Platzhalter daneben.
+Ein Slot muss leer bleiben. `children` und `dangerouslySetInnerHTML` sind Typfehler und lösen zur Laufzeit einen Fehler aus. Setze Platzhalter daneben. Auch Code außerhalb von React darf `textContent` oder `innerHTML` eines Slots nicht ändern.
 
 Um ein Element zu verwenden, das React nicht rendert, [registriere es selbst](#register-an-external-dom-destination).
 
@@ -135,7 +113,7 @@ Um ein Element zu verwenden, das React nicht rendert, [registriere es selbst](#r
 
 **Warnungen in der Entwicklung.** Entwicklungs-Builds warnen je einmal vor:
 
-- mehr als einem Host für eine ID
+- mehr als einem Host für eine ID; jeder rendert eigenen Inhalt, aber alle teilen sich den gewählten Slot
 - einem Slot-Schlüssel, der nicht deklariert wurde
 - einer ID, die mit unterschiedlichen `slots` erzeugt wurde
 - einem Host, dessen `as` sich nach dem Mounten ändert
@@ -186,13 +164,13 @@ Das Element muss im selben Dokument wie Host und außerhalb des portaleigenen Co
 const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
 ```
 
-Gibt den gewählten Slot zurück und rendert nur neu, wenn er sich ändert. Ab 0.6.0.
+Gibt den gewählten Slot zurück und rendert nur neu, wenn er sich ändert.
 
 Verwende es statt `usePortal()`, wenn eine Komponente nur wissen muss, welcher Slot gewählt ist. Das zählt in Listen, in denen jede Zeile einen Slot mountet, weil `usePortal()` für jeden davon neu rendert. Um den Inhalt auch zu verschieben, kombiniere es mit [`setSlotKey`](#set-slot-key).
 
 ## `setSlotKey(key)` {#set-slot-key}
 
-Verschiebt den Inhalt von überall aus, etwa aus einem Router-Callback oder per Tastenkürzel. Ab 0.6.0.
+Verschiebt den Inhalt von überall aus, etwa aus einem Router-Callback oder per Tastenkürzel.
 
 ```tsx
 window.addEventListener('keydown', (event) => {
@@ -208,13 +186,6 @@ window.addEventListener('keydown', (event) => {
 ## `dispose(): boolean`
 
 Gibt den Zustand einer nicht mehr verwendeten ID frei, in Apps, die Portale dynamisch erzeugen. Verschieben, Ausblenden und Routenwechsel brauchen es nicht.
-
-```tsx
-// After all React owners of this ID have unmounted:
-root.unmount()
-cleanupManualTarget()
-const released = Player.dispose()
-```
 
 Gibt `true` zurück, wenn der Zustand weg ist, und `false`, solange ihn noch etwas verwendet. Die Regeln stehen unter [Eine ID freigeben](./guide/lifecycle-safety#dispose).
 

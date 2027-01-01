@@ -23,8 +23,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-Não arraste o contêiner do portal nas ferramentas de desenvolvedor. A biblioteca não percebe, e seu estado deixa de corresponder à página.
-
 ## O estado reinicia quando o conteúdo se move {#state-resets-when-the-content-moves}
 
 Algo está remontando o conteúdo. Causas comuns:
@@ -44,7 +42,7 @@ Os iframes só mantêm a página quando tudo isto é verdade:
 - os dois Slots estão na página no momento do movimento
 - o conteúdo não é ocultado no meio do caminho
 
-Portanto, mantenha os dois Slots montados e não remova o antigo primeiro. Desde a 0.6.0, o foco [também é restaurado no Safari](./preservation#without-movebefore), mas os iframes ainda recarregam nele.
+Portanto, mantenha os dois Slots montados e não remova o antigo primeiro. O foco [também é restaurado no Safari](./preservation#without-movebefore), mas os iframes ainda recarregam nele.
 
 ## Um vídeo ou timer continua rodando enquanto está oculto {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -52,9 +50,7 @@ Ocultar não desmonta o conteúdo. Pare o trabalho você mesmo quando `slotKey` 
 
 Um slot também pode estar selecionado sem que seu Slot esteja visível, então `slotKey !== null` não significa que as pessoas conseguem ver o conteúdo.
 
-## Mostrar o conteúdo de novo depois de ocultar {#showing-content-again-after-reset}
-
-Chame `setSlotKey('main')`. Os Slots continuam registrados depois de `setSlotKey(null)`.
+## O conteúdo mantém o estado antigo depois de ocultar {#old-state-after-hiding}
 
 `setSlotKey(null)` não limpa o estado dentro do seu conteúdo. Para isso, adicione ao conteúdo uma ação de reinício ou mude sua `key`.
 
@@ -72,10 +68,6 @@ Se você registra elementos por conta própria, use [a função de limpeza que `
 - Ignore o resultado de uma chamada antiga a `play()` depois que a fonte mudar.
 
 O [guia de vídeo](./video-player) evita quase tudo isso usando os controles do próprio navegador.
-
-## Erros de tipo de CommonJS com NodeNext {#commonjs-type-errors-with-nodenext}
-
-Atualize para a 0.4.1 ou mais recente. A versão 0.4.0 trazia o formato de declaração errado para `require`. Veja as [notas de migração](../migration).
 
 ## Relate um bug {#report-a-bug}
 

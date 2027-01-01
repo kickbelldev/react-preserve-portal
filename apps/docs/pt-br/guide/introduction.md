@@ -45,12 +45,8 @@ Esta biblioteca sempre entrega ao React o mesmo contêiner e move esse contêine
 - Um editor se move enquanto alguém digita nele.
 - Um widget continua vivo entre rotas, mas aparece em lugares diferentes.
 
+Parte do estado depende do navegador. O Safari recarrega iframes, por exemplo. Veja [o que é preservado](./preservation#what-survives).
+
 Talvez você não precise dela. Se CSS Grid ou Flex resolvem a mudança de layout, ou se você precisa de um modal, popover ou abas, veja [APIs do navegador e alternativas](./web-platform).
-
-## Antes de começar {#before-you-start}
-
-- Você precisa de React e React DOM **18 ou mais recente**. Com TypeScript, use **5 ou mais recente**.
-- Mantenha o Host montado enquanto o conteúdo precisar viver. No roteamento, isso significa um layout compartilhado.
-- Parte do estado depende do navegador. O Safari recarrega iframes, por exemplo. Veja [o que é preservado](./preservation#what-survives).
 
 Em seguida, crie seu primeiro portal no [início rápido](./quick-start).

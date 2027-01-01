@@ -23,8 +23,6 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 // target.isConnected is false: the Slot is not on the page.
 ```
 
-Ne faites pas glisser le conteneur du portail dans les outils de développement. La bibliothèque ne le remarque pas, et son état ne correspond plus à la page.
-
 ## L’état est réinitialisé quand le contenu se déplace {#state-resets-when-the-content-moves}
 
 Quelque chose remonte le contenu. Causes fréquentes :
@@ -44,7 +42,7 @@ Les iframes ne gardent leur page que si toutes ces conditions sont réunies :
 - les deux Slots sont dans la page au moment du déplacement
 - le contenu n’est pas masqué entre-temps
 
-Gardez donc les deux Slots montés, et ne retirez pas l’ancien en premier. Depuis la 0.6.0, le focus est [aussi restauré dans Safari](./preservation#without-movebefore), mais les iframes s’y rechargent toujours.
+Gardez donc les deux Slots montés, et ne retirez pas l’ancien en premier. Le focus est [aussi restauré dans Safari](./preservation#without-movebefore), mais les iframes s’y rechargent toujours.
 
 ## Une vidéo ou un minuteur continue une fois masqué {#a-video-or-timer-keeps-running-while-hidden}
 
@@ -52,9 +50,7 @@ Masquer ne démonte pas le contenu. Arrêtez vous-même le travail quand `slotKe
 
 Un slot peut aussi être sélectionné alors que son Slot n’est pas visible : `slotKey !== null` ne veut donc pas dire que le contenu est visible.
 
-## Réafficher le contenu après l’avoir masqué {#showing-content-again-after-reset}
-
-Appelez `setSlotKey('main')`. Les Slots restent enregistrés après `setSlotKey(null)`.
+## Le contenu garde son ancien état après un masquage {#old-state-after-hiding}
 
 `setSlotKey(null)` n’efface pas l’état interne de votre contenu. Pour cela, ajoutez au contenu une action de réinitialisation ou changez sa `key`.
 
@@ -72,10 +68,6 @@ Si vous enregistrez vous-même des éléments, utilisez [la fonction de nettoyag
 - Ignorez le résultat d’un ancien appel à `play()` une fois la source changée.
 
 Le [guide vidéo](./video-player) évite la plupart de ces problèmes en utilisant les commandes du navigateur.
-
-## Erreurs de types CommonJS avec NodeNext {#commonjs-type-errors-with-nodenext}
-
-Passez à la version 0.4.1 ou plus récente. La version 0.4.0 fournissait un mauvais format de déclaration pour `require`. Voyez les [notes de migration](../migration).
 
 ## Signaler un bug {#report-a-bug}
 

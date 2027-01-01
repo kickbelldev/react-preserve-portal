@@ -1,17 +1,11 @@
 ---
-title: Lifecycle and ownership
-description: Rules for first measurements, Suspense and Activity, manual destinations, and disposing portal IDs.
+title: Advanced usage
+description: Measure content on its first render, use Suspense and Activity, release portal IDs, and see what is not supported.
 ---
 
-# Lifecycle and ownership
+# Advanced usage
 
-You do not need this page for ordinary moves. Read it when you measure content on its first render, use Suspense or Activity, register your own DOM elements, or create portal IDs dynamically.
-
-One rule explains most of it: React owns what is **inside** Host's container, and the library owns **where** the container is.
-
-## Keep Slots empty
-
-A Slot does not accept `children` or `dangerouslySetInnerHTML`; both are type errors and throw at runtime. React would overwrite the portal content when it updated them. Put loading indicators and placeholders next to the Slot. Code outside React must not change a Slot's `textContent` or `innerHTML` either.
+You do not need this page for ordinary moves. Read it when you measure content on its first render, use Suspense or Activity, or create portal IDs dynamically.
 
 ## Wait until the content is on the page {#mount-after-connecting}
 
@@ -35,17 +29,13 @@ What happens depends on which part is inside the hidden boundary:
 | Host, Slot is outside | The container stays in its Slot. React hides the content and cleans up its effects. |
 | The selected Slot     | The Slot can unregister, which removes the content from the page.                   |
 
-`setSlotKey(null)` also removes the content from the page. If an iframe must not reload, keep its Slot mounted and registered.
+Hiding with `setSlotKey(null)` is different: it takes the content off the page but keeps its effects running. If an iframe must not reload, keep its Slot mounted and registered.
 
-`Activity` needs React 19.2 or later. With React 19.0 or 19.1, use version 0.4.1 or later of this library, which fixes removing a hidden Host.
-
-## Registering your own elements
-
-Each registration is separate, even for the same element and key. The cleanup function removes only its own registration, so an old cleanup never removes a newer one. `targets` is a read-only snapshot, and it changes only when a destination element changes.
+`Activity` needs React 19.2 or later.
 
 ## Releasing an ID {#dispose}
 
-State is stored per ID until the page closes. If your app creates IDs dynamically, release the ones you no longer need:
+State is stored per ID until the page closes, so do not create a new ID for every render or list item. If your app does create IDs dynamically, release the ones you no longer need:
 
 ```tsx
 // After every React owner of this ID has unmounted:

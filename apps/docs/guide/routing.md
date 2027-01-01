@@ -93,13 +93,9 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Close the mini player, then visit another non-watch route | Keep it hidden. Merely changing a route does not reopen it. |
 | Visit a watch route again                                 | Show the main player; playback is controlled by the user.   |
 
-`returnPath` here is ordinary state in this layout. Your router does the navigation; moving or hiding the player never changes the URL.
-
 ## Keep both Slots in the layout
 
 Both Slots stay mounted here, and `hidden` only changes whether they are visible. If each page had its own Slot instead, the old one could disappear before the new one exists. The state would survive, but iframes would reload and focus could be lost.
-
-Hiding can interrupt playback, and older browsers can interrupt it during a move. Keep the video's controls available.
 
 ## When the content starts over
 

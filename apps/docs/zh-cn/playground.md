@@ -21,7 +21,7 @@ description: 移动备注、计数器和视频，看看哪些状态会保留，�
 
 ## 动画开关 {#the-animation-switches}
 
-- **移动动画 (FLIP)** 是本库自带的 [`<Host animate>`](./api#animate)，在所有浏览器中都能使用。
+- **移动动画 (FLIP)** 是本库自带的 [`<Host animate>`](./guide/animation)，在所有浏览器中都能使用。
 - **View Transition** 是浏览器自己的效果，只有在支持它的浏览器中才能使用。
 
 一次只能开启一个。保留状态并不需要它们。如果系统设置了减少动态效果，动画和视频自动播放都会关闭，正在播放的视频也会暂停。

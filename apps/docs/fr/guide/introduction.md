@@ -45,12 +45,8 @@ Cette bibliothèque donne toujours à React le même conteneur, et déplace ce c
 - Un éditeur se déplace pendant que quelqu’un y écrit.
 - Un widget reste actif d’une route à l’autre, mais apparaît à des endroits différents.
 
+Une partie de l’état dépend du navigateur. Safari recharge les iframes, par exemple. Voyez [ce qui est conservé](./preservation#what-survives).
+
 Vous n’en avez peut-être pas besoin. Si CSS Grid ou Flex suffisent pour changer la mise en page, ou s’il vous faut une fenêtre modale, un popover ou des onglets, voyez [API du navigateur et alternatives](./web-platform).
-
-## Avant de commencer {#before-you-start}
-
-- Il vous faut React et React DOM **18 ou plus récent**. Avec TypeScript, utilisez la version **5 ou plus récente**.
-- Gardez Host monté aussi longtemps que le contenu doit vivre. Pour le routage, cela veut dire un layout partagé.
-- Une partie de l’état dépend du navigateur. Safari recharge les iframes, par exemple. Voyez [ce qui est conservé](./preservation#what-survives).
 
 Créez ensuite votre premier portail avec le [démarrage rapide](./quick-start).

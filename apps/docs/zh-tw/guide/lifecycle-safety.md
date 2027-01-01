@@ -1,17 +1,11 @@
 ---
-title: 生命週期與所有權
-description: 首次測量、Suspense 與 Activity、手動目標位置以及釋放 Portal ID 的規則。
+title: 進階用法
+description: 在首次渲染時測量內容、使用 Suspense 與 Activity、釋放 Portal ID，以及不支援的情況。
 ---
 
-# 生命週期與所有權
+# 進階用法
 
-普通的移動不需要閱讀本頁。如果你要在首次渲染時測量內容、使用 Suspense 或 Activity、註冊自己的 DOM 元素，或者動態建立 Portal ID，請閱讀本頁。
-
-一條規則就能解釋大部分內容：Host 容器**裡面**的東西歸 React 管，容器**在哪裡**歸本函式庫管。
-
-## 讓 Slot 保持為空 {#keep-slots-empty}
-
-Slot 不接受 `children` 或 `dangerouslySetInnerHTML`；兩者都是型別錯誤，並會在執行時擲出例外。因為 React 更新它們時會覆蓋 Portal 的內容。請把載入提示和預留內容放在 Slot 旁邊。React 之外的程式碼也不能更改 Slot 的 `textContent` 或 `innerHTML`。
+普通的移動不需要閱讀本頁。如果你要在首次渲染時測量內容、使用 Suspense 或 Activity，或者動態建立 Portal ID，請閱讀本頁。
 
 ## 等到內容進入頁面 {#mount-after-connecting}
 
@@ -35,17 +29,13 @@ Slot 不接受 `children` 或 `dangerouslySetInnerHTML`；兩者都是型別錯�
 | Host，Slot 在外面 | 容器留在 Slot 中。React 隱藏內容並清理它的 Effect。 |
 | 選中的 Slot       | Slot 可能會取消註冊，這會把內容從頁面移除。         |
 
-`setSlotKey(null)` 也會把內容從頁面移除。如果 iframe 不能重新載入，請讓它的 Slot 保持掛載和註冊。
+用 `setSlotKey(null)` 隱藏則不同：它把內容從頁面取下，但 Effect 會繼續執行。如果 iframe 不能重新載入，請讓它的 Slot 保持掛載和註冊。
 
-`Activity` 需要 React 19.2 或更高版本。使用 React 19.0 或 19.1 時，請使用本函式庫 0.4.1 或更高版本，它修復了移除隱藏的 Host 時的問題。
-
-## 註冊自己的元素 {#registering-your-own-elements}
-
-每次註冊都是獨立的，即使元素和鍵相同。清理函式只移除它自己的註冊，因此舊的清理永遠不會移除更新的註冊。`targets` 是唯讀快照，只有目標元素變化時才會改變。
+`Activity` 需要 React 19.2 或更高版本。
 
 ## 釋放 ID {#dispose}
 
-狀態按 ID 儲存，直到頁面關閉。如果你的應用程式會動態建立 ID，請釋放不再需要的 ID：
+狀態按 ID 儲存，直到頁面關閉，所以不要為每次渲染或每個清單項目建立新的 ID。如果你的應用程式確實需要動態建立 ID，請釋放不再需要的 ID：
 
 ```tsx
 // After every React owner of this ID has unmounted:

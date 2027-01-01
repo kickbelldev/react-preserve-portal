@@ -21,7 +21,7 @@ It says whether your browser supports `moveBefore`, which keeps the most during 
 
 ## The animation switches
 
-- **Move animation (FLIP)** is the library's own [`<Host animate>`](./api#animate). It works in every browser.
+- **Move animation (FLIP)** is the library's own [`<Host animate>`](./guide/animation). It works in every browser.
 - **View Transition** is the browser's own effect, and is available only where the browser supports it.
 
 You can turn on one at a time. Neither is needed to keep the state. If your system asks for reduced motion, the animation and video autoplay are off, and a playing video pauses.

@@ -39,7 +39,7 @@ Hidden content stays mounted. Its effects, timers and subscriptions keep running
 
 ### Browsers without `moveBefore` {#without-movebefore}
 
-Newer browsers have `moveBefore`, which moves an element without resetting it. The library uses it when it can. Safari does not support it as of December 2026, so there the library inserts the container again with `appendChild` and then repairs what the browser dropped. This is new in 0.6.0.
+Newer browsers have [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore), which moves an element without resetting it. The library uses it when it can. Safari does not support it as of December 2026, so there the library inserts the container again with `appendChild` and then repairs what the browser dropped.
 
 - **Focus** returns to the element that had it. That element receives another `focus` event.
 - **Scroll positions** inside the content come back without a scroll animation, except inside a Shadow DOM.
@@ -55,24 +55,12 @@ Two repairs also apply to browsers that have `moveBefore`: the text selection in
 
 Moving very large content takes time with any method, because the browser lays it out again. About 10,000 elements took roughly 90 ms in our Chromium test.
 
-## First render
-
-By default, content can mount before its container is on the page. A size measured in the first effect can then be zero, and `autoFocus` can fail. Use `mountWhen="connected"` to wait until the container is on the page. See [lifecycle and ownership](./lifecycle-safety#mount-after-connecting).
-
 ## React tree and DOM tree
 
 The content belongs to two trees at once:
 
 - **React context and events** follow `Host`. A Provider placed only around a Slot does not reach the content.
 - **CSS inheritance and native DOM events** follow the Slot, where the content really is.
-
-If the Slot belongs to a different React root, that root's event handlers can run too. Text selection and IME input inside a Shadow DOM are not guaranteed.
-
-## Hosts and IDs
-
-- Use one Host per portal. Several Hosts each render their own content but share one selected slot, and development builds warn about it.
-- Use fixed IDs. State is stored per ID until the page closes, so do not create a new ID for every render or list item. If you must, release it with [`dispose()`](./lifecycle-safety#dispose).
-- Keep Host's `as` tag the same while it is mounted. To change it, give Host a new `key`, which resets the content.
 
 ## Accessibility
 

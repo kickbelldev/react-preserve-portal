@@ -21,7 +21,7 @@ Es zeigt, ob dein Browser `moveBefore` unterstützt. Damit bleibt beim Verschieb
 
 ## Die Animationsschalter {#the-animation-switches}
 
-- **Animation beim Verschieben (FLIP)** ist das eigene [`<Host animate>`](./api#animate) der Bibliothek. Es funktioniert in jedem Browser.
+- **Animation beim Verschieben (FLIP)** ist das eigene [`<Host animate>`](./guide/animation) der Bibliothek. Es funktioniert in jedem Browser.
 - **View Transition** ist der Effekt des Browsers und nur dort verfügbar, wo der Browser ihn unterstützt.
 
 Du kannst immer nur eine der beiden einschalten. Um den Zustand zu erhalten, brauchst du keine davon. Wenn dein System reduzierte Bewegung verlangt, sind die Animation und die automatische Wiedergabe aus, und ein laufendes Video wird pausiert.

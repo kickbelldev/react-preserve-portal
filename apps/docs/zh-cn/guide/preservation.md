@@ -40,7 +40,7 @@ description: 了解各浏览器在移动时保留什么、隐藏时会发生什�
 
 ### 没有 `moveBefore` 的浏览器 {#without-movebefore}
 
-较新的浏览器提供 `moveBefore`，它移动元素时不会重置元素。只要可用，本库就会使用它。截至 2026 年 12 月，Safari 尚不支持，因此本库在 Safari 中用 `appendChild` 重新插入容器，再修复浏览器丢掉的内容。这是 0.6.0 新增的功能。
+较新的浏览器提供 [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore)，它移动元素时不会重置元素。只要可用，本库就会使用它。截至 2026 年 12 月，Safari 尚不支持，因此本库在 Safari 中用 `appendChild` 重新插入容器，再修复浏览器丢掉的内容。
 
 - **焦点**会回到原来的元素。该元素会再收到一次 `focus` 事件。
 - 内容中的**滚动位置**会恢复，且没有滚动动画。Shadow DOM 内部除外。
@@ -56,24 +56,12 @@ iframe 会重新加载，CSS 动画会重新开始，全屏会退出。本库从
 
 移动非常大的内容时，无论用什么方法都需要时间，因为浏览器要重新计算布局。在我们的 Chromium 测试中，约 10,000 个元素用了 90 ms 左右。
 
-## 首次渲染 {#first-render}
-
-默认情况下，内容可能在容器进入页面之前就挂载。这时，在第一个 Effect 中测得的尺寸可能为零，`autoFocus` 也可能失效。使用 `mountWhen="connected"` 可以等到容器进入页面。请看[生命周期与所有权](./lifecycle-safety#mount-after-connecting)。
-
 ## React 树与 DOM 树 {#react-tree-and-dom-tree}
 
 内容同时属于两棵树：
 
 - **React 上下文和事件**跟随 `Host`。只包住 Slot 的 Provider 无法作用于内容。
 - **CSS 继承和原生 DOM 事件**跟随 Slot，也就是内容实际所在的位置。
-
-如果 Slot 属于另一个 React 根，那个根的事件处理函数也可能运行。Shadow DOM 中的文本选择和输入法输入不作保证。
-
-## Host 与 ID {#hosts-and-ids}
-
-- 每个 Portal 使用一个 Host。多个 Host 会各自渲染自己的内容，却共用一个选中的插槽，开发版本会对此发出警告。
-- 使用固定的 ID。状态按 ID 保存，直到页面关闭，所以不要为每次渲染或每个列表项创建新的 ID。如果必须这样做，请用 [`dispose()`](./lifecycle-safety#dispose) 释放。
-- Host 挂载期间，不要改变它的 `as` 标签。如果要更改，请给 Host 一个新的 `key`，这会重置内容。
 
 ## 无障碍 {#accessibility}
 

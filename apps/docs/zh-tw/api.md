@@ -5,7 +5,7 @@ description: createPortal、Host、Slot、usePortal、useSlotKey、setSlotKey �
 
 # API 參考
 
-本頁列出每個選項及其作用。如果你是第一次來，請從[快速開始](./guide/quick-start)看起。
+如果你是第一次來，請從[快速開始](./guide/quick-start)看起。
 
 ## `createPortal({ id, slots, defaultSlot })` {#createportal-id-slots}
 
@@ -21,13 +21,13 @@ export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
 | ------------- | ------------------- | --------------------------------------------------------------------------- |
 | `id`          | `string`            | 在同一個已載入的函式庫實例中共用狀態的鍵。每個獨立的 Portal 使用不同的 ID。 |
 | `slots`       | `readonly string[]` | 允許使用的插槽鍵。TypeScript 5+ 會自動推斷字面值型別。                      |
-| `defaultSlot` | 已宣告的插槽鍵 / 無 | 開始時選中的插槽。不設定時，內容一開始是隱藏的。從 0.6.0 起。               |
+| `defaultSlot` | 已宣告的插槽鍵 / 無 | 開始時選中的插槽。不設定時，內容一開始是隱藏的。                            |
 
 在元件外呼叫一次。在渲染期間呼叫會建立新的元件型別，並重新掛載內容。TypeScript 會檢查插槽名稱；純 JavaScript 的值不會被檢查。
 
 ### 從某個插槽開始 {#default-slot}
 
-不呼叫 `setSlotKey`，從一開始就顯示內容。從 0.6.0 起。
+不呼叫 `setSlotKey`，從一開始就顯示內容。
 
 ```tsx
 const Player = createPortal({
@@ -51,14 +51,14 @@ const Player = createPortal({
 </Player.Host>
 ```
 
-| 屬性        | 型別 / 預設值                                | 含義                                                         |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------ |
-| `children`  | `ReactNode`                                  | 要保留的內容。                                               |
-| `as`        | HTML 標籤 / `'div'`                          | 容器標籤，在建立時確定。掛載期間請保持不變。                 |
-| `className` | `string`                                     | 包裹內容的容器的類名。從 0.6.0 起。                          |
-| `style`     | `CSSProperties`                              | 該容器的行內樣式。從 0.6.0 起。                              |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即掛載內容，或等到首次連接到文件時再掛載。                 |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽變化時，從舊位置到新位置播放動畫。請看[下文](#animate)。 |
+| 屬性        | 型別 / 預設值                                | 含義                                                                             |
+| ----------- | -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | 要保留的內容。                                                                   |
+| `as`        | HTML 標籤 / `'div'`                          | 容器標籤。掛載期間不要更改。要更改它，請給 Host 一個新的 `key`，內容會隨之重設。 |
+| `className` | `string`                                     | 包裹內容的容器的類名。                                                           |
+| `style`     | `CSSProperties`                              | 該容器的行內樣式。                                                               |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即掛載內容，或等到首次連接到文件時再掛載。                                     |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽變化時，從舊位置到新位置播放動畫。請看[下文](#animate)。                     |
 
 當內容在首次渲染時測量自身或使用 `autoFocus` 時，`mountWhen="connected"` 會有幫助。[詳細說明](./guide/lifecycle-safety#mount-after-connecting)。
 
@@ -81,33 +81,11 @@ Host 的容器位於 Slot 和你的內容之間。使用 `height: 100%` 的內�
 
 ### 移動動畫 {#animate}
 
-Host 會讓內容從舊 Slot 滑動並縮放到新 Slot。它適用於任何內容，也不需要其他函式庫。從 0.5.0 起。
+為 Slot 之間的移動加入動畫，並在隱藏時淡出內容。設為 `true` 時使用 450 ms 和 `cubic-bezier(.2,.9,.3,1.08)`。各種情況下的表現請看[動畫](./guide/animation)。
 
 ```tsx
-<Player.Host animate>
-  <VideoPlayer />
-</Player.Host>
-
-// Duration and easing are configurable.
 <Player.Host animate={{ duration: 300, easing: 'ease-out' }}>…</Player.Host>
 ```
-
-| 情況                   | 你看到的效果                                                     |
-| ---------------------- | ---------------------------------------------------------------- |
-| 移動到另一個 Slot      | 用 450 毫秒移動，並略微超出後回彈，`cubic-bezier(.2,.9,.3,1.08)` |
-| 隱藏或再次顯示         | 用一半的時長淡入淡出。隱藏時的淡出從 0.6.0 起。                  |
-| 在結束前再次移動       | 從內容目前所在的位置繼續                                         |
-| 尺寸不同的 Slot        | 按寬度等比縮放，因此文字和影片不會變形                           |
-| 使用者偏好減少動態效果 | 沒有動畫                                                         |
-| 從隱藏的父元素中移出   | 沒有動畫                                                         |
-
-**淡出期間**，內容仍在頁面上，但不回應點擊和鍵盤操作，其中的焦點也會消失。`slotKey` 會立即變為 `null`，因此在 `null` 時暫停影片的程式碼不會被延遲。如果選中的 Slot 自身被卸載，內容會立即移除。
-
-**如果內容的高度隨寬度變化**，多出的高度會在移動過程中逐漸顯現（從 0.6.0 起）。減少的高度會在移動開始時消失。
-
-**移動期間，內容會繪製在頁面其他部分之上**，因此文件中較後面的元素不會在途中遮住它。如果想自己決定層級，請在 Host 的 `style` 中設定 `zIndex`。如果新的 Slot 位於帶有 `overflow: hidden` 或自成堆疊環境（例如 `position: fixed` 或 `z-index`）的元素中，內容會留在該元素之內。如果必須越過這樣的邊界，請使用 [View Transition](./guide/web-platform)。
-
-**效能。** 本函式庫只在移動前後各測量一次，而不是每一幀都測量。動畫只改變 `transform`、`opacity` 和 `clip-path`，因此播放期間不會觸發版面重新計算。沒有 `animate` 時，不做任何測量。
 
 ## `Slot`
 
@@ -127,7 +105,7 @@ Host 會讓內容從舊 Slot 滑動並縮放到新 Slot。它適用於任何內�
 | `ref`     | 對應標籤的 `Ref`            | 接收目標元素，例如用於測量。                 |
 | HTML 屬性 | 對應標籤的 `HTMLAttributes` | `className`、`id`、事件、ARIA、data 屬性等。 |
 
-Slot 必須保持為空。`children` 和 `dangerouslySetInnerHTML` 是型別錯誤，並會在執行時擲出例外。請把預留內容放在它旁邊。
+Slot 必須保持為空。`children` 和 `dangerouslySetInnerHTML` 是型別錯誤，並會在執行時擲出例外。請把預留內容放在它旁邊。React 之外的程式碼也不能更改 Slot 的 `textContent` 或 `innerHTML`。
 
 要使用不是由 React 渲染的元素，請[自己註冊它](#register-an-external-dom-destination)。
 
@@ -135,7 +113,7 @@ Slot 必須保持為空。`children` 和 `dangerouslySetInnerHTML` 是型別錯�
 
 **開發警告。** 開發版組建會對以下情況各警告一次：
 
-- 一個 ID 有多個 Host
+- 一個 ID 有多個 Host；它們各自渲染內容，但共用一個選中的插槽
 - 使用了未宣告的插槽鍵
 - 用不同的 `slots` 建立同一個 ID
 - Host 的 `as` 在掛載後改變
@@ -186,13 +164,13 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
 ```
 
-回傳選中的插槽，並且只在它改變時重新渲染。從 0.6.0 起。
+回傳選中的插槽，並且只在它改變時重新渲染。
 
 如果元件只需要知道選中了哪個插槽，請用它代替 `usePortal()`。對每行都掛載一個 Slot 的清單來說，這一點很重要，因為 `usePortal()` 會為每個 Slot 重新渲染一次。如果還要移動內容，請與 [`setSlotKey`](#set-slot-key) 結合使用。
 
 ## `setSlotKey(key)` {#set-slot-key}
 
-從任何地方移動內容，例如路由器回呼或鍵盤快捷鍵。從 0.6.0 起。
+從任何地方移動內容，例如路由器回呼或鍵盤快捷鍵。
 
 ```tsx
 window.addEventListener('keydown', (event) => {
@@ -208,13 +186,6 @@ window.addEventListener('keydown', (event) => {
 ## `dispose(): boolean`
 
 在動態建立 Portal 的應用程式中，釋放不再使用的 ID 的狀態。移動、隱藏和切換路由都不需要它。
-
-```tsx
-// After all React owners of this ID have unmounted:
-root.unmount()
-cleanupManualTarget()
-const released = Player.dispose()
-```
 
 狀態已清除時回傳 `true`，仍有東西在使用時回傳 `false`。規則請看[釋放 ID](./guide/lifecycle-safety#dispose)。
 

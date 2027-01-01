@@ -45,12 +45,8 @@ React DOM 的 `createPortal(children, target)` 也能渲染到頁面的其他位
 - 編輯器在使用者輸入時移動。
 - 小元件在路由切換時一直存活，但出現在不同的位置。
 
+部分瀏覽器狀態取決於瀏覽器。例如，Safari 會重新載入 iframe。請看[哪些內容會保留](./preservation#what-survives)。
+
 你也可能不需要它。如果 CSS Grid 或 Flex 就能改變版面配置，或者你需要的是對話方塊、彈出層或分頁，請看[瀏覽器 API 與替代方案](./web-platform)。
-
-## 開始之前 {#before-you-start}
-
-- 需要 React 和 React DOM **18 或更高版本**。使用 TypeScript 時，需要 **5 或更高版本**。
-- 只要內容需要存活，就要讓 Host 保持掛載。對路由來說，這意味著放在共用版面配置中。
-- 部分瀏覽器狀態取決於瀏覽器。例如，Safari 會重新載入 iframe。請看[哪些內容會保留](./preservation#what-survives)。
 
 接下來，在[快速開始](./quick-start)中建立你的第一個 Portal。

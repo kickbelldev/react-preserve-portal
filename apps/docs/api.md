@@ -5,7 +5,7 @@ description: Types, defaults, and behavior for createPortal, Host, Slot, usePort
 
 # API reference
 
-This page lists every option and what it does. If you are new here, start with the [quick start](./guide/quick-start).
+If you are new here, start with the [quick start](./guide/quick-start).
 
 ## `createPortal({ id, slots, defaultSlot })` {#createportal-id-slots}
 
@@ -21,13 +21,13 @@ export const Player = createPortal({ id: 'player', slots: ['main', 'mini'] })
 | ------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `id`          | `string`                   | State-sharing key within one loaded library instance. Use a distinct ID for each independent portal. |
 | `slots`       | `readonly string[]`        | Allowed slot keys. TypeScript 5+ automatically infers literals.                                      |
-| `defaultSlot` | A declared slot key / none | Slot selected at the start. Without it, content starts hidden. From 0.6.0.                           |
+| `defaultSlot` | A declared slot key / none | Slot selected at the start. Without it, content starts hidden.                                       |
 
 Call it once, outside components. Calling it while rendering creates new component types and remounts the content. TypeScript checks the slot names; plain JavaScript values are not checked.
 
 ### Start in a slot {#default-slot}
 
-Show the content from the start, without calling `setSlotKey`. From 0.6.0.
+Show the content from the start, without calling `setSlotKey`.
 
 ```tsx
 const Player = createPortal({
@@ -51,14 +51,14 @@ const Player = createPortal({
 </Player.Host>
 ```
 
-| Prop        | Type / default                               | Meaning                                                                              |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `children`  | `ReactNode`                                  | Content to preserve.                                                                 |
-| `as`        | HTML tag / `'div'`                           | Container tag, chosen at creation. Keep it stable while mounted.                     |
-| `className` | `string`                                     | Class of the container that wraps the content. From 0.6.0.                           |
-| `style`     | `CSSProperties`                              | Inline style of that container. From 0.6.0.                                          |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mount content immediately or wait for the first document connection.                 |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | Animate from the old position to the new one on slot changes. See [below](#animate). |
+| Prop        | Type / default                               | Meaning                                                                                                       |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | Content to preserve.                                                                                          |
+| `as`        | HTML tag / `'div'`                           | Container tag. Do not change it while mounted. To change it, give Host a new `key`, which resets the content. |
+| `className` | `string`                                     | Class of the container that wraps the content.                                                                |
+| `style`     | `CSSProperties`                              | Inline style of that container.                                                                               |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mount content immediately or wait for the first document connection.                                          |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Animate from the old position to the new one on slot changes. See [below](#animate).                          |
 
 `mountWhen="connected"` helps when the content measures itself or uses `autoFocus` on its first render. [Details](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -81,33 +81,11 @@ With `animate`, do not set `transform`, `opacity` or `clip-path` here, because t
 
 ### Move animation {#animate}
 
-Host slides and scales the content from the old Slot to the new one. It works with any content and needs no other library. From 0.5.0.
+Animates moves between Slots, and fades the content when you hide it. `true` uses 450 ms and `cubic-bezier(.2,.9,.3,1.08)`. See [Animation](./guide/animation) for what happens in each case.
 
 ```tsx
-<Player.Host animate>
-  <VideoPlayer />
-</Player.Host>
-
-// Duration and easing are configurable.
 <Player.Host animate={{ duration: 300, easing: 'ease-out' }}>…</Player.Host>
 ```
-
-| Situation                       | What you see                                                            |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| Moving to another Slot          | Moves for 450 ms with a slight overshoot, `cubic-bezier(.2,.9,.3,1.08)` |
-| Hiding, or showing again        | Fades for half the duration. Hiding fades from 0.6.0.                   |
-| Moving again before it ends     | Continues from where the content is now                                 |
-| Slots of different sizes        | Scales evenly to match the width, so text and video are not distorted   |
-| The user prefers reduced motion | No animation                                                            |
-| Moving out of a hidden parent   | No animation                                                            |
-
-**While fading out**, the content stays on the page but ignores clicks and the keyboard, and loses focus if it had it. `slotKey` becomes `null` right away, so code that pauses a video on `null` is not delayed. If the selected Slot itself unmounts, the content is removed at once.
-
-**If the content's height changes with its width**, extra height is revealed during the move (from 0.6.0). Lost height disappears at the start of the move.
-
-**The content is painted over the page while it moves**, so elements later in the document do not cover it on the way. To choose the level yourself, set `zIndex` in the `style` of Host. If the new Slot is inside an element with `overflow: hidden` or its own stacking context (such as `position: fixed`, or a `z-index`), the content stays within that element. Use a [View Transition](./guide/web-platform) if it must cross such a boundary.
-
-**Performance.** The library measures once before and once after a move, not on every frame. The animation changes only `transform`, `opacity` and `clip-path`, so it causes no layout while it plays. Without `animate`, nothing is measured.
 
 ## `Slot`
 
@@ -127,7 +105,7 @@ Host slides and scales the content from the old Slot to the new one. It works wi
 | `ref`           | `Ref` for the tag             | Receives the destination element, e.g. for measurement.     |
 | HTML attributes | Tag-specific `HTMLAttributes` | `className`, `id`, events, ARIA, data attributes, and more. |
 
-A Slot must stay empty. `children` and `dangerouslySetInnerHTML` are type errors and throw at runtime. Put placeholders next to it.
+A Slot must stay empty. `children` and `dangerouslySetInnerHTML` are type errors and throw at runtime. Put placeholders next to it. Code outside React must not change a Slot's `textContent` or `innerHTML` either.
 
 To use an element that React does not render, [register it yourself](#register-an-external-dom-destination).
 
@@ -135,7 +113,7 @@ To use an element that React does not render, [register it yourself](#register-a
 
 **Development warnings.** Development builds warn once about:
 
-- more than one Host for an ID
+- more than one Host for an ID; each renders its own content, but they share one selected slot
 - a slot key that was not declared
 - one ID created with different `slots`
 - a Host whose `as` changes after mounting
@@ -186,13 +164,13 @@ The element must be in the same document as Host, and not inside the portal's ow
 const slotKey = Player.useSlotKey() // 'main' | 'mini' | null
 ```
 
-Returns the selected slot and re-renders only when it changes. From 0.6.0.
+Returns the selected slot and re-renders only when it changes.
 
 Use it instead of `usePortal()` when a component only needs to know which slot is selected. This matters in lists where every row mounts a Slot, because `usePortal()` re-renders for each one. To move the content as well, combine it with [`setSlotKey`](#set-slot-key).
 
 ## `setSlotKey(key)` {#set-slot-key}
 
-Moves the content from anywhere, such as a router callback or a keyboard shortcut. From 0.6.0.
+Moves the content from anywhere, such as a router callback or a keyboard shortcut.
 
 ```tsx
 window.addEventListener('keydown', (event) => {
@@ -208,13 +186,6 @@ window.addEventListener('keydown', (event) => {
 ## `dispose(): boolean`
 
 Releases the state of an ID you no longer use, in apps that create portals dynamically. Moving, hiding and changing routes do not need it.
-
-```tsx
-// After all React owners of this ID have unmounted:
-root.unmount()
-cleanupManualTarget()
-const released = Player.dispose()
-```
 
 Returns `true` when the state is gone, and `false` while something still uses it. See [releasing an ID](./guide/lifecycle-safety#dispose) for the rules.
 
