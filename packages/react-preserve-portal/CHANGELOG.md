@@ -1,4 +1,4 @@
-## Unreleased
+## 0.6.1 (2027-01-01)
 
 - With `animate`, paint the content over the page while it moves. Elements later in the document, such as the Slot it is leaving, used to cover it on the way. Set `zIndex` in the `style` of `Host` to choose the level yourself. An ancestor of the new Slot that clips or has its own stacking context still limits it.
 
