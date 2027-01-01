@@ -46,7 +46,6 @@ import { createRef } from 'react'
 import { createPortal, type PortalAnimation } from '@charley-kim/react-preserve-portal'
 const Portal = createPortal({ id: 'typed-consumer', slots: ['main', 'mini'] })
 const children = <Portal.Host><input defaultValue="ok" /></Portal.Host>
-const legacy = <Portal.Host node={<input />} />
 const slot = <Portal.Slot slotKey="main" as="section" />
 const connected = <Portal.Host mountWhen="connected"><input autoFocus /></Portal.Host>
 const animation: PortalAnimation = { duration: 300, easing: 'ease-out' }
@@ -74,9 +73,9 @@ const invalidChildren = <Portal.Slot slotKey="main">placeholder</Portal.Slot>
 const invalidHTML = <Portal.Slot slotKey="main" dangerouslySetInnerHTML={{ __html: 'bad' }} />
 // @ts-expect-error Slot keys must be inferred without as const.
 const invalidSlot = <Portal.Slot slotKey="wrong" />
-// @ts-expect-error The two content props are mutually exclusive.
+// @ts-expect-error The node prop was removed in 0.7.0.
 const invalidHost = <Portal.Host node="old">new</Portal.Host>
-void [Reader, children, legacy, slot, connected, animation, animated, defaultAnimation, slotRef, styled, invalidAnimation, invalidRef, invalidMove, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
+void [Reader, children, slot, connected, animation, animated, defaultAnimation, slotRef, styled, invalidAnimation, invalidRef, invalidMove, disposed, invalidChildren, invalidHTML, invalidSlot, invalidHost]
 `,
   )
   writeFileSync(

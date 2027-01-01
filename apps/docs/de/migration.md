@@ -1,20 +1,28 @@
 ---
-title: Umstieg auf 0.6
-description: Die APIs von 0.6.0 und das neue Ausblenden mit Animation, dazu Hinweise für den Umstieg von früheren Versionen.
+title: Umstieg auf 0.7
+description: Ersatz für die in 0.7.0 entfernten APIs, dazu Hinweise für den Umstieg von früheren Versionen.
 ---
 
-# Umstieg auf 0.6
+# Umstieg auf 0.7
 
-## Von 0.6.1 auf 0.6.2 {#from-0-6-1-to-0-6-2}
+## Von 0.6.x auf 0.7.0 {#from-0-6-x-to-0-7-0}
 
-Bestehende Aufrufe funktionieren weiter. Diese Teile der API sind jetzt veraltet und werden in 0.7.0 entfernt. Editoren zeigen sie durchgestrichen an.
+Die fünf Teile der API, die 0.6.2 als veraltet markiert hat, sind entfernt. Alles andere funktioniert wie bisher, und die Voraussetzungen bleiben gleich.
 
-| Veraltet                      | Stattdessen                                                                                        |
+| Entfernt                      | Stattdessen                                                                                        |
 | ----------------------------- | -------------------------------------------------------------------------------------------------- |
 | `returnPath`, `setReturnPath` | Eigener Zustand, wie in der [Routing-Anleitung](./guide/routing)                                   |
 | `unregisterTarget(key)`       | Die Aufräumfunktion, die [`registerTarget`](./api#register-an-external-dom-destination) zurückgibt |
 | `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                     |
 | `reset()`                     | `setSlotKey(null)`                                                                                 |
+
+TypeScript meldet jede verbliebene Verwendung. In reinem JavaScript zeigt `<Player.Host node={…} />` ohne Fehlermeldung nichts mehr an. Suche deshalb in deinem Code nach `node=`.
+
+Die folgenden Abschnitte beschreiben jede Version zum Zeitpunkt ihrer Veröffentlichung. Wo sie diese fünf erwähnen, gilt die Tabelle oben.
+
+## Von 0.6.1 auf 0.6.2 {#from-0-6-1-to-0-6-2}
+
+Das Verhalten hat sich nicht geändert. Die fünf Teile der API, die 0.7.0 entfernt, wurden als veraltet markiert, und Editoren zeigen sie durchgestrichen an. [Was du stattdessen verwendest](#from-0-6-x-to-0-7-0).
 
 ## Von 0.5.x auf 0.6.0 {#from-0-5-x-to-0-6-0}
 

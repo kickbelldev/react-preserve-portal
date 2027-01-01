@@ -1,36 +1,31 @@
 import { renderHook, act } from '@testing-library/react'
-import { describe, it, expect, beforeEach } from 'vitest'
-import { resetPortal, register, unregister, getOrCreatePortal } from './store'
+import { afterEach, describe, it, expect } from 'vitest'
+import { register, setSlotKey } from './store'
 import { usePortal } from './usePortal'
 
+const cleanups: (() => void)[] = []
+
 describe('usePortal', () => {
-  beforeEach(() => {
-    for (const id of ['test-portal', 'default']) {
-      for (const key of getOrCreatePortal(id).targets.keys())
-        unregister(id, key)
-    }
-    resetPortal('test-portal')
-    resetPortal('default')
+  afterEach(() => {
+    act(() => {
+      cleanups.splice(0).forEach((cleanup) => cleanup())
+      setSlotKey('test-portal', null)
+    })
   })
 
   it('uses hook with default portal ID', () => {
     const { result } = renderHook(() => usePortal())
 
     expect(result.current.slotKey).toBeNull()
-    expect(result.current.returnPath).toBeNull()
     expect(result.current.targets.size).toBe(0)
     expect(typeof result.current.setSlotKey).toBe('function')
-    expect(typeof result.current.setReturnPath).toBe('function')
-    expect(typeof result.current.reset).toBe('function')
     expect(typeof result.current.registerTarget).toBe('function')
-    expect(typeof result.current.unregisterTarget).toBe('function')
   })
 
   it('uses hook with custom portal ID', () => {
     const { result } = renderHook(() => usePortal('custom-portal'))
 
     expect(result.current.slotKey).toBeNull()
-    expect(result.current.returnPath).toBeNull()
   })
 
   it('sets slot key with setSlotKey', () => {
@@ -54,59 +49,24 @@ describe('usePortal', () => {
     expect(result.current.slotKey).toBeNull()
   })
 
-  it('sets return path with setReturnPath', () => {
-    const { result } = renderHook(() => usePortal('test-portal'))
-
-    act(() => {
-      result.current.setReturnPath('/test-path')
-    })
-
-    expect(result.current.returnPath).toBe('/test-path')
-  })
-
-  it('sets return path to null with setReturnPath', () => {
-    const { result } = renderHook(() => usePortal('test-portal'))
-
-    act(() => {
-      result.current.setReturnPath('/test-path')
-      result.current.setReturnPath(null)
-    })
-
-    expect(result.current.returnPath).toBeNull()
-  })
-
-  it('resets portal with reset', () => {
-    const { result } = renderHook(() => usePortal('test-portal'))
-
-    act(() => {
-      result.current.setSlotKey('test-slotKey')
-      result.current.setReturnPath('/test-path')
-      result.current.reset()
-    })
-
-    expect(result.current.slotKey).toBeNull()
-    expect(result.current.returnPath).toBeNull()
-    expect(result.current.targets.size).toBe(0)
-  })
-
   it('registers target with registerTarget', () => {
     const { result } = renderHook(() => usePortal('test-portal'))
     const target = document.createElement('div')
 
     act(() => {
-      result.current.registerTarget('test-slotKey', target)
+      cleanups.push(result.current.registerTarget('test-slotKey', target))
     })
 
     expect(result.current.targets.get('test-slotKey')).toBe(target)
   })
 
-  it('removes target with unregisterTarget', () => {
+  it('removes target with the cleanup from registerTarget', () => {
     const { result } = renderHook(() => usePortal('test-portal'))
     const target = document.createElement('div')
 
     act(() => {
-      result.current.registerTarget('test-slotKey', target)
-      result.current.unregisterTarget('test-slotKey')
+      const cleanup = result.current.registerTarget('test-slotKey', target)
+      cleanup()
     })
 
     expect(result.current.targets.has('test-slotKey')).toBe(false)
@@ -117,7 +77,7 @@ describe('usePortal', () => {
     const target = document.createElement('div')
 
     act(() => {
-      register('test-portal', 'external-slotKey', target)
+      cleanups.push(register('test-portal', 'external-slotKey', target))
     })
 
     expect(result.current.targets.get('external-slotKey')).toBe(target)
@@ -129,8 +89,8 @@ describe('usePortal', () => {
     const target2 = document.createElement('div')
 
     act(() => {
-      result.current.registerTarget('slotKey1', target1)
-      result.current.registerTarget('slotKey2', target2)
+      cleanups.push(result.current.registerTarget('slotKey1', target1))
+      cleanups.push(result.current.registerTarget('slotKey2', target2))
     })
 
     expect(result.current.targets.size).toBe(2)

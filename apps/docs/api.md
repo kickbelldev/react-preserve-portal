@@ -51,15 +51,14 @@ const Player = createPortal({
 </Player.Host>
 ```
 
-| Prop        | Type / default                               | Meaning                                                                                                          |
-| ----------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | Content to preserve. Supply either `children` or `node`.                                                         |
-| `node`      | `ReactNode`                                  | Content prop retained for compatibility. Deprecated; see [what to use instead](./migration#from-0-6-1-to-0-6-2). |
-| `as`        | HTML tag / `'div'`                           | Container tag, chosen at creation. Keep it stable while mounted.                                                 |
-| `className` | `string`                                     | Class of the container that wraps the content. From 0.6.0.                                                       |
-| `style`     | `CSSProperties`                              | Inline style of that container. From 0.6.0.                                                                      |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mount content immediately or wait for the first document connection.                                             |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | Animate from the old position to the new one on slot changes. See [below](#animate).                             |
+| Prop        | Type / default                               | Meaning                                                                              |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `children`  | `ReactNode`                                  | Content to preserve.                                                                 |
+| `as`        | HTML tag / `'div'`                           | Container tag, chosen at creation. Keep it stable while mounted.                     |
+| `className` | `string`                                     | Class of the container that wraps the content. From 0.6.0.                           |
+| `style`     | `CSSProperties`                              | Inline style of that container. From 0.6.0.                                          |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mount content immediately or wait for the first document connection.                 |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Animate from the old position to the new one on slot changes. See [below](#animate). |
 
 `mountWhen="connected"` helps when the content measures itself or uses `autoFocus` on its first render. [Details](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -147,16 +146,12 @@ To use an element that React does not render, [register it yourself](#register-a
 const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| Member                         | Type                                | Behavior                                                                                                                                                     |
-| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `slotKey`                      | Slot key or `null`                  | Current selection; initially `defaultSlot` or `null`.                                                                                                        |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Select a destination, or hide with `null`.                                                                                                                   |
-| `returnPath`                   | `string \| null`                    | Optional router metadata; initially `null`. Deprecated; see [what to use instead](./migration#from-0-6-1-to-0-6-2).                                          |
-| `setReturnPath(path)`          | `(string \| null) => void`          | Set metadata without changing the URL. Deprecated; see [what to use instead](./migration#from-0-6-1-to-0-6-2).                                               |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Snapshot of registered destinations. Do not mutate it.                                                                                                       |
-| `registerTarget(key, element)` | Returns `() => void`                | Register a manual destination and return an ownership-safe cleanup.                                                                                          |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Remove every registration for a key. Deprecated; see [what to use instead](./migration#from-0-6-1-to-0-6-2).                                                 |
-| `reset()`                      | `() => void`                        | Hide content and clear `returnPath`. Keep destinations and content's internal state. Deprecated; see [what to use instead](./migration#from-0-6-1-to-0-6-2). |
+| Member                         | Type                                | Behavior                                                            |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------- |
+| `slotKey`                      | Slot key or `null`                  | Current selection; initially `defaultSlot` or `null`.               |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Select a destination, or hide with `null`.                          |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Snapshot of registered destinations. Do not mutate it.              |
+| `registerTarget(key, element)` | Returns `() => void`                | Register a manual destination and return an ownership-safe cleanup. |
 
 **Is the content on the page?** `slotKey` only says what is selected. The Slot can be missing or hidden. Use `slotKey !== null && targets.has(slotKey)` to check that the selected Slot is mounted.
 

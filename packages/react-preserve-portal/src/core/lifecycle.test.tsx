@@ -13,7 +13,7 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createPortal } from './createPortal'
 
 describe('portal lifecycle', () => {
-  it('preserves DOM, React state and effects across moves, hiding and reset in StrictMode', () => {
+  it('preserves DOM, React state and effects across moves and hiding in StrictMode', () => {
     const Portal = createPortal({ id: 'preservation', slots: ['main', 'mini'] })
     const mount = vi.fn()
     const unmount = vi.fn()
@@ -44,10 +44,6 @@ describe('portal lifecycle', () => {
     expect(screen.getByTestId('mini')).toContainElement(button)
     expect(button).toHaveTextContent('1')
     act(() => result.current.setSlotKey(null))
-    expect(button.isConnected).toBe(false)
-    act(() => result.current.setSlotKey('main'))
-    expect(screen.getByRole('button')).toBe(button)
-    act(() => result.current.reset())
     expect(button.isConnected).toBe(false)
     expect(result.current.targets.size).toBe(2)
     act(() => result.current.setSlotKey('mini'))
@@ -161,24 +157,16 @@ describe('portal lifecycle', () => {
     container.remove()
   })
 
-  it('infers literal slot types without as const and retains the legacy node API', () => {
+  it('infers literal slot types without as const', () => {
     const Portal = createPortal({ id: 'inference', slots: ['main', 'mini'] })
     const { result } = renderHook(() => Portal.usePortal())
     expectTypeOf(result.current.slotKey).toEqualTypeOf<'main' | 'mini' | null>()
     expectTypeOf(Portal.id).toEqualTypeOf<'inference'>()
     // @ts-expect-error Unknown slot keys must fail the type check.
     const invalidSlot = <Portal.Slot slotKey="other" />
-    // @ts-expect-error Host cannot receive both content APIs.
-    const invalidHost = <Portal.Host node="old">new</Portal.Host>
+    // @ts-expect-error Host needs content.
+    const emptyHost = <Portal.Host />
     void invalidSlot
-    void invalidHost
-    render(
-      <>
-        <Portal.Host node={<span>legacy</span>} />
-        <Portal.Slot slotKey="main" />
-      </>,
-    )
-    act(() => result.current.setSlotKey('main'))
-    expect(screen.getByText('legacy')).toBeInTheDocument()
+    void emptyHost
   })
 })

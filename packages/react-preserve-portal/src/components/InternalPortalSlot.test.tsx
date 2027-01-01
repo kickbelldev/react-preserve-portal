@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { resetPortal, getOrCreatePortal } from '../model/store'
+import { setSlotKey, getOrCreatePortal } from '../model/store'
 import { InternalPortalSlot } from './InternalPortalSlot'
 
 describe('InternalPortalSlot', () => {
   beforeEach(() => {
-    resetPortal('test-portal')
-    resetPortal('default')
+    setSlotKey('test-portal', null)
+    setSlotKey('default', null)
   })
 
   it('renders with default portal ID', () => {

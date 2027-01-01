@@ -1,20 +1,28 @@
 ---
-title: Migrando para a 0.6
-description: Conheça as APIs da 0.6.0 e o novo fade-out ao ocultar, com notas de migração para versões anteriores.
+title: Migrando para a 0.7
+description: Substitua as APIs removidas na 0.7.0, com notas de migração para versões anteriores.
 ---
 
-# Migrando para a 0.6
+# Migrando para a 0.7
 
-## Da 0.6.1 para a 0.6.2 {#from-0-6-1-to-0-6-2}
+## Da 0.6.x para a 0.7.0 {#from-0-6-x-to-0-7-0}
 
-As chamadas existentes continuam funcionando. Estas partes da API agora estão obsoletas e serão removidas na 0.7.0. Os editores as mostram riscadas.
+As cinco partes da API que a 0.6.2 marcou como obsoletas foram removidas. Todo o resto funciona como antes, e os requisitos não mudaram.
 
-| Obsoleto                      | Use no lugar                                                                                   |
+| Removido                      | Use no lugar                                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- |
 | `returnPath`, `setReturnPath` | Seu próprio estado, como no [guia de rotas](./guide/routing)                                   |
 | `unregisterTarget(key)`       | A função de limpeza que [`registerTarget`](./api#register-an-external-dom-destination) retorna |
 | `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                 |
 | `reset()`                     | `setSlotKey(null)`                                                                             |
+
+O TypeScript aponta cada uso restante. Em JavaScript puro, `<Player.Host node={…} />` não mostra mais nada e não gera erro, então procure por `node=` no seu código.
+
+As seções abaixo descrevem cada versão na época do lançamento. Quando mencionarem essas cinco, use a tabela acima.
+
+## Da 0.6.1 para a 0.6.2 {#from-0-6-1-to-0-6-2}
+
+O comportamento não mudou. As cinco partes da API que a 0.7.0 remove foram marcadas como obsoletas, e os editores as mostram riscadas. [Veja o que usar no lugar](#from-0-6-x-to-0-7-0).
 
 ## Da 0.5.x para a 0.6.0 {#from-0-5-x-to-0-6-0}
 

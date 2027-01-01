@@ -27,7 +27,6 @@ const getServerSnapshot = () => false
 function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
   portalId = DEFAULT_PORTAL_ID,
   defaultSlot,
-  node,
   children,
   as: container = 'div' as T,
   className,
@@ -176,9 +175,7 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
     [unmanagedNode],
   )
 
-  return hasMounted
-    ? createPortal(children !== undefined ? children : node, unmanagedNode)
-    : null
+  return hasMounted ? createPortal(children, unmanagedNode) : null
 }
 
 export function InternalPortalHost<

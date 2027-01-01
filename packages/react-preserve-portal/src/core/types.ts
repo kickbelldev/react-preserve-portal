@@ -16,8 +16,8 @@ export interface CreatePortalOptions<
   id: TId
   slots: TSlots
   /**
-   * Slot selected until `setSlotKey` or `reset` changes it. Default: none, so
-   * content starts hidden. Applied when the ID's state is first created.
+   * Slot selected until `setSlotKey` changes it. Default: none, so content starts
+   * hidden. Applied when the ID's state is first created.
    */
   defaultSlot?: TSlots[number]
 }
@@ -48,14 +48,9 @@ export type HostProps<T extends keyof HTMLElementTagNameMap = 'div'> = {
    * Default false.
    */
   animate?: boolean | PortalAnimation
-} & (
-  | { children: ReactNode; node?: never }
-  | {
-      /** @deprecated Use `children`. Removed in 0.7.0. */
-      node: ReactNode
-      children?: never
-    }
-)
+  /** Content to preserve. */
+  children: ReactNode
+}
 
 /**
  * A DOM destination for portal content.
@@ -81,20 +76,9 @@ export interface SlotProps<
 export interface UsePortalReturn<TSlot extends string> {
   slotKey: TSlot | null
   setSlotKey: (key: TSlot | null) => void
-  /** @deprecated Keep this in your own state. Removed in 0.7.0. */
-  returnPath: string | null
-  /** @deprecated Keep this in your own state. Removed in 0.7.0. */
-  setReturnPath: (path: string | null) => void
   targets: ReadonlyMap<TSlot, HTMLElement>
-  /** @deprecated Call `setSlotKey(null)`. Removed in 0.7.0. */
-  reset: () => void
   /** Register a manual destination; returns an ownership-safe cleanup function. */
   registerTarget: (slotKey: TSlot, target: HTMLElement) => () => void
-  /**
-   * @deprecated Call the cleanup returned by `registerTarget`. This also removes
-   * mounted Slots, which do not register again. Removed in 0.7.0.
-   */
-  unregisterTarget: (slotKey: TSlot) => void
 }
 
 /**
@@ -112,7 +96,7 @@ export interface TypedPortal<TId extends string, TSlot extends string> {
   usePortal: () => UsePortalReturn<TSlot>
   /**
    * Read only the selected slot. Unlike `usePortal`, it does not re-render when
-   * destinations register or `returnPath` changes.
+   * destinations register.
    */
   useSlotKey: () => TSlot | null
   /**

@@ -1,12 +1,12 @@
 import { render, screen, waitFor, act } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { resetPortal, setSlotKey, register } from '../model/store'
+import { setSlotKey, register } from '../model/store'
 import { InternalPortalHost } from './InternalPortalHost'
 
 describe('InternalPortalHost', () => {
   beforeEach(() => {
-    resetPortal('test-portal')
-    resetPortal('default')
+    setSlotKey('test-portal', null)
+    setSlotKey('default', null)
   })
 
   it('renders with default portal ID', () => {
@@ -16,7 +16,11 @@ describe('InternalPortalHost', () => {
     register('default', 'main', target)
     setSlotKey('default', 'main')
 
-    render(<InternalPortalHost node={<div>Test Content</div>} />)
+    render(
+      <InternalPortalHost>
+        <div>Test Content</div>
+      </InternalPortalHost>,
+    )
 
     expect(screen.getByText('Test Content')).toBeInTheDocument()
     expect(
@@ -34,10 +38,9 @@ describe('InternalPortalHost', () => {
     setSlotKey('custom-portal', 'main')
 
     render(
-      <InternalPortalHost
-        portalId="custom-portal"
-        node={<div>Custom Portal Content</div>}
-      />,
+      <InternalPortalHost portalId="custom-portal">
+        <div>Custom Portal Content</div>
+      </InternalPortalHost>,
     )
 
     expect(screen.getByText('Custom Portal Content')).toBeInTheDocument()
@@ -53,7 +56,9 @@ describe('InternalPortalHost', () => {
     setSlotKey('default', 'main')
 
     render(
-      <InternalPortalHost as="section" node={<div>Section Content</div>} />,
+      <InternalPortalHost as="section">
+        <div>Section Content</div>
+      </InternalPortalHost>,
     )
 
     const content = screen.getByText('Section Content')
@@ -71,7 +76,11 @@ describe('InternalPortalHost', () => {
     register('default', 'main', target)
     // setSlotKey is not called
 
-    render(<InternalPortalHost node={<div>Should Not Render</div>} />)
+    render(
+      <InternalPortalHost>
+        <div>Should Not Render</div>
+      </InternalPortalHost>,
+    )
 
     // Portal is not connected to target, so it's not rendered to body
     expect(screen.queryByText('Should Not Render')).not.toBeInTheDocument()
@@ -91,7 +100,11 @@ describe('InternalPortalHost', () => {
     register('default', 'slotKey2', target2)
     setSlotKey('default', 'slotKey1')
 
-    render(<InternalPortalHost node={<div>Moving Content</div>} />)
+    render(
+      <InternalPortalHost>
+        <div>Moving Content</div>
+      </InternalPortalHost>,
+    )
 
     await waitFor(() => {
       expect(
@@ -121,7 +134,9 @@ describe('InternalPortalHost', () => {
     setSlotKey('default', 'main')
 
     const { unmount } = render(
-      <InternalPortalHost node={<div>Will Be Removed</div>} />,
+      <InternalPortalHost>
+        <div>Will Be Removed</div>
+      </InternalPortalHost>,
     )
 
     expect(target.children.length).toBeGreaterThan(0)
@@ -142,8 +157,12 @@ describe('InternalPortalHost', () => {
 
     render(
       <>
-        <InternalPortalHost node={<div>Content 1</div>} />
-        <InternalPortalHost node={<div>Content 2</div>} />
+        <InternalPortalHost>
+          <div>Content 1</div>
+        </InternalPortalHost>
+        <InternalPortalHost>
+          <div>Content 2</div>
+        </InternalPortalHost>
       </>,
     )
 

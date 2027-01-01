@@ -70,17 +70,6 @@ describe('same-key slot registrations', () => {
     act(() => cleanups[0]())
     expect(result.current.targets.has('main')).toBe(false)
   })
-
-  it('removes every registration for a key with unregisterTarget(key)', () => {
-    const Portal = createPortal({ id: 'stack-clear', slots: ['main'] })
-    const { result } = renderHook(() => Portal.usePortal())
-    act(() => {
-      result.current.registerTarget('main', document.createElement('div'))
-      result.current.registerTarget('main', document.createElement('div'))
-    })
-    act(() => result.current.unregisterTarget('main'))
-    expect(result.current.targets.has('main')).toBe(false)
-  })
 })
 
 describe('moveBefore fallback', () => {

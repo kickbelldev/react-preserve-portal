@@ -37,15 +37,15 @@ describe('defaultSlot', () => {
     expect(note.isConnected).toBe(false)
   })
 
-  it('stays hidden after reset() instead of returning to the default', () => {
+  it('stays hidden after setSlotKey(null) instead of returning to the default', () => {
     const Portal = createPortal({
-      id: 'default-reset',
+      id: 'default-hide',
       slots,
       defaultSlot: 'main',
     })
     const { result } = renderHook(() => Portal.usePortal())
     expect(result.current.slotKey).toBe('main')
-    act(() => result.current.reset())
+    act(() => result.current.setSlotKey(null))
     expect(result.current.slotKey).toBeNull()
   })
 

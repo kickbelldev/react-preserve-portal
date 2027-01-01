@@ -6,13 +6,13 @@ import {
   renderHook,
 } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { resetPortal } from '../model/store'
+import { setSlotKey } from '../model/store'
 import { createPortal } from './createPortal'
 
 describe('createPortal', () => {
   beforeEach(() => {
-    resetPortal('test-video')
-    resetPortal('test-audio')
+    setSlotKey('test-video', null)
+    setSlotKey('test-audio', null)
   })
 
   it('returns id and slots', () => {
@@ -47,7 +47,9 @@ describe('createPortal', () => {
 
       return (
         <>
-          <VideoPortal.Host node={<div>Video Content</div>} />
+          <VideoPortal.Host>
+            <div>Video Content</div>
+          </VideoPortal.Host>
           <VideoPortal.Slot slotKey="main" data-testid="main-slot" />
           <button onClick={() => setSlotKey('main')}>Show Main</button>
         </>
@@ -80,7 +82,9 @@ describe('createPortal', () => {
 
       return (
         <>
-          <VideoPortal.Host node={<div>Video Content</div>} />
+          <VideoPortal.Host>
+            <div>Video Content</div>
+          </VideoPortal.Host>
           <div data-testid="main-container">
             <VideoPortal.Slot slotKey="main" />
           </div>
@@ -133,8 +137,12 @@ describe('createPortal', () => {
 
       return (
         <>
-          <VideoPortal.Host node={<div>Video</div>} />
-          <AudioPortal.Host node={<div>Audio</div>} />
+          <VideoPortal.Host>
+            <div>Video</div>
+          </VideoPortal.Host>
+          <AudioPortal.Host>
+            <div>Audio</div>
+          </AudioPortal.Host>
 
           <div data-testid="video-main">
             <VideoPortal.Slot slotKey="main" />
@@ -194,53 +202,9 @@ describe('createPortal', () => {
     const { result } = renderHook(() => VideoPortal.usePortal())
 
     expect(result.current.slotKey).toBeNull()
-    expect(result.current.returnPath).toBeNull()
     expect(result.current.targets.size).toBe(2)
     expect(result.current.targets.has('main')).toBe(true)
     expect(result.current.targets.has('mini')).toBe(true)
-  })
-
-  it('sets and gets returnPath', () => {
-    const VideoPortal = createPortal({
-      id: 'test-video',
-      slots: ['main'],
-    } as const)
-
-    render(<VideoPortal.Slot slotKey="main" />)
-
-    const { result } = renderHook(() => VideoPortal.usePortal())
-
-    act(() => {
-      result.current.setReturnPath('/video/123')
-    })
-
-    expect(result.current.returnPath).toBe('/video/123')
-  })
-
-  it('resets state with reset()', () => {
-    const VideoPortal = createPortal({
-      id: 'test-video',
-      slots: ['main'],
-    } as const)
-
-    render(<VideoPortal.Slot slotKey="main" />)
-
-    const { result } = renderHook(() => VideoPortal.usePortal())
-
-    act(() => {
-      result.current.setSlotKey('main')
-      result.current.setReturnPath('/video/123')
-    })
-
-    expect(result.current.slotKey).toBe('main')
-    expect(result.current.returnPath).toBe('/video/123')
-
-    act(() => {
-      result.current.reset()
-    })
-
-    expect(result.current.slotKey).toBeNull()
-    expect(result.current.returnPath).toBeNull()
   })
 
   it('passes HTML attributes to Slot', () => {
@@ -272,7 +236,9 @@ describe('createPortal', () => {
 
       return (
         <>
-          <VideoPortal.Host as="section" node={<div>Content</div>} />
+          <VideoPortal.Host as="section">
+            <div>Content</div>
+          </VideoPortal.Host>
           <VideoPortal.Slot slotKey="main" />
           <button onClick={() => setSlotKey('main')}>Show</button>
         </>
