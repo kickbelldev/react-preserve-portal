@@ -136,7 +136,8 @@ See the [API reference](https://kickbelldev.github.io/react-preserve-portal/api.
 
 This applies to moves between two slots that are both on the page. Chrome and
 Edge 133+ and Firefox 144+ move the node with the browser's `moveBefore`. Older
-versions behave like Safari. Safari was tested on macOS, not yet on iOS.
+versions behave like Safari. Safari was tested on macOS
+and in the iOS 27.3 simulator, not on a physical iPhone.
 
 - **Hiding** keeps the component mounted, so its state stays and its effects keep
   running. Playback can be interrupted, so pause media yourself when you hide it.

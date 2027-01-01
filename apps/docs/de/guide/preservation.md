@@ -32,6 +32,8 @@ Bei anderen Änderungen bleibt weniger erhalten:
 
 **Eine Ausnahme in Firefox.** CSS-Animationen beginnen von vorn, wenn der Inhalt sowohl ein `<iframe>` als auch das `<style>` mit ihren `@keyframes` enthält. Das passiert in Firefox auch mit `moveBefore` allein. Lass dieses `<style>` außerhalb von `Host`.
 
+**Text in Komposition.** Verschieben Sie den Inhalt möglichst erst nach dem Event `compositionend`. Ein Verschieben mittendrin kann die Silbe trennen, und Browser melden dem Editor nicht immer, dass die Komposition beendet ist. In unserem Test mit Chromium bemerkte Quill den danach getippten Text erst, als eine weitere Komposition abgeschlossen war.
+
 ::: warning Ausblenden ist nicht Pausieren
 Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements laufen weiter. Um ein Video anzuhalten, rufe selbst `pause()` auf.
 :::
@@ -42,7 +44,7 @@ Neuere Browser haben `moveBefore`, das ein Element verschiebt, ohne es zurückzu
 
 - **Der Fokus** kehrt zu dem Element zurück, das ihn hatte. Dieses Element erhält ein weiteres `focus`-Ereignis.
 - **Scrollpositionen** im Inhalt kommen ohne Scroll-Animation zurück, außer in einem Shadow DOM.
-- **Videos** laufen in den meisten Fällen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS, nicht unter iOS.
+- **Videos** laufen in den meisten Fällen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS und im Simulator von iOS 27.3, nicht auf einem echten iPhone.
 
 iframes laden neu, CSS-Animationen starten von vorn, und das Vollbild endet. Die Bibliothek ruft nie `play()` oder `pause()` für dich auf.
 
