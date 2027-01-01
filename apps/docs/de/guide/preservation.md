@@ -11,14 +11,14 @@ description: Sieh, was ein Verschieben in welchem Browser übersteht, was das Au
 
 Beim Verschieben zwischen zwei Slots, die beide auf der Seite sind:
 
-|                                                                         | Chrome und Edge 133+, Firefox 144+ | Safari und ältere Versionen                         |
-| ----------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
-| DOM-Knoten, React-State, Eingabewerte, Canvas und WebGL                 | Bleiben                            | Bleiben                                             |
-| Fokus, Scrollposition, Editor-Cursor                                    | Bleiben                            | [Werden wiederhergestellt](#without-movebefore)     |
-| Videowiedergabe                                                         | Bleibt                             | [Bleibt in den meisten Fällen](#without-movebefore) |
-| Inhalt von iframes, CSS-Animationen                                     | Bleiben                            | Beginnen von vorn                                   |
-| Vollbild                                                                | Bleibt                             | Endet                                               |
-| Text, der noch zusammengesetzt wird, etwa auf Koreanisch oder Japanisch | Kann abbrechen                     | Kann abbrechen                                      |
+|                                                                         | Chrome und Edge 133+, Firefox 144+                    | Safari und ältere Versionen                         |
+| ----------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------- |
+| DOM-Knoten, React-State, Eingabewerte, Canvas und WebGL                 | Bleiben                                               | Bleiben                                             |
+| Fokus, Scrollposition, Editor-Cursor                                    | Bleiben                                               | [Werden wiederhergestellt](#without-movebefore)     |
+| Videowiedergabe                                                         | Bleibt                                                | [Bleibt in den meisten Fällen](#without-movebefore) |
+| Inhalt von iframes, CSS-Animationen                                     | Bleiben                                               | Beginnen von vorn                                   |
+| Vollbild                                                                | Bleibt                                                | Endet                                               |
+| Text, der noch zusammengesetzt wird, etwa auf Koreanisch oder Japanisch | Kann [doppelt oder getrennt](#composition) erscheinen | Kann abbrechen                                      |
 
 Bei anderen Änderungen bleibt weniger erhalten:
 
@@ -32,11 +32,57 @@ Bei anderen Änderungen bleibt weniger erhalten:
 
 **Eine Ausnahme in Firefox.** CSS-Animationen beginnen von vorn, wenn der Inhalt sowohl ein `<iframe>` als auch das `<style>` mit ihren `@keyframes` enthält. Das passiert in Firefox auch mit `moveBefore` allein. Lass dieses `<style>` außerhalb von `Host`.
 
-**Text in Komposition.** Verschieben Sie den Inhalt möglichst erst nach dem Event `compositionend`. Ein Verschieben mittendrin kann die Silbe trennen, und Browser melden dem Editor nicht immer, dass die Komposition beendet ist. In unserem Test mit Chromium bemerkte Quill den danach getippten Text erst, als eine weitere Komposition abgeschlossen war.
-
 ::: warning Ausblenden ist nicht Pausieren
 Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements laufen weiter. Um ein Video anzuhalten, rufe selbst `pause()` auf.
 :::
+
+### Text in Komposition {#composition}
+
+Eingabemethoden für Koreanisch, Japanisch und Chinesisch bilden ein Zeichen aus mehreren Tastendrücken. Verschieben Sie einen Editor in dieser Zeit möglichst nicht.
+
+- **Chromium** kann unfertige Zeichen in einem `contenteditable`-Editor wie TipTap oder Quill zurücklassen. Beim Verschieben nach jeder Taste wurde aus `안` der Text `ㅇ아안`. Ein einfaches `<input>` blieb korrekt.
+- **Firefox** kann das Zeichen trennen, etwa in `ㅇㅏㄴ`.
+- **Safari** unter macOS und die Web-Ansicht einer App auf einem iPhone behielten den Text in unseren Tests mit Koreanisch korrekt bei.
+
+Die Browser verhalten sich auch mit `moveBefore` allein so. Wenn ein Verschieben während der Eingabe vorkommen kann, warten Sie, bis das Zeichen fertig ist:
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// Anstelle von Notes.setSlotKey verwenden.
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+Behalten Sie die kurze Wartezeit bei. Firefox kann `compositionend` etwas früher melden, als das Zeichen ankommt, und ein Verschieben in diesem Moment verliert es.
 
 ### Browser ohne `moveBefore` {#without-movebefore}
 
@@ -44,7 +90,7 @@ Neuere Browser haben [`moveBefore`](https://developer.mozilla.org/en-US/docs/Web
 
 - **Der Fokus** kehrt zu dem Element zurück, das ihn hatte. Dieses Element erhält ein weiteres `focus`-Ereignis.
 - **Scrollpositionen** im Inhalt kommen ohne Scroll-Animation zurück, außer in einem Shadow DOM.
-- **Videos** laufen in den meisten Fällen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS und im Simulator von iOS 27.3, nicht auf einem echten iPhone.
+- **Videos** laufen in den meisten Fällen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS, im Simulator von iOS 27.3 und in der Web-Ansicht einer App auf einem iPhone.
 
 iframes laden neu, CSS-Animationen starten von vorn, und das Vollbild endet. Die Bibliothek ruft nie `play()` oder `pause()` für dich auf.
 

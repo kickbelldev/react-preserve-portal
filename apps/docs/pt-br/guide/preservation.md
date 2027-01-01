@@ -11,14 +11,14 @@ O `Host` cria um elemento contêiner e sempre renderiza seu conteúdo nele. Sele
 
 Em um movimento entre dois Slots que estão na página:
 
-|                                                                 | Chrome e Edge 133+, Firefox 144+ | Safari e versões mais antigas                       |
-| --------------------------------------------------------------- | -------------------------------- | --------------------------------------------------- |
-| Nós do DOM, estado do React, valores dos campos, canvas e WebGL | Mantidos                         | Mantidos                                            |
-| Foco, posição de rolagem, cursor do editor                      | Mantidos                         | [Restaurados](#without-movebefore)                  |
-| Reprodução de vídeo                                             | Mantida                          | [Mantida na maioria dos casos](#without-movebefore) |
-| Conteúdo de iframes, animações CSS                              | Mantidos                         | Recomeçam do zero                                   |
-| Tela cheia                                                      | Mantida                          | Termina                                             |
-| Texto ainda em composição, como em coreano ou japonês           | Pode ser interrompido            | Pode ser interrompido                               |
+|                                                                 | Chrome e Edge 133+, Firefox 144+               | Safari e versões mais antigas                       |
+| --------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| Nós do DOM, estado do React, valores dos campos, canvas e WebGL | Mantidos                                       | Mantidos                                            |
+| Foco, posição de rolagem, cursor do editor                      | Mantidos                                       | [Restaurados](#without-movebefore)                  |
+| Reprodução de vídeo                                             | Mantida                                        | [Mantida na maioria dos casos](#without-movebefore) |
+| Conteúdo de iframes, animações CSS                              | Mantidos                                       | Recomeçam do zero                                   |
+| Tela cheia                                                      | Mantida                                        | Termina                                             |
+| Texto ainda em composição, como em coreano ou japonês           | Pode ser [duplicado ou dividido](#composition) | Pode ser interrompido                               |
 
 Outras mudanças preservam menos:
 
@@ -32,11 +32,57 @@ Outras mudanças preservam menos:
 
 **Uma exceção no Firefox.** As animações CSS recomeçam do zero se o conteúdo tiver ao mesmo tempo um `<iframe>` e o `<style>` que define seus `@keyframes`. No Firefox isso acontece também só com `moveBefore`. Deixe esse `<style>` fora do `Host`.
 
-**Texto em composição.** Se puder, mova o conteúdo depois do evento `compositionend`. Um movimento no meio pode dividir a sílaba, e os navegadores nem sempre avisam o editor de que a composição terminou. No nosso teste com o Chromium, o Quill não percebeu o que foi digitado em seguida até outra composição terminar.
-
 ::: warning Ocultar não é pausar
 O conteúdo oculto continua montado. Seus efeitos, timers e inscrições continuam rodando. Para parar um vídeo, chame `pause()` você mesmo.
 :::
+
+### Texto em composição {#composition}
+
+Os métodos de entrada de coreano, japonês e chinês formam uma letra com várias teclas. Evite mover um editor enquanto isso acontece.
+
+- **O Chromium** pode deixar letras incompletas em um editor `contenteditable`, como TipTap ou Quill. Ao mover a cada tecla enquanto `안` era digitado, o resultado foi `ㅇ아안`. Um `<input>` comum continuou correto.
+- **O Firefox** pode dividir a letra, como em `ㅇㅏㄴ`.
+- **O Safari** no macOS e a visualização web de um aplicativo em um iPhone mantiveram o texto correto nos nossos testes com coreano.
+
+Os navegadores fazem o mesmo só com `moveBefore`. Se um movimento puder acontecer enquanto o usuário digita, espere a letra ficar pronta:
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// Use no lugar de Notes.setSlotKey.
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+Mantenha a espera curta. O Firefox pode avisar `compositionend` um pouco antes de a letra chegar, e mover nesse momento faz com que ela se perca.
 
 ### Navegadores sem `moveBefore` {#without-movebefore}
 
@@ -44,7 +90,7 @@ Navegadores mais novos têm [`moveBefore`](https://developer.mozilla.org/en-US/d
 
 - **O foco** volta ao elemento que o tinha. Esse elemento recebe outro evento `focus`.
 - **As posições de rolagem** dentro do conteúdo voltam sem animação, exceto dentro de um Shadow DOM.
-- **O vídeo** continua tocando na maioria dos casos. A biblioteca recalcula o layout do conteúdo logo depois do movimento, porque, do contrário, o Safari pode recriar a saída de vídeo e fazer o som pular ou travar por cerca de um segundo. Isso foi testado no Safari para macOS e no simulador do iOS 27.3, não em um iPhone físico.
+- **O vídeo** continua tocando na maioria dos casos. A biblioteca recalcula o layout do conteúdo logo depois do movimento, porque, do contrário, o Safari pode recriar a saída de vídeo e fazer o som pular ou travar por cerca de um segundo. Isso foi testado no Safari para macOS, no simulador do iOS 27.3 e na visualização web de um aplicativo em um iPhone.
 
 Os iframes são recarregados, as animações CSS recomeçam e a tela cheia termina. A biblioteca nunca chama `play()` nem `pause()` por você.
 

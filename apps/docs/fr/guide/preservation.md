@@ -11,14 +11,14 @@ description: Voyez ce qui survit à un déplacement dans chaque navigateur, ce q
 
 Pour un déplacement entre deux Slots présents dans la page :
 
-|                                                               | Chrome et Edge 133+, Firefox 144+ | Safari et versions plus anciennes                        |
-| ------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------- |
-| Nœuds DOM, état React, valeurs des champs, canvas et WebGL    | Conservés                         | Conservés                                                |
-| Focus, position de défilement, curseur de l’éditeur           | Conservés                         | [Restaurés](#without-movebefore)                         |
-| Lecture vidéo                                                 | Conservée                         | [Conservée dans la plupart des cas](#without-movebefore) |
-| Contenu des iframes, animations CSS                           | Conservés                         | Repartent de zéro                                        |
-| Plein écran                                                   | Conservé                          | Se termine                                               |
-| Texte en cours de composition, comme en coréen ou en japonais | Peut être interrompu              | Peut être interrompu                                     |
+|                                                               | Chrome et Edge 133+, Firefox 144+           | Safari et versions plus anciennes                        |
+| ------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| Nœuds DOM, état React, valeurs des champs, canvas et WebGL    | Conservés                                   | Conservés                                                |
+| Focus, position de défilement, curseur de l’éditeur           | Conservés                                   | [Restaurés](#without-movebefore)                         |
+| Lecture vidéo                                                 | Conservée                                   | [Conservée dans la plupart des cas](#without-movebefore) |
+| Contenu des iframes, animations CSS                           | Conservés                                   | Repartent de zéro                                        |
+| Plein écran                                                   | Conservé                                    | Se termine                                               |
+| Texte en cours de composition, comme en coréen ou en japonais | Peut être [dupliqué ou coupé](#composition) | Peut être interrompu                                     |
 
 D’autres changements conservent moins de choses :
 
@@ -32,11 +32,57 @@ D’autres changements conservent moins de choses :
 
 **Une exception dans Firefox.** Les animations CSS repartent de zéro si le contenu comporte à la fois une `<iframe>` et le `<style>` qui définit leurs `@keyframes`. Firefox se comporte ainsi même avec `moveBefore` seul. Placez ce `<style>` en dehors de `Host`.
 
-**Texte en cours de composition.** Si possible, déplacez le contenu après l’événement `compositionend`. Un déplacement en pleine composition peut couper la syllabe, et les navigateurs ne signalent pas toujours à l’éditeur que la composition est terminée. Dans notre test avec Chromium, Quill n’a pas vu le texte saisi ensuite avant la fin d’une autre composition.
-
 ::: warning Masquer n’est pas mettre en pause
 Le contenu masqué reste monté. Ses effets, ses minuteurs et ses abonnements continuent. Pour arrêter une vidéo, appelez vous-même `pause()`.
 :::
+
+### Texte en cours de composition {#composition}
+
+Les méthodes de saisie du coréen, du japonais et du chinois forment une lettre en plusieurs frappes. Évitez de déplacer un éditeur pendant ce temps.
+
+- **Chromium** peut laisser des lettres inachevées dans un éditeur `contenteditable`, comme TipTap ou Quill. En déplaçant à chaque touche pendant la saisie de `안`, nous avons obtenu `ㅇ아안`. Un simple `<input>` est resté correct.
+- **Firefox** peut couper la lettre, comme dans `ㅇㅏㄴ`.
+- **Safari** sur macOS et la vue web d’une application sur un iPhone ont gardé un texte correct dans nos tests en coréen.
+
+Les navigateurs font de même avec `moveBefore` seul. Si un déplacement peut survenir pendant la saisie, attendez que la lettre soit terminée :
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// À utiliser à la place de Notes.setSlotKey.
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+Gardez cette courte attente. Firefox peut signaler `compositionend` un peu avant l’arrivée de la lettre, et un déplacement à cet instant la fait disparaître.
 
 ### Navigateurs sans `moveBefore` {#without-movebefore}
 
@@ -44,7 +90,7 @@ Les navigateurs récents disposent de [`moveBefore`](https://developer.mozilla.o
 
 - **Le focus** revient à l’élément qui l’avait. Cet élément reçoit un nouvel événement `focus`.
 - **Les positions de défilement** à l’intérieur du contenu reviennent sans animation, sauf dans un Shadow DOM.
-- **La vidéo** continue dans la plupart des cas. La bibliothèque recalcule la mise en page du contenu juste après le déplacement, car sinon Safari peut reconstruire la sortie vidéo et faire sauter ou couper le son pendant environ une seconde. Cela a été testé dans Safari sur macOS et dans le simulateur iOS 27.3, pas sur un iPhone physique.
+- **La vidéo** continue dans la plupart des cas. La bibliothèque recalcule la mise en page du contenu juste après le déplacement, car sinon Safari peut reconstruire la sortie vidéo et faire sauter ou couper le son pendant environ une seconde. Cela a été testé dans Safari sur macOS, dans le simulateur iOS 27.3 et dans la vue web d’une application sur un iPhone.
 
 Les iframes se rechargent, les animations CSS redémarrent et le plein écran se termine. La bibliothèque n’appelle jamais `play()` ni `pause()` à votre place.
 

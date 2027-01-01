@@ -18,7 +18,7 @@ description: 了解各浏览器在移动时保留什么、隐藏时会发生什�
 | 视频播放                                      | 保留                              | [多数情况下保留](#without-movebefore) |
 | iframe 内容、CSS 动画                         | 保留                              | 重新开始                              |
 | 全屏                                          | 保留                              | 退出                                  |
-| 尚未完成组字的输入，例如韩语或日语            | 可能中断                          | 可能中断                              |
+| 尚未完成组字的输入，例如韩语或日语            | [可能重复或拆开](#composition)    | 可能中断                              |
 
 其他变化保留得更少：
 
@@ -32,11 +32,57 @@ description: 了解各浏览器在移动时保留什么、隐藏时会发生什�
 
 **Firefox 中的一个例外。**如果内容中同时有 `<iframe>` 和定义 `@keyframes` 的 `<style>`，CSS 动画会重新开始。单独使用 `moveBefore` 时也是如此。请把该 `<style>` 放在 `Host` 之外。
 
-**正在组字的文本。**请尽量在 `compositionend` 事件之后再移动。在组字过程中移动可能会把字拆开，而且浏览器不一定会通知编辑器组字已经结束。在我们的 Chromium 测试中，Quill 在下一次组字完成之前没有识别到随后输入的内容。
-
 ::: warning 隐藏不等于暂停
 隐藏的内容仍处于挂载状态。它的 Effect、定时器和订阅会继续运行。要停止视频，请自己调用 `pause()`。
 :::
+
+### 正在组字的文本 {#composition}
+
+中文、日语和韩语输入法需要按多次键才能完成一个字。在此期间请尽量不要移动编辑器。
+
+- **Chromium** 可能会在 TipTap、Quill 等 `contenteditable` 编辑器中留下未完成的字。输入韩语 `안` 时每按一次键就移动一次，结果变成 `ㅇ아안`。普通的 `<input>` 保持正确。
+- **Firefox** 可能会把字拆开，例如 `ㅇㅏㄴ`。
+- macOS 的 **Safari** 和 iPhone 的应用内 WebView 在用韩语测试时，文本保持正确。
+
+只使用 `moveBefore` 时，浏览器的行为也一样。如果用户输入时可能发生移动，请等到组字完成：
+
+```tsx
+let composing = false
+let next: 'page' | 'dock' | null = null
+let timer = 0
+
+// 用它代替 Notes.setSlotKey。
+export function moveNotes(slot: 'page' | 'dock') {
+  next = slot
+  if (!composing) flush()
+}
+
+function flush() {
+  composing = false
+  if (next) Notes.setSlotKey(next)
+  next = null
+}
+
+export function NotesHost() {
+  return (
+    <Notes.Host>
+      <div
+        onCompositionStart={() => {
+          clearTimeout(timer)
+          composing = true
+        }}
+        onCompositionEnd={() => {
+          timer = window.setTimeout(flush, 100)
+        }}
+      >
+        <Editor />
+      </div>
+    </Notes.Host>
+  )
+}
+```
+
+请保留这段短暂的等待。Firefox 可能在文字到达之前稍早触发 `compositionend`，此时移动会丢失文字。
 
 ### 没有 `moveBefore` 的浏览器 {#without-movebefore}
 
@@ -44,7 +90,7 @@ description: 了解各浏览器在移动时保留什么、隐藏时会发生什�
 
 - **焦点**会回到原来的元素。该元素会再收到一次 `focus` 事件。
 - 内容中的**滚动位置**会恢复，且没有滚动动画。Shadow DOM 内部除外。
-- **视频**在多数情况下会继续播放。本库在移动后立即触发一次布局，否则 Safari 可能会重建视频输出，使声音跳过或停顿约一秒。这在 macOS 的 Safari 和 iOS 27.3 模拟器中测试过，没有在 iPhone 真机上测试。
+- **视频**在多数情况下会继续播放。本库在移动后立即触发一次布局，否则 Safari 可能会重建视频输出，使声音跳过或停顿约一秒。这在 macOS 的 Safari、iOS 27.3 模拟器以及 iPhone 真机的应用内 WebView 中测试过。
 
 iframe 会重新加载，CSS 动画会重新开始，全屏会退出。本库从不替你调用 `play()` 或 `pause()`。
 
