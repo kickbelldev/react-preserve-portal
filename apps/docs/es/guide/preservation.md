@@ -30,6 +30,8 @@ Otros cambios conservan menos:
 
 **En qué puedes confiar.** «Se conservan» y «Se restauran» son promesas: las comprobamos con pruebas automáticas en navegadores reales y, si dejan de cumplirse, lo tratamos como un error. «En la mayoría de los casos» y «puede» no son promesas, así que tenlo en cuenta en tu aplicación.
 
+**Una excepción en Firefox.** Las animaciones CSS empiezan de cero si el contenido incluye a la vez un `<iframe>` y el `<style>` que define sus `@keyframes`. En Firefox ocurre también solo con `moveBefore`. Deja ese `<style>` fuera de `Host`.
+
 ::: warning Ocultar no es pausar
 El contenido oculto sigue montado. Sus efectos, temporizadores y suscripciones siguen activos. Para detener un vídeo, llama tú mismo a `pause()`.
 :::
@@ -40,7 +42,7 @@ Los navegadores más recientes tienen `moveBefore`, que mueve un elemento sin re
 
 - **El foco** vuelve al elemento que lo tenía. Ese elemento recibe otro evento `focus`.
 - **Las posiciones de desplazamiento** dentro del contenido vuelven sin animación, excepto dentro de un Shadow DOM.
-- **El vídeo** sigue reproduciéndose. La biblioteca recalcula el layout del contenido justo después del movimiento, porque de lo contrario Safari puede reconstruir la salida de vídeo y hacer que el sonido salte o se detenga alrededor de un segundo. Se ha probado en Safari para macOS, no en iOS.
+- **El vídeo** sigue reproduciéndose en la mayoría de los casos. La biblioteca recalcula el layout del contenido justo después del movimiento, porque de lo contrario Safari puede reconstruir la salida de vídeo y hacer que el sonido salte o se detenga alrededor de un segundo. Se ha probado en Safari para macOS, no en iOS.
 
 Los iframes se recargan, las animaciones CSS empiezan de nuevo y la pantalla completa termina. La biblioteca nunca llama a `play()` ni a `pause()` por ti.
 

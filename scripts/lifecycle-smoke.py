@@ -13,7 +13,7 @@ import tempfile
 import threading
 
 from playwright.sync_api import expect, sync_playwright
-from browser_support import launch_browser
+from browser_support import launch_browser, launch_webgl_browser
 
 root = Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
@@ -112,41 +112,54 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                 page.close()
 
             # State that only the browser holds: WebGL, CSS animations and fullscreen.
-            for mode in ['native', 'fallback']:
-                page = browser.new_page()
+            def mount_in(engine, mode):
+                page = engine.new_page()
                 page.on('pageerror', record_error)
                 if mode == 'fallback':
                     page.add_init_script('Element.prototype.moveBefore = undefined')
                 page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='networkidle')
                 page.evaluate('portalFixture.mount()')
                 expect(page.locator('#note')).to_be_visible()
-                native = page.evaluate('portalFixture.nativeMove')
+                return page
 
-                webgl = page.evaluate('''() => {
-                  const canvas = document.querySelector('#webgl');
-                  const gl = canvas.getContext('webgl', {preserveDrawingBuffer: true});
-                  if (!gl) return false;
-                  gl.clearColor(1, 0, 0, 1);
-                  gl.clear(gl.COLOR_BUFFER_BIT);
-                  const buffer = gl.createBuffer();
-                  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-                  window.readWebGL = () => {
-                    const pixel = new Uint8Array(4);
-                    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-                    return [canvas.isConnected, gl.isContextLost(), gl.isBuffer(buffer), ...pixel];
-                  };
-                  return true;
-                }''')
-                assert webgl or browser.browser_type.name != 'chromium', 'Chromium must support WebGL here'
+            def finish(page, checked):
+                page.evaluate('portalFixture.unmount()')
+                assert page.evaluate('portalFixture.dispose()') is True
+                move = 'moveBefore' if page.evaluate('portalFixture.nativeMove') else 'appendChild'
+                print(f'PASS: {browser.browser_type.name} React {page.evaluate("portalFixture.reactVersion")} {move}: {checked}')
+                page.close()
+
+            with launch_webgl_browser(p, browser) as webgl_browser:
+                for mode in ['native', 'fallback']:
+                    page = mount_in(webgl_browser, mode)
+                    page.evaluate('''() => {
+                      const canvas = document.querySelector('#webgl');
+                      const gl = canvas.getContext('webgl', {preserveDrawingBuffer: true});
+                      gl.clearColor(1, 0, 0, 1);
+                      gl.clear(gl.COLOR_BUFFER_BIT);
+                      const buffer = gl.createBuffer();
+                      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                      window.readWebGL = () => {
+                        const pixel = new Uint8Array(4);
+                        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+                        return [canvas.isConnected, gl.isContextLost(), gl.isBuffer(buffer), ...pixel];
+                      };
+                    }''')
+                    for slot in ['mini', 'main', None, 'main']:
+                        page.evaluate('(slot) => portalFixture.move(slot)', slot)
+                        kept = page.evaluate('readWebGL()')
+                        assert kept == [slot is not None, False, True, 255, 0, 0, 255], kept
+                    finish(page, 'WebGL context, buffer and pixels, also after hiding')
+
+            for mode in ['native', 'fallback']:
+                page = mount_in(browser, mode)
+                native = page.evaluate('portalFixture.nativeMove')
                 page.evaluate('''() => {
                   window.spin = document.querySelector('#spinner').getAnimations()[0];
                   spin.currentTime = 20000;
                 }''')
-
                 for slot in ['mini', 'main']:
                     page.evaluate('(slot) => portalFixture.move(slot)', slot)
-                    if webgl:
-                        assert page.evaluate('readWebGL()') == [True, False, True, 255, 0, 0, 255]
                     same, time = page.evaluate('''() => {
                       const [animation] = document.querySelector('#spinner').getAnimations();
                       return [animation === spin, animation.currentTime];
@@ -155,32 +168,18 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
                         assert same and time >= 20000, time
                     else:
                         assert time < 20000, time
-                if webgl:
-                    page.evaluate('portalFixture.move(null)')
-                    assert page.evaluate('readWebGL()') == [False, False, True, 255, 0, 0, 255]
-                    page.evaluate('portalFixture.move("main")')
-                    assert page.evaluate('readWebGL()') == [True, False, True, 255, 0, 0, 255]
 
-                fullscreen = page.evaluate('document.fullscreenEnabled === true')
-                assert fullscreen or browser.browser_type.name != 'chromium', 'Chromium must support fullscreen here'
-                if fullscreen:
-                    page.locator('#fullscreen').click()
-                    page.wait_for_function('document.fullscreenElement?.id === "fullscreen"')
-                    page.evaluate('portalFixture.move("mini")')
-                    expect(page.locator('#mini #fullscreen')).to_be_attached()
-                    if native:
-                        # Leaving fullscreen is asynchronous, so give it time to happen.
-                        page.wait_for_timeout(300)
-                        assert page.evaluate('document.fullscreenElement?.id') == 'fullscreen'
-                        page.evaluate('document.exitFullscreen()')
-                    page.wait_for_function('!document.fullscreenElement')
-                page.evaluate('portalFixture.unmount()')
-                assert page.evaluate('portalFixture.dispose()') is True
-                checked = ['CSS animation', *(['WebGL'] if webgl else []), *(['fullscreen'] if fullscreen else [])]
-                skipped = [name for name, ok in [('WebGL', webgl), ('fullscreen', fullscreen)] if not ok]
-                print(f'PASS: {browser.browser_type.name} React {page.evaluate("portalFixture.reactVersion")} {"moveBefore" if native else "appendChild"}: {", ".join(checked)}'
-                      + (f' (not available here: {", ".join(skipped)})' if skipped else ''))
-                page.close()
+                page.locator('#fullscreen').click()
+                page.wait_for_function('document.fullscreenElement?.id === "fullscreen"')
+                page.evaluate('portalFixture.move("mini")')
+                expect(page.locator('#mini #fullscreen')).to_be_attached()
+                if native:
+                    # Leaving fullscreen is asynchronous, so give it time to happen.
+                    page.wait_for_timeout(300)
+                    assert page.evaluate('document.fullscreenElement?.id') == 'fullscreen'
+                    page.evaluate('document.exitFullscreen()')
+                page.wait_for_function('!document.fullscreenElement')
+                finish(page, 'CSS animation and fullscreen')
 
             # Exercise native Web Animations exceptions and cancellation, not mocks.
             page = browser.new_page(reduced_motion='no-preference')

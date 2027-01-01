@@ -127,12 +127,12 @@ See the [API reference](https://kickbelldev.github.io/react-preserve-portal/api.
 
 ## What is kept
 
-|                                       | Chrome, Edge, Firefox | Safari   |
-| ------------------------------------- | --------------------- | -------- |
-| DOM nodes, React state, input values  | Kept                  | Kept     |
-| Focus, scroll position, editor cursor | Kept                  | Restored |
-| Video playback                        | Kept                  | Kept     |
-| Iframe contents                       | Kept                  | Reloaded |
+|                                       | Chrome, Edge, Firefox | Safari             |
+| ------------------------------------- | --------------------- | ------------------ |
+| DOM nodes, React state, input values  | Kept                  | Kept               |
+| Focus, scroll position, editor cursor | Kept                  | Restored           |
+| Video playback                        | Kept                  | Kept in most cases |
+| Iframe contents                       | Kept                  | Reloaded           |
 
 This applies to moves between two slots that are both on the page. Chrome and
 Edge 133+ and Firefox 144+ move the node with the browser's `moveBefore`. Older

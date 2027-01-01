@@ -30,6 +30,8 @@ Bei anderen Änderungen bleibt weniger erhalten:
 
 **Worauf du dich verlassen kannst.** „Bleibt“ und „Wird wiederhergestellt“ sind Zusagen: Automatische Tests prüfen sie in echten Browsern, und wenn etwas davon nicht mehr stimmt, behandeln wir es als Fehler. „In den meisten Fällen“ und „kann“ sind keine Zusagen. Sieh diese Fälle in deiner App vor.
 
+**Eine Ausnahme in Firefox.** CSS-Animationen beginnen von vorn, wenn der Inhalt sowohl ein `<iframe>` als auch das `<style>` mit ihren `@keyframes` enthält. Das passiert in Firefox auch mit `moveBefore` allein. Lass dieses `<style>` außerhalb von `Host`.
+
 ::: warning Ausblenden ist nicht Pausieren
 Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements laufen weiter. Um ein Video anzuhalten, rufe selbst `pause()` auf.
 :::
@@ -40,7 +42,7 @@ Neuere Browser haben `moveBefore`, das ein Element verschiebt, ohne es zurückzu
 
 - **Der Fokus** kehrt zu dem Element zurück, das ihn hatte. Dieses Element erhält ein weiteres `focus`-Ereignis.
 - **Scrollpositionen** im Inhalt kommen ohne Scroll-Animation zurück, außer in einem Shadow DOM.
-- **Videos** laufen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS, nicht unter iOS.
+- **Videos** laufen in den meisten Fällen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS, nicht unter iOS.
 
 iframes laden neu, CSS-Animationen starten von vorn, und das Vollbild endet. Die Bibliothek ruft nie `play()` oder `pause()` für dich auf.
 
