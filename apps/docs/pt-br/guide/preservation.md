@@ -47,23 +47,30 @@ Os métodos de entrada de coreano, japonês e chinês formam uma letra com vári
 Os navegadores fazem o mesmo só com `moveBefore`. Se um movimento puder acontecer enquanto o usuário digita, espere a letra ficar pronta:
 
 ```tsx
+import { useEffect } from 'react'
+
 let composing = false
 let next: 'page' | 'dock' | null = null
 let timer = 0
 
-// Use no lugar de Notes.setSlotKey.
-export function moveNotes(slot: 'page' | 'dock') {
-  next = slot
-  if (!composing) flush()
+// Use no lugar de Notes.setSlotKey, também para ocultar.
+export function moveNotes(slot: 'page' | 'dock' | null) {
+  if (composing && slot) {
+    next = slot
+    return
+  }
+  stopWaiting() // Ocultar não espera.
+  Notes.setSlotKey(slot)
 }
 
-function flush() {
+function stopWaiting() {
+  clearTimeout(timer)
   composing = false
-  if (next) Notes.setSlotKey(next)
   next = null
 }
 
 export function NotesHost() {
+  useEffect(() => stopWaiting, []) // Cancela a espera ao desmontar.
   return (
     <Notes.Host>
       <div
@@ -72,7 +79,11 @@ export function NotesHost() {
           composing = true
         }}
         onCompositionEnd={() => {
-          timer = window.setTimeout(flush, 100)
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            composing = false
+            if (next) moveNotes(next)
+          }, 100)
         }}
       >
         <Editor />

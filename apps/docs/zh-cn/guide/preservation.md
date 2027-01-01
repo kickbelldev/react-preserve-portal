@@ -47,23 +47,30 @@ description: 了解各浏览器在移动时保留什么、隐藏时会发生什�
 只使用 `moveBefore` 时，浏览器的行为也一样。如果用户输入时可能发生移动，请等到组字完成：
 
 ```tsx
+import { useEffect } from 'react'
+
 let composing = false
 let next: 'page' | 'dock' | null = null
 let timer = 0
 
-// 用它代替 Notes.setSlotKey。
-export function moveNotes(slot: 'page' | 'dock') {
-  next = slot
-  if (!composing) flush()
+// 隐藏时也用它代替 Notes.setSlotKey。
+export function moveNotes(slot: 'page' | 'dock' | null) {
+  if (composing && slot) {
+    next = slot
+    return
+  }
+  stopWaiting() // 隐藏时不等待。
+  Notes.setSlotKey(slot)
 }
 
-function flush() {
+function stopWaiting() {
+  clearTimeout(timer)
   composing = false
-  if (next) Notes.setSlotKey(next)
   next = null
 }
 
 export function NotesHost() {
+  useEffect(() => stopWaiting, []) // 卸载时取消等待中的移动。
   return (
     <Notes.Host>
       <div
@@ -72,7 +79,11 @@ export function NotesHost() {
           composing = true
         }}
         onCompositionEnd={() => {
-          timer = window.setTimeout(flush, 100)
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            composing = false
+            if (next) moveNotes(next)
+          }, 100)
         }}
       >
         <Editor />

@@ -47,23 +47,30 @@ Eingabemethoden für Koreanisch, Japanisch und Chinesisch bilden ein Zeichen aus
 Die Browser verhalten sich auch mit `moveBefore` allein so. Wenn ein Verschieben während der Eingabe vorkommen kann, warten Sie, bis das Zeichen fertig ist:
 
 ```tsx
+import { useEffect } from 'react'
+
 let composing = false
 let next: 'page' | 'dock' | null = null
 let timer = 0
 
-// Anstelle von Notes.setSlotKey verwenden.
-export function moveNotes(slot: 'page' | 'dock') {
-  next = slot
-  if (!composing) flush()
+// Anstelle von Notes.setSlotKey verwenden, auch zum Ausblenden.
+export function moveNotes(slot: 'page' | 'dock' | null) {
+  if (composing && slot) {
+    next = slot
+    return
+  }
+  stopWaiting() // Ausblenden wartet nicht.
+  Notes.setSlotKey(slot)
 }
 
-function flush() {
+function stopWaiting() {
+  clearTimeout(timer)
   composing = false
-  if (next) Notes.setSlotKey(next)
   next = null
 }
 
 export function NotesHost() {
+  useEffect(() => stopWaiting, []) // Beim Unmount das Warten abbrechen.
   return (
     <Notes.Host>
       <div
@@ -72,7 +79,11 @@ export function NotesHost() {
           composing = true
         }}
         onCompositionEnd={() => {
-          timer = window.setTimeout(flush, 100)
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            composing = false
+            if (next) moveNotes(next)
+          }, 100)
         }}
       >
         <Editor />
