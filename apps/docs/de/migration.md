@@ -1,11 +1,15 @@
 ---
-title: Umstieg auf 0.7
+title: Umstieg auf 1.0
 description: Ersatz für die in 0.7.0 entfernten APIs, dazu Hinweise für den Umstieg von früheren Versionen.
 ---
 
-# Umstieg auf 0.7
+# Umstieg auf 1.0
 
 Du kannst direkt auf die neueste Version aktualisieren. Lies von oben bis zu der Version, die du jetzt verwendest. Jeder Abschnitt nennt nur, was du ändern musst.
+
+## Von 0.7.x auf 1.0.0 {#from-0-7-x-to-1-0-0}
+
+Du musst nichts ändern. Die API ist dieselbe wie in 0.7.0.
 
 ## Von 0.6.x auf 0.7.0 {#from-0-6-x-to-0-7-0}
 

@@ -1,4 +1,6 @@
-## Unreleased
+## 1.0.0 (2027-01-02)
+
+The first stable release. The API is the same as in 0.7.0, so there is nothing to change when you upgrade.
 
 - In development, `dispose()` now also forgets the slots declared for the ID. Apps that create many IDs kept one small record for each until the page closed. Production builds never kept them.
 
