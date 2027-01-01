@@ -1,11 +1,15 @@
 ---
-title: Migrar a 0.7
+title: Migrar a 1.0
 description: Sustituye las APIs eliminadas en 0.7.0, con notas de migración desde versiones anteriores.
 ---
 
-# Migrar a 0.7
+# Migrar a 1.0
 
 Puedes actualizar directamente a la última versión. Lee desde arriba hasta la versión que usas ahora; cada sección incluye solo lo que tienes que cambiar.
+
+## De 0.7.x a 1.0.0 {#from-0-7-x-to-1-0-0}
+
+No hay que cambiar nada. La API es la misma que en 0.7.0.
 
 ## De 0.6.x a 0.7.0 {#from-0-6-x-to-0-7-0}
 
