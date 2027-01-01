@@ -52,11 +52,11 @@ iframe のページが保たれるのは、次のすべてを満たす場合だ�
 
 また、Slot が見えていなくてもスロットは選ばれていることがあります。`slotKey !== null` は、コンテンツが見えているという意味ではありません。
 
-## `reset()` の後にもう一度表示する {#showing-content-again-after-reset}
+## 隠した後にもう一度表示する {#showing-content-again-after-reset}
 
-`setSlotKey('main')` を呼びます。`reset()` の後も Slot は登録されたままです。
+`setSlotKey('main')` を呼びます。`setSlotKey(null)` の後も Slot は登録されたままです。
 
-`reset()` は、コンテンツの中の状態を消しません。消したい場合は、コンテンツにリセットの操作を加えるか、`key` を変えてください。
+`setSlotKey(null)` は、コンテンツの中の状態を消しません。消したい場合は、コンテンツにリセットの操作を加えるか、`key` を変えてください。
 
 ## コンテンツが違う Slot に現れる {#content-appears-in-the-wrong-slot}
 

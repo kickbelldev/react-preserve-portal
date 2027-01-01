@@ -52,11 +52,11 @@ Ocultar não desmonta o conteúdo. Pare o trabalho você mesmo quando `slotKey` 
 
 Um slot também pode estar selecionado sem que seu Slot esteja visível, então `slotKey !== null` não significa que as pessoas conseguem ver o conteúdo.
 
-## Mostrar o conteúdo de novo depois de `reset()` {#showing-content-again-after-reset}
+## Mostrar o conteúdo de novo depois de ocultar {#showing-content-again-after-reset}
 
-Chame `setSlotKey('main')`. Os Slots continuam registrados depois de `reset()`.
+Chame `setSlotKey('main')`. Os Slots continuam registrados depois de `setSlotKey(null)`.
 
-`reset()` não limpa o estado dentro do seu conteúdo. Para isso, adicione ao conteúdo uma ação de reinício ou mude sua `key`.
+`setSlotKey(null)` não limpa o estado dentro do seu conteúdo. Para isso, adicione ao conteúdo uma ação de reinício ou mude sua `key`.
 
 ## O conteúdo aparece no Slot errado {#content-appears-in-the-wrong-slot}
 

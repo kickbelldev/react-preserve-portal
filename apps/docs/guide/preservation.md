@@ -19,11 +19,11 @@ For a move between two Slots that are both on the page:
 
 Other changes keep less:
 
-| What happens                                  | DOM nodes and React state | Focus, playback, iframes |
-| --------------------------------------------- | ------------------------- | ------------------------ |
-| You hide the content with `null` or `reset()` | Kept                      | Can be lost              |
-| The selected Slot is removed from the page    | Kept                      | Can be lost              |
-| `Host` unmounts, or its `key` changes         | Lost                      | Lost                     |
+| What happens                                 | DOM nodes and React state | Focus, playback, iframes |
+| -------------------------------------------- | ------------------------- | ------------------------ |
+| You hide the content with `setSlotKey(null)` | Kept                      | Can be lost              |
+| The selected Slot is removed from the page   | Kept                      | Can be lost              |
+| `Host` unmounts, or its `key` changes        | Lost                      | Lost                     |
 
 ::: warning Hiding is not pausing
 Hidden content stays mounted. Its effects, timers and subscriptions keep running. To stop a video, call `pause()` yourself.

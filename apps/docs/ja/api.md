@@ -39,7 +39,6 @@ const Player = createPortal({
 
 - ポータルの状態が最初に作られるときに一度だけ適用されます。Host をもう一度マウントしても、現在のスロットのままです。
 - マウント前に `setSlotKey` を呼んだ場合は、そのスロットが使われます。
-- `reset()` はコンテンツを隠します。`defaultSlot` には戻りません。
 - サーバーも同じスロットから始まるので、ハイドレーションが一致します。
 - `animate` を使っていても、この最初の表示はフェードインしません。
 - 複数の `createPortal` の呼び出しが同じ ID を使う場合は、同じ `defaultSlot` を渡してください。
@@ -47,20 +46,20 @@ const Player = createPortal({
 ## `Host`
 
 ```tsx
-<Player.Host><VideoPlayer /></Player.Host>
-// The previous API remains supported:
-<Player.Host node={<VideoPlayer />} />
+<Player.Host>
+  <VideoPlayer />
+</Player.Host>
 ```
 
-| プロパティ  | 型 / 既定値                                  | 意味                                                                                                         |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `children`  | `ReactNode`                                  | 保持するコンテンツ。`children` か `node` のどちらかを渡します。                                              |
-| `node`      | `ReactNode`                                  | 互換性のために残しているコンテンツのプロパティ。                                                             |
-| `as`        | HTML タグ / `'div'`                          | コンテナーのタグ。作成時に決まります。マウント中は変えないでください。                                       |
-| `className` | `string`                                     | コンテンツを包むコンテナーのクラス。0.6.0 から。                                                             |
-| `style`     | `CSSProperties`                              | そのコンテナーのインラインスタイル。0.6.0 から。                                                             |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | すぐにマウントするか、ドキュメントに最初に接続されるまで待つか。                                             |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | スロットが変わったとき、古い位置から新しい位置までアニメーションします。[下の説明](#animate)をご覧ください。 |
+| プロパティ  | 型 / 既定値                                  | 意味                                                                                                                        |
+| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | 保持するコンテンツ。`children` か `node` のどちらかを渡します。                                                             |
+| `node`      | `ReactNode`                                  | 互換性のために残しているコンテンツのプロパティ。非推奨です。[代わりの方法](./migration#from-0-6-1-to-0-6-2)をご覧ください。 |
+| `as`        | HTML タグ / `'div'`                          | コンテナーのタグ。作成時に決まります。マウント中は変えないでください。                                                      |
+| `className` | `string`                                     | コンテンツを包むコンテナーのクラス。0.6.0 から。                                                                            |
+| `style`     | `CSSProperties`                              | そのコンテナーのインラインスタイル。0.6.0 から。                                                                            |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | すぐにマウントするか、ドキュメントに最初に接続されるまで待つか。                                                            |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | スロットが変わったとき、古い位置から新しい位置までアニメーションします。[下の説明](#animate)をご覧ください。                |
 
 `mountWhen="connected"` は、コンテンツが最初のレンダリングで自分のサイズを測る場合や `autoFocus` を使う場合に役立ちます。[詳しい説明](./guide/lifecycle-safety#mount-after-connecting)。
 
@@ -145,32 +144,21 @@ React がレンダリングしていない要素を使うには、[自分で登�
 ## `usePortal()`
 
 ```tsx
-const {
-  slotKey,
-  setSlotKey,
-  returnPath,
-  setReturnPath,
-  targets,
-  registerTarget,
-  unregisterTarget,
-  reset,
-} = Player.usePortal()
+const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| メンバー                       | 型                                  | 動作                                                                              |
-| ------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------- |
-| `slotKey`                      | スロットキーまたは `null`           | 現在の選択。最初は `defaultSlot` または `null`。                                  |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 移動先を選びます。`null` なら隠します。                                           |
-| `returnPath`                   | `string \| null`                    | ルーター用の任意のメモ。最初は `null`。                                           |
-| `setReturnPath(path)`          | `(string \| null) => void`          | URL を変えずにメモを設定します。                                                  |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 登録された移動先のスナップショット。変更しないでください。                        |
-| `registerTarget(key, element)` | `() => void` を返す                 | 移動先を手動で登録し、自分の登録だけを消すクリーンアップを返します。              |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | そのキーの登録をすべて取り除きます。                                              |
-| `reset()`                      | `() => void`                        | コンテンツを隠し、`returnPath` を消します。移動先とコンテンツ内の状態は残します。 |
+| メンバー                       | 型                                  | 動作                                                                                                                                                         |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slotKey`                      | スロットキーまたは `null`           | 現在の選択。最初は `defaultSlot` または `null`。                                                                                                             |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 移動先を選びます。`null` なら隠します。                                                                                                                      |
+| `returnPath`                   | `string \| null`                    | ルーター用の任意のメモ。最初は `null`。非推奨です。[代わりの方法](./migration#from-0-6-1-to-0-6-2)をご覧ください。                                           |
+| `setReturnPath(path)`          | `(string \| null) => void`          | URL を変えずにメモを設定します。非推奨です。[代わりの方法](./migration#from-0-6-1-to-0-6-2)をご覧ください。                                                  |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 登録された移動先のスナップショット。変更しないでください。                                                                                                   |
+| `registerTarget(key, element)` | `() => void` を返す                 | 移動先を手動で登録し、自分の登録だけを消すクリーンアップを返します。                                                                                         |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | そのキーの登録をすべて取り除きます。非推奨です。[代わりの方法](./migration#from-0-6-1-to-0-6-2)をご覧ください。                                              |
+| `reset()`                      | `() => void`                        | コンテンツを隠し、`returnPath` を消します。移動先とコンテンツ内の状態は残します。非推奨です。[代わりの方法](./migration#from-0-6-1-to-0-6-2)をご覧ください。 |
 
 **コンテンツはページ上にありますか。** `slotKey` が示すのは、何が選ばれているかだけです。Slot がなかったり、隠れていたりすることもあります。選択中の Slot がマウントされているかは `slotKey !== null && targets.has(slotKey)` で確かめます。
-
-**`setSlotKey(null)` と `reset()` のどちらを使うか。** どちらもコンテンツを隠し、状態を保ちます。`reset()` は `returnPath` も消します。
 
 **Effect の依存配列。** 関数は決して変わらず、返されるオブジェクトは状態が変わったときだけ変わります。どちらも依存配列に使えます。
 
@@ -193,7 +181,7 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-Effect からクリーンアップ関数を返してください。これは自分の登録だけを取り除きます。`unregisterTarget` は、そのキーの登録をすべて取り除きます。
+Effect からクリーンアップ関数を返してください。これは自分の登録だけを取り除きます。
 
 要素は Host と同じドキュメントにあり、ポータル自身のコンテナーの外になければなりません。そうでない場合、何も変わらないうちにエラーを投げます。
 

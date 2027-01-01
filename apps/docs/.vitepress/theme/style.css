@@ -502,12 +502,6 @@
   color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
 }
-.portal-playground .demo-reset code {
-  padding: 0;
-  font-size: 12px;
-  background: none;
-  color: inherit;
-}
 
 /* Status */
 .demo-switches {

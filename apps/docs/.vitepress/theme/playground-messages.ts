@@ -50,7 +50,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'Move to mini',
     hide: 'Hide',
     flip: 'Move animation (FLIP)',
-    hint: 'Hide and reset() pause the video. Press Play after bringing it back. The note and counter stay intact.',
+    hint: 'Hide pauses the video. Press Play after bringing it back. The note and counter stay intact.',
   },
   ko: {
     region: '포털 상태 보존 예제',
@@ -75,7 +75,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: '미니로',
     hide: '숨기기',
     flip: '이동 애니메이션 (FLIP)',
-    hint: '숨기기와 reset()은 영상을 일시정지합니다. 돌아온 뒤 재생 버튼을 눌러 이어 보세요. 메모와 카운터는 유지됩니다.',
+    hint: '숨기기는 영상을 일시정지합니다. 돌아온 뒤 재생 버튼을 눌러 이어 보세요. 메모와 카운터는 유지됩니다.',
   },
   ja: {
     region: 'ポータルの状態保持デモ',
@@ -101,7 +101,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'ミニへ',
     hide: '隠す',
     flip: '移動アニメーション (FLIP)',
-    hint: '「隠す」と reset() は動画を一時停止します。戻したあとに再生を押してください。メモとカウンターは残ります。',
+    hint: '「隠す」は動画を一時停止します。戻したあとに再生を押してください。メモとカウンターは残ります。',
   },
   'zh-cn': {
     region: 'Portal 状态保留演示',
@@ -126,7 +126,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: '移到迷你',
     hide: '隐藏',
     flip: '移动动画 (FLIP)',
-    hint: '“隐藏”和 reset() 会暂停视频。恢复显示后请点击播放。备注和计数器会保持不变。',
+    hint: '“隐藏”会暂停视频。恢复显示后请点击播放。备注和计数器会保持不变。',
   },
   'zh-tw': {
     region: 'Portal 狀態保留展示',
@@ -151,7 +151,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: '移到迷你',
     hide: '隱藏',
     flip: '移動動畫 (FLIP)',
-    hint: '「隱藏」和 reset() 會暫停影片。恢復顯示後請按播放。備註和計數器會保持不變。',
+    hint: '「隱藏」會暫停影片。恢復顯示後請按播放。備註和計數器會保持不變。',
   },
   es: {
     region: 'Demo de conservación del estado',
@@ -176,7 +176,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'A mini',
     hide: 'Ocultar',
     flip: 'Animación de movimiento (FLIP)',
-    hint: 'Ocultar y reset() pausan el vídeo. Pulsa Reproducir cuando vuelva. La nota y el contador se mantienen.',
+    hint: 'Ocultar pausa el vídeo. Pulsa Reproducir cuando vuelva. La nota y el contador se mantienen.',
   },
   fr: {
     region: 'Démo de conservation de l’état',
@@ -202,7 +202,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'Vers mini',
     hide: 'Masquer',
     flip: 'Animation de déplacement (FLIP)',
-    hint: 'Masquer et reset() mettent la vidéo en pause. Appuyez sur Lire à son retour. La note et le compteur restent intacts.',
+    hint: 'Masquer met la vidéo en pause. Appuyez sur Lire à son retour. La note et le compteur restent intacts.',
   },
   de: {
     region: 'Demo zum Erhalt des Zustands',
@@ -230,7 +230,7 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'Zum Miniplayer',
     hide: 'Ausblenden',
     flip: 'Animation beim Verschieben (FLIP)',
-    hint: 'Ausblenden und reset() pausieren das Video. Drücke nach dem Einblenden auf Abspielen. Notiz und Zähler bleiben erhalten.',
+    hint: 'Ausblenden pausiert das Video. Drücke nach dem Einblenden auf Abspielen. Notiz und Zähler bleiben erhalten.',
   },
   'pt-br': {
     region: 'Demo de preservação do estado',
@@ -255,6 +255,6 @@ export const playgroundMessages: Record<LocaleKey, PlaygroundMessages> = {
     toMini: 'Para o mini',
     hide: 'Ocultar',
     flip: 'Animação de movimento (FLIP)',
-    hint: 'Ocultar e reset() pausam o vídeo. Aperte Reproduzir quando ele voltar. A nota e o contador continuam intactos.',
+    hint: 'Ocultar pausa o vídeo. Aperte Reproduzir quando ele voltar. A nota e o contador continuam intactos.',
   },
 }

@@ -5,6 +5,17 @@ description: 了解 0.6.0 的 API 和隱藏時新增的淡出效果，以及從�
 
 # 遷移到 0.6
 
+## 從 0.6.1 到 0.6.2 {#from-0-6-1-to-0-6-2}
+
+現有的呼叫都能繼續運作。以下 API 現已棄用，將在 0.7.0 中移除。編輯器會用刪除線標出它們。
+
+| 已棄用                        | 替代方法                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | 你自己的狀態，參見[路由指南](./guide/routing)中的範例                         |
+| `unregisterTarget(key)`       | [`registerTarget`](./api#register-an-external-dom-destination) 回傳的清理函式 |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                |
+| `reset()`                     | `setSlotKey(null)`                                                            |
+
 ## 從 0.5.x 到 0.6.0 {#from-0-5-x-to-0-6-0}
 
 現有的呼叫都能繼續運作，環境要求也沒有變化。如果你使用 `Host animate`，請查看下面關於隱藏的變化。

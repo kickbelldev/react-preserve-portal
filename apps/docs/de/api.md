@@ -39,7 +39,6 @@ const Player = createPortal({
 
 - Die Option gilt einmal, wenn der Zustand des Portals zum ersten Mal entsteht. Mountest du Host erneut, bleibt der aktuelle Slot.
 - Rufst du `setSlotKey` vor dem Mounten auf, wird jener Slot verwendet.
-- `reset()` blendet den Inhalt aus. Es kehrt nicht zu `defaultSlot` zurück.
 - Der Server beginnt mit demselben Slot, die Hydration passt also.
 - Mit `animate` wird dieses erste Erscheinen nicht eingeblendet.
 - Wenn mehrere Aufrufe von `createPortal` eine ID teilen, gib ihnen denselben `defaultSlot`.
@@ -47,20 +46,20 @@ const Player = createPortal({
 ## `Host`
 
 ```tsx
-<Player.Host><VideoPlayer /></Player.Host>
-// The previous API remains supported:
-<Player.Host node={<VideoPlayer />} />
+<Player.Host>
+  <VideoPlayer />
+</Player.Host>
 ```
 
-| Prop        | Typ / Standard                               | Bedeutung                                                                               |
-| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | Inhalt, der erhalten bleiben soll. Gib entweder `children` oder `node` an.              |
-| `node`      | `ReactNode`                                  | Prop für den Inhalt, aus Kompatibilitätsgründen beibehalten.                            |
-| `as`        | HTML-Tag / `'div'`                           | Tag des Containers, beim Erzeugen festgelegt. Lass es gleich, solange er gemountet ist. |
-| `className` | `string`                                     | Klasse des Containers, der den Inhalt umschließt. Ab 0.6.0.                             |
-| `style`     | `CSSProperties`                              | Inline-Stil dieses Containers. Ab 0.6.0.                                                |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mountet den Inhalt sofort oder wartet auf die erste Verbindung mit dem Dokument.        |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | Animiert beim Slot-Wechsel von der alten zur neuen Position. Siehe [unten](#animate).   |
+| Prop        | Typ / Standard                               | Bedeutung                                                                                                                                      |
+| ----------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | Inhalt, der erhalten bleiben soll. Gib entweder `children` oder `node` an.                                                                     |
+| `node`      | `ReactNode`                                  | Prop für den Inhalt, aus Kompatibilitätsgründen beibehalten. Veraltet; siehe [was du stattdessen verwendest](./migration#from-0-6-1-to-0-6-2). |
+| `as`        | HTML-Tag / `'div'`                           | Tag des Containers, beim Erzeugen festgelegt. Lass es gleich, solange er gemountet ist.                                                        |
+| `className` | `string`                                     | Klasse des Containers, der den Inhalt umschließt. Ab 0.6.0.                                                                                    |
+| `style`     | `CSSProperties`                              | Inline-Stil dieses Containers. Ab 0.6.0.                                                                                                       |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Mountet den Inhalt sofort oder wartet auf die erste Verbindung mit dem Dokument.                                                               |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Animiert beim Slot-Wechsel von der alten zur neuen Position. Siehe [unten](#animate).                                                          |
 
 `mountWhen="connected"` hilft, wenn der Inhalt sich beim ersten Rendern selbst misst oder `autoFocus` verwendet. [Details](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -145,32 +144,21 @@ Um ein Element zu verwenden, das React nicht rendert, [registriere es selbst](#r
 ## `usePortal()`
 
 ```tsx
-const {
-  slotKey,
-  setSlotKey,
-  returnPath,
-  setReturnPath,
-  targets,
-  registerTarget,
-  unregisterTarget,
-  reset,
-} = Player.usePortal()
+const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| Element                        | Typ                                 | Verhalten                                                                                                  |
-| ------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `slotKey`                      | Slot-Schlüssel oder `null`          | Aktuelle Auswahl; anfangs `defaultSlot` oder `null`.                                                       |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Wählt ein Ziel oder blendet mit `null` aus.                                                                |
-| `returnPath`                   | `string \| null`                    | Optionale Angabe für den Router; anfangs `null`.                                                           |
-| `setReturnPath(path)`          | `(string \| null) => void`          | Setzt diese Angabe, ohne die URL zu ändern.                                                                |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Snapshot der registrierten Ziele. Ändere ihn nicht.                                                        |
-| `registerTarget(key, element)` | Gibt `() => void` zurück            | Registriert ein manuelles Ziel und gibt eine Aufräumfunktion zurück, die nur diese Registrierung entfernt. |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Entfernt alle Registrierungen eines Schlüssels.                                                            |
-| `reset()`                      | `() => void`                        | Blendet den Inhalt aus und löscht `returnPath`. Ziele und innerer Zustand des Inhalts bleiben.             |
+| Element                        | Typ                                 | Verhalten                                                                                                                                                                        |
+| ------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slotKey`                      | Slot-Schlüssel oder `null`          | Aktuelle Auswahl; anfangs `defaultSlot` oder `null`.                                                                                                                             |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Wählt ein Ziel oder blendet mit `null` aus.                                                                                                                                      |
+| `returnPath`                   | `string \| null`                    | Optionale Angabe für den Router; anfangs `null`. Veraltet; siehe [was du stattdessen verwendest](./migration#from-0-6-1-to-0-6-2).                                               |
+| `setReturnPath(path)`          | `(string \| null) => void`          | Setzt diese Angabe, ohne die URL zu ändern. Veraltet; siehe [was du stattdessen verwendest](./migration#from-0-6-1-to-0-6-2).                                                    |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Snapshot der registrierten Ziele. Ändere ihn nicht.                                                                                                                              |
+| `registerTarget(key, element)` | Gibt `() => void` zurück            | Registriert ein manuelles Ziel und gibt eine Aufräumfunktion zurück, die nur diese Registrierung entfernt.                                                                       |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Entfernt alle Registrierungen eines Schlüssels. Veraltet; siehe [was du stattdessen verwendest](./migration#from-0-6-1-to-0-6-2).                                                |
+| `reset()`                      | `() => void`                        | Blendet den Inhalt aus und löscht `returnPath`. Ziele und innerer Zustand des Inhalts bleiben. Veraltet; siehe [was du stattdessen verwendest](./migration#from-0-6-1-to-0-6-2). |
 
 **Ist der Inhalt auf der Seite?** `slotKey` sagt nur, was gewählt ist. Der Slot kann fehlen oder ausgeblendet sein. Prüfe mit `slotKey !== null && targets.has(slotKey)`, ob der gewählte Slot gemountet ist.
-
-**`setSlotKey(null)` oder `reset()`?** Beide blenden den Inhalt aus und behalten seinen Zustand. `reset()` löscht zusätzlich `returnPath`.
 
 **Abhängigkeiten von Effekten.** Die Funktionen ändern sich nie, und das zurückgegebene Objekt ändert sich nur mit dem Zustand. Du kannst beides als Abhängigkeit verwenden.
 
@@ -193,7 +181,7 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-Gib die Aufräumfunktion aus deinem Effekt zurück. Sie entfernt nur ihre eigene Registrierung, während `unregisterTarget` alle Registrierungen des Schlüssels entfernt.
+Gib die Aufräumfunktion aus deinem Effekt zurück. Sie entfernt nur ihre eigene Registrierung.
 
 Das Element muss im selben Dokument wie Host und außerhalb des portaleigenen Containers liegen. Sonst löst das Verschieben einen Fehler aus, bevor sich etwas ändert.
 

@@ -22,7 +22,7 @@ Otros cambios conservan menos:
 
 | Qué ocurre                                  | Nodos del DOM y estado de React | Foco, reproducción, iframes |
 | ------------------------------------------- | ------------------------------- | --------------------------- |
-| Ocultas el contenido con `null` o `reset()` | Se conservan                    | Pueden perderse             |
+| Ocultas el contenido con `setSlotKey(null)` | Se conservan                    | Pueden perderse             |
 | El Slot seleccionado se quita de la página  | Se conservan                    | Pueden perderse             |
 | `Host` se desmonta o cambia su `key`        | Se pierden                      | Se pierden                  |
 

@@ -12,7 +12,7 @@ Bearbeite die Notiz, klicke auf den Zähler und wähle dann **Zum Miniplayer**. 
 ## Probiere Folgendes {#what-to-try}
 
 - **Verschiebe sie.** Notiz, Zähler und Anzahl der Verschiebungen bleiben erhalten. Die Notiz ist ein einfaches input, die anderen beiden sind React-State.
-- **Blende sie aus und hole sie in die Hauptansicht zurück.** Alles ist wieder da. Auch `reset()` blendet die Karte nur aus; ihr Inhalt wird nicht gelöscht.
+- **Blende sie aus und hole sie in die Hauptansicht zurück.** Alles ist wieder da. Ausblenden nimmt die Karte nur von der Seite; ihr Inhalt wird nicht gelöscht.
 - **Starte das Video und verschiebe es.** Es läuft weiter. Beim Ausblenden pausiert diese Demo das Video selbst. Drücke also auf Abspielen, um fortzufahren.
 
 ## Das Etikett oben {#the-label-at-the-top}

@@ -45,7 +45,7 @@ function Video({ src }: { src: string }) {
 }
 
 export default function App() {
-  const { slotKey, setSlotKey, reset } = Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
 
   return (
     <main>
@@ -70,7 +70,7 @@ export default function App() {
       >
         <Player.Slot slotKey="mini" />
         <button onClick={() => setSlotKey('main')}>메인으로 돌아가기</button>
-        <button onClick={reset}>플레이어 닫기</button>
+        <button onClick={() => setSlotKey(null)}>플레이어 닫기</button>
       </aside>
     </main>
   )
@@ -85,7 +85,7 @@ export default function App() {
 
 ## 닫았다가 다시 열기 {#closing-and-reopening}
 
-닫기 버튼은 `reset()`을 호출해 영상을 숨깁니다. `Video` 컴포넌트는 `slotKey === null`을 보고 일시정지합니다. **메인으로**를 누르면 같은 영상이 멈춘 위치 그대로 다시 나타나고, 재생 버튼을 누르면 이어집니다.
+닫기 버튼은 `setSlotKey(null)`을 호출해 영상을 숨깁니다. `Video` 컴포넌트는 `slotKey === null`을 보고 일시정지합니다. **메인으로**를 누르면 같은 영상이 멈춘 위치 그대로 다시 나타나고, 재생 버튼을 누르면 이어집니다.
 
 라이브러리가 대신 일시정지하지는 않습니다. 이 Effect가 없으면 닫은 영상의 소리가 계속 날 수 있습니다.
 

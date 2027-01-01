@@ -5,6 +5,17 @@ description: Repasa las APIs de 0.6.0 y el nuevo fundido al ocultar, con notas d
 
 # Migrar a 0.6
 
+## De 0.6.1 a 0.6.2 {#from-0-6-1-to-0-6-2}
+
+Las llamadas existentes siguen funcionando. Estas partes de la API quedan obsoletas y se eliminarán en 0.7.0. Los editores las muestran tachadas.
+
+| Obsoleto                      | Usa en su lugar                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | Tu propio estado, como en la [guía de rutas](./guide/routing)                                      |
+| `unregisterTarget(key)`       | La función de limpieza que devuelve [`registerTarget`](./api#register-an-external-dom-destination) |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                     |
+| `reset()`                     | `setSlotKey(null)`                                                                                 |
+
 ## De 0.5.x a 0.6.0 {#from-0-5-x-to-0-6-0}
 
 Las llamadas existentes siguen funcionando y los requisitos no cambian. Si usas `Host animate`, revisa más abajo el cambio al ocultar.

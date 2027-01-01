@@ -51,11 +51,11 @@ Hiding does not unmount the content. Stop the work yourself when `slotKey` becom
 
 A slot can also be selected while its Slot is not visible, so `slotKey !== null` does not mean that people can see the content.
 
-## Showing content again after `reset()`
+## Showing content again after hiding it {#showing-content-again-after-reset}
 
-Call `setSlotKey('main')`. Slots stay registered after `reset()`.
+Call `setSlotKey('main')`. Slots stay registered after `setSlotKey(null)`.
 
-`reset()` does not clear the state inside your content. To do that, add a reset action to the content or change its `key`.
+`setSlotKey(null)` does not clear the state inside your content. To do that, add a reset action to the content or change its `key`.
 
 ## Content appears in the wrong Slot
 

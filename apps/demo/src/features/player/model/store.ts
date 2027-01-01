@@ -3,6 +3,8 @@ import { create } from 'zustand'
 interface PlayerState {
   videoRef: HTMLVideoElement | null
   src: string | null
+  /** Last video page, for the mini player's return link. */
+  returnPath: string | null
   isPlaying: boolean
   isPlayPending: boolean
   playbackError: string | null
@@ -13,6 +15,7 @@ interface PlayerState {
 interface PlayerActions {
   setVideoRef: (ref: HTMLVideoElement | null) => void
   initVideo: (src: string) => void
+  setReturnPath: (returnPath: string) => void
   togglePlay: () => Promise<void>
   pause: () => void
   syncPlayback: (video: HTMLVideoElement) => void
@@ -25,6 +28,7 @@ interface PlayerActions {
 const initialState: PlayerState = {
   videoRef: null,
   src: null,
+  returnPath: null,
   isPlaying: false,
   isPlayPending: false,
   playbackError: null,
@@ -62,6 +66,8 @@ export const usePlayerStore = create<PlayerState & PlayerActions>(
           duration: 0,
         })
       },
+
+      setReturnPath: (returnPath) => set({ returnPath }),
 
       togglePlay: async () => {
         const { videoRef } = get()

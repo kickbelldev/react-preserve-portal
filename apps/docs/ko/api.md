@@ -39,7 +39,6 @@ const Player = createPortal({
 
 - 포털의 상태를 처음 만들 때 한 번만 적용합니다. Host를 다시 마운트해도 현재 슬롯을 유지합니다.
 - 마운트하기 전에 `setSlotKey`를 호출했다면 그 슬롯을 사용합니다.
-- `reset()`은 콘텐츠를 숨깁니다. `defaultSlot`으로 돌아가지 않습니다.
 - 서버도 같은 슬롯으로 시작하므로 하이드레이션 결과가 일치합니다.
 - `animate`를 켜도 처음 나타날 때는 페이드인하지 않습니다.
 - 여러 `createPortal` 호출이 같은 ID를 쓴다면 `defaultSlot`도 같게 지정하세요.
@@ -47,20 +46,20 @@ const Player = createPortal({
 ## `Host`
 
 ```tsx
-<Player.Host><VideoPlayer /></Player.Host>
-// 이전 API도 지원
-<Player.Host node={<VideoPlayer />} />
+<Player.Host>
+  <VideoPlayer />
+</Player.Host>
 ```
 
-| Prop        | 타입 / 기본값                                | 의미                                                                            |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | 보존할 콘텐츠. `node`와 둘 중 하나만 전달합니다.                                |
-| `node`      | `ReactNode`                                  | 이전 API와의 호환을 위한 콘텐츠 prop.                                           |
-| `as`        | HTML 태그 / `'div'`                          | 컨테이너 태그. 최초 생성 시 결정되므로 마운트 중 변경하지 않습니다.             |
-| `className` | `string`                                     | 콘텐츠를 감싸는 컨테이너의 클래스. 0.6.0부터.                                   |
-| `style`     | `CSSProperties`                              | 그 컨테이너의 인라인 스타일. 0.6.0부터.                                         |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 즉시 마운트하거나 최초 문서 연결을 기다립니다.                                  |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | 슬롯을 옮길 때 이전 위치에서 새 위치로 애니메이션합니다. [아래](#animate) 참고. |
+| Prop        | 타입 / 기본값                                | 의미                                                                                              |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | 보존할 콘텐츠. `node`와 둘 중 하나만 전달합니다.                                                  |
+| `node`      | `ReactNode`                                  | 이전 API와의 호환을 위한 콘텐츠 prop. 사용 중단. [대신 쓸 방법](./migration#from-0-6-1-to-0-6-2). |
+| `as`        | HTML 태그 / `'div'`                          | 컨테이너 태그. 최초 생성 시 결정되므로 마운트 중 변경하지 않습니다.                               |
+| `className` | `string`                                     | 콘텐츠를 감싸는 컨테이너의 클래스. 0.6.0부터.                                                     |
+| `style`     | `CSSProperties`                              | 그 컨테이너의 인라인 스타일. 0.6.0부터.                                                           |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 즉시 마운트하거나 최초 문서 연결을 기다립니다.                                                    |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | 슬롯을 옮길 때 이전 위치에서 새 위치로 애니메이션합니다. [아래](#animate) 참고.                   |
 
 `mountWhen="connected"`는 콘텐츠가 처음 렌더링될 때 크기를 재거나 `autoFocus`를 쓸 때 필요합니다. [자세히 보기](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -145,32 +144,21 @@ React가 렌더링하지 않은 요소를 쓰려면 [직접 등록](#register-an
 ## `usePortal()`
 
 ```tsx
-const {
-  slotKey,
-  setSlotKey,
-  returnPath,
-  setReturnPath,
-  targets,
-  registerTarget,
-  unregisterTarget,
-  reset,
-} = Player.usePortal()
+const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| 멤버                           | 타입                                | 동작                                                                         |
-| ------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `slotKey`                      | 슬롯 키 또는 `null`                 | 현재 선택. 초기값은 `defaultSlot` 또는 `null`.                               |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 목적지를 선택합니다. `null`은 숨기기.                                        |
-| `returnPath`                   | `string \| null`                    | 라우터를 위한 선택적 메타데이터. 초기값 `null`.                              |
-| `setReturnPath(path)`          | `(string \| null) => void`          | 메타데이터만 변경하며 URL은 바꾸지 않습니다.                                 |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 등록된 목적지 스냅샷. 직접 수정하지 마세요.                                  |
-| `registerTarget(key, element)` | `() => void` 반환                   | 수동 목적지를 등록하고 안전한 정리 함수를 반환합니다.                        |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 해당 키의 등록을 모두 해제합니다.                                            |
-| `reset()`                      | `() => void`                        | 숨기고 `returnPath`를 비웁니다. 목적지 등록과 콘텐츠 내부 상태는 유지합니다. |
+| 멤버                           | 타입                                | 동작                                                                                                                                     |
+| ------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `slotKey`                      | 슬롯 키 또는 `null`                 | 현재 선택. 초기값은 `defaultSlot` 또는 `null`.                                                                                           |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 목적지를 선택합니다. `null`은 숨기기.                                                                                                    |
+| `returnPath`                   | `string \| null`                    | 라우터를 위한 선택적 메타데이터. 초기값 `null`. 사용 중단. [대신 쓸 방법](./migration#from-0-6-1-to-0-6-2).                              |
+| `setReturnPath(path)`          | `(string \| null) => void`          | 메타데이터만 변경하며 URL은 바꾸지 않습니다. 사용 중단. [대신 쓸 방법](./migration#from-0-6-1-to-0-6-2).                                 |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 등록된 목적지 스냅샷. 직접 수정하지 마세요.                                                                                              |
+| `registerTarget(key, element)` | `() => void` 반환                   | 수동 목적지를 등록하고 안전한 정리 함수를 반환합니다.                                                                                    |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 해당 키의 등록을 모두 해제합니다. 사용 중단. [대신 쓸 방법](./migration#from-0-6-1-to-0-6-2).                                            |
+| `reset()`                      | `() => void`                        | 숨기고 `returnPath`를 비웁니다. 목적지 등록과 콘텐츠 내부 상태는 유지합니다. 사용 중단. [대신 쓸 방법](./migration#from-0-6-1-to-0-6-2). |
 
 **콘텐츠가 화면에 있나요?** `slotKey`는 무엇을 선택했는지만 알려 줍니다. Slot이 없거나 숨겨져 있을 수 있습니다. 선택한 Slot이 마운트됐는지는 `slotKey !== null && targets.has(slotKey)`로 확인하세요.
-
-**`setSlotKey(null)`과 `reset()`의 차이.** 둘 다 콘텐츠를 숨기고 상태는 유지합니다. `reset()`은 `returnPath`도 비웁니다.
 
 **Effect 의존성.** 함수는 바뀌지 않고, 반환 객체는 상태가 바뀔 때만 바뀝니다. 어느 쪽이든 의존성에 넣어도 됩니다.
 
@@ -193,7 +181,7 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-반환된 정리 함수를 Effect에서 반환하세요. 정리 함수는 자신이 만든 등록만 제거하고, `unregisterTarget`은 그 키의 등록을 모두 제거합니다.
+반환된 정리 함수를 Effect에서 반환하세요. 정리 함수는 자신이 만든 등록만 제거합니다.
 
 요소는 Host와 같은 문서에 있어야 하고, 포털 컨테이너 안에 있으면 안 됩니다. 그렇지 않으면 아무것도 바꾸기 전에 오류가 발생합니다.
 

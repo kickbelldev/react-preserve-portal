@@ -52,11 +52,11 @@ const target = slotKey === null ? undefined : targets.get(slotKey)
 
 插槽被选中时，它的 Slot 也可能不可见，所以 `slotKey !== null` 并不表示用户能看到内容。
 
-## 在 `reset()` 之后再次显示内容 {#showing-content-again-after-reset}
+## 隐藏之后再次显示内容 {#showing-content-again-after-reset}
 
-调用 `setSlotKey('main')`。`reset()` 之后，Slot 仍保持注册。
+调用 `setSlotKey('main')`。`setSlotKey(null)` 之后，Slot 仍保持注册。
 
-`reset()` 不会清除内容内部的状态。如需清除，请给内容添加重置操作，或更改它的 `key`。
+`setSlotKey(null)` 不会清除内容内部的状态。如需清除，请给内容添加重置操作，或更改它的 `key`。
 
 ## 内容出现在错误的 Slot 中 {#content-appears-in-the-wrong-slot}
 

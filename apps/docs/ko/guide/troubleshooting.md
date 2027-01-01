@@ -51,11 +51,11 @@ iframe은 다음 조건을 모두 만족할 때만 내용을 유지합니다.
 
 슬롯을 선택했어도 그 Slot이 보이지 않는 상태일 수 있습니다. 그래서 `slotKey !== null`이 콘텐츠가 화면에 보인다는 뜻은 아닙니다.
 
-## `reset()` 뒤에 다시 표시하고 싶어요 {#showing-content-again-after-reset}
+## 숨긴 뒤에 다시 표시하고 싶어요 {#showing-content-again-after-reset}
 
-`setSlotKey('main')`을 호출하세요. `reset()` 뒤에도 Slot은 등록된 상태로 남습니다.
+`setSlotKey('main')`을 호출하세요. `setSlotKey(null)` 뒤에도 Slot은 등록된 상태로 남습니다.
 
-`reset()`은 콘텐츠 안의 상태를 지우지 않습니다. 지우려면 콘텐츠에 초기화 기능을 만들거나 `key`를 바꾸세요.
+`setSlotKey(null)`은 콘텐츠 안의 상태를 지우지 않습니다. 지우려면 콘텐츠에 초기화 기능을 만들거나 `key`를 바꾸세요.
 
 ## 콘텐츠가 다른 Slot에 나타나요 {#content-appears-in-the-wrong-slot}
 

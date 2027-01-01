@@ -45,7 +45,7 @@ function Video({ src }: { src: string }) {
 }
 
 export default function App() {
-  const { slotKey, setSlotKey, reset } = Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
 
   return (
     <main>
@@ -70,7 +70,7 @@ export default function App() {
       >
         <Player.Slot slotKey="mini" />
         <button onClick={() => setSlotKey('main')}>Return to main</button>
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </main>
   )
@@ -85,7 +85,7 @@ export default function App() {
 
 ## 關閉與重新開啟 {#closing-and-reopening}
 
-**Close player** 呼叫 `reset()`，隱藏影片。`Video` 元件發現 `slotKey === null` 後暫停播放。**Show in main** 會讓同一個影片回到同一位置，由觀看者點選播放繼續。
+**Close player** 呼叫 `setSlotKey(null)`，隱藏影片。`Video` 元件發現 `slotKey === null` 後暫停播放。**Show in main** 會讓同一個影片回到同一位置，由觀看者點選播放繼續。
 
 本函式庫從不替你暫停。如果沒有那個 Effect，關閉後的影片可能會繼續發出聲音。
 

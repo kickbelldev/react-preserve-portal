@@ -52,11 +52,11 @@ Ausblenden entfernt den Inhalt nicht. Beende die Arbeit selbst, wenn `slotKey` z
 
 Ein Slot kann auch gewählt sein, während er nicht sichtbar ist. `slotKey !== null` bedeutet also nicht, dass der Inhalt zu sehen ist.
 
-## Inhalt nach `reset()` wieder anzeigen {#showing-content-again-after-reset}
+## Inhalt nach dem Ausblenden wieder anzeigen {#showing-content-again-after-reset}
 
-Rufe `setSlotKey('main')` auf. Slots bleiben nach `reset()` registriert.
+Rufe `setSlotKey('main')` auf. Slots bleiben nach `setSlotKey(null)` registriert.
 
-`reset()` löscht nicht den Zustand in deinem Inhalt. Ergänze dafür im Inhalt eine Aktion zum Zurücksetzen oder ändere seinen `key`.
+`setSlotKey(null)` löscht nicht den Zustand in deinem Inhalt. Ergänze dafür im Inhalt eine Aktion zum Zurücksetzen oder ändere seinen `key`.
 
 ## Der Inhalt erscheint im falschen Slot {#content-appears-in-the-wrong-slot}
 

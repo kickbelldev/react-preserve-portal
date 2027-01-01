@@ -75,12 +75,6 @@ const icons = {
       <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
     </Icon>
   ),
-  reset: (
-    <Icon>
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </Icon>
-  ),
   play: (
     <Icon>
       <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
@@ -234,7 +228,7 @@ function PreservedCard({
 }
 
 function Playground({ text }: { text: PlaygroundMessages }) {
-  const { slotKey, setSlotKey, reset } = Demo.usePortal()
+  const { slotKey, setSlotKey } = Demo.usePortal()
   // FLIP is the default; View Transition is the browser-native alternative.
   const [animation, setAnimation] = useState<'flip' | 'view' | 'none'>('flip')
   const nativeMove =
@@ -249,8 +243,8 @@ function Playground({ text }: { text: PlaygroundMessages }) {
 
   useEffect(() => {
     setSlotKey('main')
-    return reset
-  }, [setSlotKey, reset])
+    return () => setSlotKey(null)
+  }, [setSlotKey])
 
   function move(key: 'main' | 'mini' | null) {
     if (reducedMotion) {
@@ -363,10 +357,6 @@ function Playground({ text }: { text: PlaygroundMessages }) {
             {text.hide}
           </button>
         </div>
-        <button className="demo-reset" data-testid="reset" onClick={reset}>
-          {icons.reset}
-          <code>reset()</code>
-        </button>
       </div>
       <div className="demo-status">
         <span role="status" aria-live="polite">

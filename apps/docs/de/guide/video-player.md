@@ -45,7 +45,7 @@ function Video({ src }: { src: string }) {
 }
 
 export default function App() {
-  const { slotKey, setSlotKey, reset } = Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
 
   return (
     <main>
@@ -70,7 +70,7 @@ export default function App() {
       >
         <Player.Slot slotKey="mini" />
         <button onClick={() => setSlotKey('main')}>Return to main</button>
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </main>
   )
@@ -85,7 +85,7 @@ Der Miniplayer verwendet `hidden`. Das blendet ihn aus, ohne seinen Slot von der
 
 ## Schließen und wieder öffnen {#closing-and-reopening}
 
-**Close player** ruft `reset()` auf und blendet das Video aus. Die Komponente `Video` sieht `slotKey === null` und pausiert. **Show in main** holt dasselbe Video an derselben Position zurück, und mit einem Druck auf Abspielen geht es weiter.
+**Close player** ruft `setSlotKey(null)` auf und blendet das Video aus. Die Komponente `Video` sieht `slotKey === null` und pausiert. **Show in main** holt dasselbe Video an derselben Position zurück, und mit einem Druck auf Abspielen geht es weiter.
 
 Die Bibliothek pausiert nie für dich. Ohne diesen Effekt könnte der Ton eines geschlossenen Videos weiterlaufen.
 

@@ -35,7 +35,7 @@ Slot 不接受 `children` 或 `dangerouslySetInnerHTML`；两者都是类型错�
 | Host，Slot 在外面 | 容器留在 Slot 中。React 隐藏内容并清理它的 Effect。 |
 | 选中的 Slot       | Slot 可能会取消注册，这会把内容从页面移除。         |
 
-`setSlotKey(null)` 和 `reset()` 也会把内容从页面移除。如果 iframe 不能重新加载，请让它的 Slot 保持挂载和注册。
+`setSlotKey(null)` 也会把内容从页面移除。如果 iframe 不能重新加载，请让它的 Slot 保持挂载和注册。
 
 `Activity` 需要 React 19.2 或更高版本。使用 React 19.0 或 19.1 时，请使用本库 0.4.1 或更高版本，它修复了移除隐藏的 Host 时的问题。
 
@@ -59,7 +59,7 @@ const released = Panel.dispose()
 - 不要在渲染期间调用，也不要在使用相同 ID 的组件正在挂载时调用。
 - 之后再调用从 `usePortal()` 保留下来的函数会抛出异常。旧的清理函数什么都不做。再次挂载 Portal 时会从全新的状态开始。
 
-要隐藏仍在使用的 Portal，请改用 `reset()`。
+要隐藏仍在使用的 Portal，请改用 `setSlotKey(null)`。
 
 ## 不支持的情况 {#what-is-not-supported}
 

@@ -52,11 +52,11 @@ Masquer ne démonte pas le contenu. Arrêtez vous-même le travail quand `slotKe
 
 Un slot peut aussi être sélectionné alors que son Slot n’est pas visible : `slotKey !== null` ne veut donc pas dire que le contenu est visible.
 
-## Réafficher le contenu après `reset()` {#showing-content-again-after-reset}
+## Réafficher le contenu après l’avoir masqué {#showing-content-again-after-reset}
 
-Appelez `setSlotKey('main')`. Les Slots restent enregistrés après `reset()`.
+Appelez `setSlotKey('main')`. Les Slots restent enregistrés après `setSlotKey(null)`.
 
-`reset()` n’efface pas l’état interne de votre contenu. Pour cela, ajoutez au contenu une action de réinitialisation ou changez sa `key`.
+`setSlotKey(null)` n’efface pas l’état interne de votre contenu. Pour cela, ajoutez au contenu une action de réinitialisation ou changez sa `key`.
 
 ## Le contenu apparaît dans le mauvais Slot {#content-appears-in-the-wrong-slot}
 

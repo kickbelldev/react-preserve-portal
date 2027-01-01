@@ -12,7 +12,7 @@ Edite a nota, clique no contador e escolha **Para o mini**. É o mesmo cartão q
 ## O que experimentar {#what-to-try}
 
 - **Mova o cartão.** A nota, o contador e o número de movimentos permanecem. A nota é um input comum, e os outros dois são estado do React.
-- **Oculte e depois mova para o principal.** Tudo volta. `reset()` também só oculta o cartão; não apaga o que há dentro.
+- **Oculte e depois mova para o principal.** Tudo volta. Ocultar só tira o cartão da página; não apaga o que há dentro.
 - **Reproduza o vídeo e mova.** Ele continua tocando. Ao ocultar o cartão, é esta demo que pausa o vídeo, então aperte Reproduzir para continuar.
 
 ## O rótulo no topo {#the-label-at-the-top}

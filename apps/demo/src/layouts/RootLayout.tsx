@@ -20,8 +20,9 @@ export function RootLayout() {
   const src = match
     ? (VIDEO_SOURCES[match.params.id ?? '1'] ?? VIDEO_SOURCES['1'])
     : null
-  const { setSlotKey, setReturnPath } = VideoPortal.usePortal()
+  const { setSlotKey } = VideoPortal.usePortal()
   const initVideo = usePlayerStore((state) => state.initVideo)
+  const setReturnPath = usePlayerStore((state) => state.setReturnPath)
   const wasWatching = useRef(false)
 
   useEffect(() => {

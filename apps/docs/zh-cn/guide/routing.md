@@ -14,7 +14,7 @@ description: 把播放器放在共享布局中，并根据当前路由选择它�
 `/watch/` 下的页面显示完整播放器。离开这些页面时，视频会移到迷你播放器。
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -75,7 +76,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
         {returnPath && (
           <button onClick={() => navigate(returnPath)}>Return to video</button>
         )}
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </>
   )
@@ -92,7 +93,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | 关闭迷你播放器，再访问另一个非 watch 路由 | 保持隐藏。仅仅切换路由不会重新打开它。           |
 | 再次访问 watch 路由                       | 显示主播放器，播放由用户控制。                   |
 
-`returnPath` 只是记下要返回的位置。导航由路由器完成；`setReturnPath()` 和 `reset()` 从不更改 URL。
+这里的 `returnPath` 是这个布局自己的普通状态。导航由路由器完成；移动或隐藏播放器从不更改 URL。
 
 ## 把两个 Slot 都放在布局中 {#keep-both-slots-in-the-layout}
 

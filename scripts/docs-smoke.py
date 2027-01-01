@@ -105,15 +105,14 @@ def check_preservation(page, fallback=False):
         assert page.evaluate('!originalVideo.paused')
         assert page.evaluate('document.activeElement === window.originalNote')
         assert page.evaluate('[window.originalNote.selectionStart, window.originalNote.selectionEnd]') == [2, 8]
-    for action in ['hide', 'reset']:
-        page.get_by_test_id(action).click()
-        expect(note).to_have_count(0)
-        page.wait_for_function('originalVideo.paused && !originalVideo.isConnected')
-        page.get_by_test_id('to-main').click()
-        expect(note).to_have_value('Persistent note / 유지되는 메모')
-        assert page.evaluate('window.originalNote === document.querySelector("[data-testid=preserved-input]")')
-        expect(page.get_by_test_id('increment')).to_contain_text('2')
-        assert page.evaluate('originalVideo === document.querySelector("video") && originalVideo.paused')
+    page.get_by_test_id('hide').click()
+    expect(note).to_have_count(0)
+    page.wait_for_function('originalVideo.paused && !originalVideo.isConnected')
+    page.get_by_test_id('to-main').click()
+    expect(note).to_have_value('Persistent note / 유지되는 메모')
+    assert page.evaluate('window.originalNote === document.querySelector("[data-testid=preserved-input]")')
+    expect(page.get_by_test_id('increment')).to_contain_text('2')
+    assert page.evaluate('originalVideo === document.querySelector("video") && originalVideo.paused')
     page.evaluate('''() => {
       window.originalPlay = originalVideo.play;
       originalVideo.play = () => Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
@@ -232,4 +231,4 @@ with server as base, sync_playwright() as p:
     check_preservation(fallback, fallback=True)
     assert errors == [], errors
     browser.close()
-    print(f'PASS: docs {os.environ.get("PORTAL_BROWSER", "chromium")}: real video, play failure/retry, dynamic reduced motion, native/fallback DOM identity, state, hide/reset, native focus/selection, View Transition, English/Korean/Japanese/Chinese search, locale navigation, old addresses, language notice, dark mode, mobile navigation, reduced motion, metadata on client navigation, 404 recovery, share image; no page errors.')
+    print(f'PASS: docs {os.environ.get("PORTAL_BROWSER", "chromium")}: real video, play failure/retry, dynamic reduced motion, native/fallback DOM identity, state, hide, native focus/selection, View Transition, English/Korean/Japanese/Chinese search, locale navigation, old addresses, language notice, dark mode, mobile navigation, reduced motion, metadata on client navigation, 404 recovery, share image; no page errors.')

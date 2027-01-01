@@ -20,11 +20,11 @@ Beim Verschieben zwischen zwei Slots, die beide auf der Seite sind:
 
 Bei anderen Änderungen bleibt weniger erhalten:
 
-| Was passiert                                         | DOM-Knoten und React-State | Fokus, Wiedergabe, iframes |
-| ---------------------------------------------------- | -------------------------- | -------------------------- |
-| Du blendest den Inhalt mit `null` oder `reset()` aus | Bleiben                    | Können verloren gehen      |
-| Der gewählte Slot wird von der Seite entfernt        | Bleiben                    | Können verloren gehen      |
-| `Host` wird entfernt, oder sein `key` ändert sich    | Gehen verloren             | Gehen verloren             |
+| Was passiert                                      | DOM-Knoten und React-State | Fokus, Wiedergabe, iframes |
+| ------------------------------------------------- | -------------------------- | -------------------------- |
+| Du blendest den Inhalt mit `setSlotKey(null)` aus | Bleiben                    | Können verloren gehen      |
+| Der gewählte Slot wird von der Seite entfernt     | Bleiben                    | Können verloren gehen      |
+| `Host` wird entfernt, oder sein `key` ändert sich | Gehen verloren             | Gehen verloren             |
 
 ::: warning Ausblenden ist nicht Pausieren
 Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements laufen weiter. Um ein Video anzuhalten, rufe selbst `pause()` auf.

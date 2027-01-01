@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: '라우트가 바뀌면 slotKey만 변경',
-    body: '영상 페이지에서는 main, 다른 페이지로 나가면 mini를 선택합니다. returnPath에 영상 경로를 저장해 두었다가 미니플레이어의 돌아가기 링크에 씁니다.',
+    body: '영상 페이지에서는 main, 다른 페이지로 나가면 mini를 선택합니다. 영상 경로는 앱의 상태에 저장해 두었다가 미니플레이어의 돌아가기 링크에 씁니다.',
     code: "setSlotKey(src ? 'main' : 'mini')",
   },
 ]

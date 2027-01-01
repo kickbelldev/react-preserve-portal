@@ -12,7 +12,7 @@ Edita la nota, pulsa el contador y elige **A mini**. Se mueve la misma tarjeta y
 ## Qué probar {#what-to-try}
 
 - **Muévela.** La nota, el contador y el número de movimientos se mantienen. La nota es un input normal y los otros dos son estado de React.
-- **Ocúltala y luego muévela a la vista principal.** Todo vuelve. `reset()` también se limita a ocultar la tarjeta; no borra su contenido.
+- **Ocúltala y luego muévela a la vista principal.** Todo vuelve. Ocultar solo quita la tarjeta de la página; no borra su contenido.
 - **Reproduce el vídeo y muévelo.** Sigue reproduciéndose. Al ocultar la tarjeta, es esta demo la que pausa el vídeo, así que pulsa Reproducir para continuar.
 
 ## La etiqueta de arriba {#the-label-at-the-top}

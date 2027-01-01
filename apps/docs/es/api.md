@@ -39,7 +39,6 @@ const Player = createPortal({
 
 - Se aplica una sola vez, cuando se crea el estado del portal. Volver a montar Host mantiene el slot actual.
 - Si llamas a `setSlotKey` antes de montar, se usa ese slot.
-- `reset()` oculta el contenido. No vuelve a `defaultSlot`.
 - El servidor empieza con el mismo slot, así que la hidratación coincide.
 - Con `animate`, esta primera aparición no tiene fundido de entrada.
 - Si varias llamadas a `createPortal` comparten un ID, dales el mismo `defaultSlot`.
@@ -47,20 +46,20 @@ const Player = createPortal({
 ## `Host`
 
 ```tsx
-<Player.Host><VideoPlayer /></Player.Host>
-// The previous API remains supported:
-<Player.Host node={<VideoPlayer />} />
+<Player.Host>
+  <VideoPlayer />
+</Player.Host>
 ```
 
-| Prop        | Tipo / valor predeterminado                  | Significado                                                                                        |
-| ----------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | Contenido que se conserva. Proporciona `children` o `node`.                                        |
-| `node`      | `ReactNode`                                  | Prop de contenido que se mantiene por compatibilidad.                                              |
-| `as`        | Etiqueta HTML / `'div'`                      | Etiqueta del contenedor, elegida al crearlo. No la cambies mientras esté montado.                  |
-| `className` | `string`                                     | Clase del contenedor que envuelve el contenido. Desde 0.6.0.                                       |
-| `style`     | `CSSProperties`                              | Estilo en línea de ese contenedor. Desde 0.6.0.                                                    |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Monta el contenido de inmediato o espera a la primera conexión con el documento.                   |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | Anima desde la posición antigua hasta la nueva al cambiar de slot. Consulta [más abajo](#animate). |
+| Prop        | Tipo / valor predeterminado                  | Significado                                                                                                                       |
+| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | Contenido que se conserva. Proporciona `children` o `node`.                                                                       |
+| `node`      | `ReactNode`                                  | Prop de contenido que se mantiene por compatibilidad. Obsoleto; consulta [qué usar en su lugar](./migration#from-0-6-1-to-0-6-2). |
+| `as`        | Etiqueta HTML / `'div'`                      | Etiqueta del contenedor, elegida al crearlo. No la cambies mientras esté montado.                                                 |
+| `className` | `string`                                     | Clase del contenedor que envuelve el contenido. Desde 0.6.0.                                                                      |
+| `style`     | `CSSProperties`                              | Estilo en línea de ese contenedor. Desde 0.6.0.                                                                                   |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | Monta el contenido de inmediato o espera a la primera conexión con el documento.                                                  |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | Anima desde la posición antigua hasta la nueva al cambiar de slot. Consulta [más abajo](#animate).                                |
 
 `mountWhen="connected"` ayuda cuando el contenido se mide a sí mismo o usa `autoFocus` en su primer renderizado. [Detalles](./guide/lifecycle-safety#mount-after-connecting).
 
@@ -145,32 +144,21 @@ Para usar un elemento que React no renderiza, [regístralo tú mismo](#register-
 ## `usePortal()`
 
 ```tsx
-const {
-  slotKey,
-  setSlotKey,
-  returnPath,
-  setReturnPath,
-  targets,
-  registerTarget,
-  unregisterTarget,
-  reset,
-} = Player.usePortal()
+const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| Miembro                        | Tipo                                | Comportamiento                                                                                     |
-| ------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `slotKey`                      | Clave de slot o `null`              | Selección actual; al principio, `defaultSlot` o `null`.                                            |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Selecciona un destino, u oculta con `null`.                                                        |
-| `returnPath`                   | `string \| null`                    | Metadato opcional para el router; al principio, `null`.                                            |
-| `setReturnPath(path)`          | `(string \| null) => void`          | Define el metadato sin cambiar la URL.                                                             |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Instantánea de los destinos registrados. No la modifiques.                                         |
-| `registerTarget(key, element)` | Devuelve `() => void`               | Registra un destino manual y devuelve una limpieza que solo elimina ese registro.                  |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Elimina todos los registros de una clave.                                                          |
-| `reset()`                      | `() => void`                        | Oculta el contenido y borra `returnPath`. Conserva los destinos y el estado interno del contenido. |
+| Miembro                        | Tipo                                | Comportamiento                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slotKey`                      | Clave de slot o `null`              | Selección actual; al principio, `defaultSlot` o `null`.                                                                                                                        |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | Selecciona un destino, u oculta con `null`.                                                                                                                                    |
+| `returnPath`                   | `string \| null`                    | Metadato opcional para el router; al principio, `null`. Obsoleto; consulta [qué usar en su lugar](./migration#from-0-6-1-to-0-6-2).                                            |
+| `setReturnPath(path)`          | `(string \| null) => void`          | Define el metadato sin cambiar la URL. Obsoleto; consulta [qué usar en su lugar](./migration#from-0-6-1-to-0-6-2).                                                             |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | Instantánea de los destinos registrados. No la modifiques.                                                                                                                     |
+| `registerTarget(key, element)` | Devuelve `() => void`               | Registra un destino manual y devuelve una limpieza que solo elimina ese registro.                                                                                              |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | Elimina todos los registros de una clave. Obsoleto; consulta [qué usar en su lugar](./migration#from-0-6-1-to-0-6-2).                                                          |
+| `reset()`                      | `() => void`                        | Oculta el contenido y borra `returnPath`. Conserva los destinos y el estado interno del contenido. Obsoleto; consulta [qué usar en su lugar](./migration#from-0-6-1-to-0-6-2). |
 
 **¿Está el contenido en la página?** `slotKey` solo dice qué está seleccionado. El Slot puede faltar o estar oculto. Usa `slotKey !== null && targets.has(slotKey)` para comprobar que el Slot seleccionado está montado.
-
-**¿`setSlotKey(null)` o `reset()`?** Ambos ocultan el contenido y conservan su estado. `reset()` además borra `returnPath`.
 
 **Dependencias de efectos.** Las funciones nunca cambian, y el objeto devuelto solo cambia cuando cambia el estado. Puedes usar cualquiera de los dos como dependencia.
 
@@ -193,7 +181,7 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-Devuelve la función de limpieza desde tu efecto. Solo elimina su propio registro, mientras que `unregisterTarget` elimina todos los registros de la clave.
+Devuelve la función de limpieza desde tu efecto. Solo elimina su propio registro.
 
 El elemento debe estar en el mismo documento que Host y fuera del contenedor del propio portal. De lo contrario, el movimiento lanza un error antes de que cambie nada.
 

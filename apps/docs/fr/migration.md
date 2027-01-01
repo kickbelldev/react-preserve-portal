@@ -5,6 +5,17 @@ description: Découvrez les API de la 0.6.0 et le nouveau fondu au masquage, ave
 
 # Migrer vers la 0.6
 
+## De 0.6.1 à 0.6.2 {#from-0-6-1-to-0-6-2}
+
+Les appels existants continuent de fonctionner. Ces éléments de l’API sont désormais obsolètes et seront supprimés dans la 0.7.0. Les éditeurs les affichent barrés.
+
+| Obsolète                      | À utiliser à la place                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | Votre propre état, comme dans le [guide du routage](./guide/routing)                                 |
+| `unregisterTarget(key)`       | La fonction de nettoyage renvoyée par [`registerTarget`](./api#register-an-external-dom-destination) |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                       |
+| `reset()`                     | `setSlotKey(null)`                                                                                   |
+
 ## De 0.5.x à 0.6.0 {#from-0-5-x-to-0-6-0}
 
 Les appels existants continuent de fonctionner et les prérequis ne changent pas. Si vous utilisez `Host animate`, lisez plus bas le changement concernant le masquage.

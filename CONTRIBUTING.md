@@ -6,7 +6,7 @@ Node 22.12+ or Node 24 is recommended. Install with `--frozen-lockfile`.
 ## Architecture
 
 - `core/createPortal.tsx` binds the public typed components and hook to an ID.
-- `core/types.ts` defines the public API; existing `Host node` consumers remain supported.
+- `core/types.ts` defines the public API; `Host node` is deprecated but works until 0.7.0.
 - `model/store.ts` owns per-ID snapshots, subscriptions, and stable actions. It has no React dependency.
 - `model/usePortal.ts` connects a store to React through `useSyncExternalStore`.
 - `model/useCommittedEffect.ts` handles final cleanup across React 18 Suspense and React 19 Activity.
