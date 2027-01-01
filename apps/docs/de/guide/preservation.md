@@ -11,20 +11,24 @@ description: Sieh, was ein Verschieben in welchem Browser übersteht, was das Au
 
 Beim Verschieben zwischen zwei Slots, die beide auf der Seite sind:
 
-|                                       | Chrome und Edge 133+, Firefox 144+ | Safari und ältere Versionen                         |
-| ------------------------------------- | ---------------------------------- | --------------------------------------------------- |
-| DOM-Knoten, React-State, Eingabewerte | Bleiben                            | Bleiben                                             |
-| Fokus, Scrollposition, Editor-Cursor  | Bleiben                            | [Werden wiederhergestellt](#without-movebefore)     |
-| Videowiedergabe                       | Bleibt                             | [Bleibt in den meisten Fällen](#without-movebefore) |
-| Inhalt von iframes, CSS-Animationen   | Bleiben                            | Beginnen von vorn                                   |
+|                                                                         | Chrome und Edge 133+, Firefox 144+ | Safari und ältere Versionen                         |
+| ----------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
+| DOM-Knoten, React-State, Eingabewerte, Canvas und WebGL                 | Bleiben                            | Bleiben                                             |
+| Fokus, Scrollposition, Editor-Cursor                                    | Bleiben                            | [Werden wiederhergestellt](#without-movebefore)     |
+| Videowiedergabe                                                         | Bleibt                             | [Bleibt in den meisten Fällen](#without-movebefore) |
+| Inhalt von iframes, CSS-Animationen                                     | Bleiben                            | Beginnen von vorn                                   |
+| Vollbild                                                                | Bleibt                             | Endet                                               |
+| Text, der noch zusammengesetzt wird, etwa auf Koreanisch oder Japanisch | Kann abbrechen                     | Kann abbrechen                                      |
 
 Bei anderen Änderungen bleibt weniger erhalten:
 
-| Was passiert                                      | DOM-Knoten und React-State | Fokus, Wiedergabe, iframes |
-| ------------------------------------------------- | -------------------------- | -------------------------- |
-| Du blendest den Inhalt mit `setSlotKey(null)` aus | Bleiben                    | Können verloren gehen      |
-| Der gewählte Slot wird von der Seite entfernt     | Bleiben                    | Können verloren gehen      |
-| `Host` wird entfernt, oder sein `key` ändert sich | Gehen verloren             | Gehen verloren             |
+| Was passiert                                      | DOM-Knoten, React-State, Canvas | Fokus, Wiedergabe, iframes |
+| ------------------------------------------------- | ------------------------------- | -------------------------- |
+| Du blendest den Inhalt mit `setSlotKey(null)` aus | Bleiben                         | Können verloren gehen      |
+| Der gewählte Slot wird von der Seite entfernt     | Bleiben                         | Können verloren gehen      |
+| `Host` wird entfernt, oder sein `key` ändert sich | Gehen verloren                  | Gehen verloren             |
+
+**Worauf du dich verlassen kannst.** „Bleibt“ und „Wird wiederhergestellt“ sind Zusagen: Automatische Tests prüfen sie in echten Browsern, und wenn etwas davon nicht mehr stimmt, behandeln wir es als Fehler. „In den meisten Fällen“ und „kann“ sind keine Zusagen. Sieh diese Fälle in deiner App vor.
 
 ::: warning Ausblenden ist nicht Pausieren
 Ausgeblendeter Inhalt bleibt gemountet. Seine Effekte, Timer und Abonnements laufen weiter. Um ein Video anzuhalten, rufe selbst `pause()` auf.
@@ -38,13 +42,15 @@ Neuere Browser haben `moveBefore`, das ein Element verschiebt, ohne es zurückzu
 - **Scrollpositionen** im Inhalt kommen ohne Scroll-Animation zurück, außer in einem Shadow DOM.
 - **Videos** laufen weiter. Die Bibliothek berechnet das Layout des Inhalts direkt nach dem Verschieben, weil Safari sonst die Videoausgabe neu aufbauen und der Ton springen oder etwa eine Sekunde stocken kann. Getestet wurde das in Safari unter macOS, nicht unter iOS.
 
-iframes laden neu, und CSS-Animationen starten von vorn. Die Bibliothek ruft nie `play()` oder `pause()` für dich auf.
+iframes laden neu, CSS-Animationen starten von vorn, und das Vollbild endet. Die Bibliothek ruft nie `play()` oder `pause()` für dich auf.
 
 Zwei der Reparaturen gelten auch für Browser mit `moveBefore`: die Textauswahl in einem fokussierten `contenteditable`-Editor und Scrollpositionen in Firefox-Versionen, die sie zurücksetzen, etwa 153 ESR.
 
 ## Wann ein Verschieben kein einfaches Verschieben ist {#when-a-move-is-not-a-plain-move}
 
 `moveBefore` funktioniert nur, wenn Container und neuer Slot beide im selben Dokument sind. Das erste Erscheinen, das Ausblenden und die Rückkehr daraus verwenden immer `appendChild`. Das Verschieben in ein anderes Dokument wird nicht unterstützt.
+
+Sehr große Inhalte zu verschieben dauert mit jeder Methode, weil der Browser ihr Layout neu berechnet. In unserem Test mit Chromium brauchten etwa 10.000 Elemente rund 90 ms.
 
 ## Erstes Rendern {#first-render}
 

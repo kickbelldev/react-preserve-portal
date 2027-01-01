@@ -11,20 +11,24 @@ description: Descubre qué se conserva al mover en cada navegador, qué ocurre a
 
 En un movimiento entre dos Slots que están en la página:
 
-|                                                       | Chrome y Edge 133+, Firefox 144+ | Safari y versiones anteriores                                 |
-| ----------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
-| Nodos del DOM, estado de React, valores de los campos | Se conservan                     | Se conservan                                                  |
-| Foco, posición de desplazamiento, cursor del editor   | Se conservan                     | [Se restauran](#without-movebefore)                           |
-| Reproducción de vídeo                                 | Se conserva                      | [Se conserva en la mayoría de los casos](#without-movebefore) |
-| Contenido de iframes, animaciones CSS                 | Se conservan                     | Empiezan de cero                                              |
+|                                                                       | Chrome y Edge 133+, Firefox 144+ | Safari y versiones anteriores                                 |
+| --------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| Nodos del DOM, estado de React, valores de los campos, canvas y WebGL | Se conservan                     | Se conservan                                                  |
+| Foco, posición de desplazamiento, cursor del editor                   | Se conservan                     | [Se restauran](#without-movebefore)                           |
+| Reproducción de vídeo                                                 | Se conserva                      | [Se conserva en la mayoría de los casos](#without-movebefore) |
+| Contenido de iframes, animaciones CSS                                 | Se conservan                     | Empiezan de cero                                              |
+| Pantalla completa                                                     | Se conserva                      | Termina                                                       |
+| Texto que aún se está componiendo, como en coreano o japonés          | Puede interrumpirse              | Puede interrumpirse                                           |
 
 Otros cambios conservan menos:
 
-| Qué ocurre                                  | Nodos del DOM y estado de React | Foco, reproducción, iframes |
-| ------------------------------------------- | ------------------------------- | --------------------------- |
-| Ocultas el contenido con `setSlotKey(null)` | Se conservan                    | Pueden perderse             |
-| El Slot seleccionado se quita de la página  | Se conservan                    | Pueden perderse             |
-| `Host` se desmonta o cambia su `key`        | Se pierden                      | Se pierden                  |
+| Qué ocurre                                  | Nodos del DOM, estado de React, canvas | Foco, reproducción, iframes |
+| ------------------------------------------- | -------------------------------------- | --------------------------- |
+| Ocultas el contenido con `setSlotKey(null)` | Se conservan                           | Pueden perderse             |
+| El Slot seleccionado se quita de la página  | Se conservan                           | Pueden perderse             |
+| `Host` se desmonta o cambia su `key`        | Se pierden                             | Se pierden                  |
+
+**En qué puedes confiar.** «Se conservan» y «Se restauran» son promesas: las comprobamos con pruebas automáticas en navegadores reales y, si dejan de cumplirse, lo tratamos como un error. «En la mayoría de los casos» y «puede» no son promesas, así que tenlo en cuenta en tu aplicación.
 
 ::: warning Ocultar no es pausar
 El contenido oculto sigue montado. Sus efectos, temporizadores y suscripciones siguen activos. Para detener un vídeo, llama tú mismo a `pause()`.
@@ -38,13 +42,15 @@ Los navegadores más recientes tienen `moveBefore`, que mueve un elemento sin re
 - **Las posiciones de desplazamiento** dentro del contenido vuelven sin animación, excepto dentro de un Shadow DOM.
 - **El vídeo** sigue reproduciéndose. La biblioteca recalcula el layout del contenido justo después del movimiento, porque de lo contrario Safari puede reconstruir la salida de vídeo y hacer que el sonido salte o se detenga alrededor de un segundo. Se ha probado en Safari para macOS, no en iOS.
 
-Los iframes se recargan y las animaciones CSS empiezan de nuevo. La biblioteca nunca llama a `play()` ni a `pause()` por ti.
+Los iframes se recargan, las animaciones CSS empiezan de nuevo y la pantalla completa termina. La biblioteca nunca llama a `play()` ni a `pause()` por ti.
 
 Dos de las reparaciones también se aplican en navegadores que tienen `moveBefore`: la selección de texto en un editor `contenteditable` con el foco, y las posiciones de desplazamiento en las versiones de Firefox que las reinician, como 153 ESR.
 
 ## Cuándo un movimiento no es un simple movimiento {#when-a-move-is-not-a-plain-move}
 
 `moveBefore` solo funciona cuando el contenedor y el nuevo Slot están en el mismo documento. La primera aparición, ocultar y volver tras haberse ocultado siempre usan `appendChild`. No se admite mover a otro documento.
+
+Mover contenido muy grande lleva tiempo con cualquier método, porque el navegador vuelve a calcular su layout. En nuestra prueba con Chromium, unos 10.000 elementos tardaron alrededor de 90 ms.
 
 ## Primer renderizado {#first-render}
 
