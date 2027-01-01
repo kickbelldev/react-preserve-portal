@@ -32,6 +32,8 @@ Otros cambios conservan menos:
 
 **Una excepción en Firefox.** Las animaciones CSS empiezan de cero si el contenido incluye a la vez un `<iframe>` y el `<style>` que define sus `@keyframes`. En Firefox ocurre también solo con `moveBefore`. Deja ese `<style>` fuera de `Host`.
 
+**Texto en composición.** Si puedes, mueve el contenido después del evento `compositionend`. Un movimiento a mitad puede partir la sílaba, y los navegadores no siempre avisan al editor de que la composición terminó. En nuestra prueba con Chromium, Quill no detectó lo que se escribió después hasta que terminó otra composición.
+
 ::: warning Ocultar no es pausar
 El contenido oculto sigue montado. Sus efectos, temporizadores y suscripciones siguen activos. Para detener un vídeo, llama tú mismo a `pause()`.
 :::
@@ -42,7 +44,7 @@ Los navegadores más recientes tienen `moveBefore`, que mueve un elemento sin re
 
 - **El foco** vuelve al elemento que lo tenía. Ese elemento recibe otro evento `focus`.
 - **Las posiciones de desplazamiento** dentro del contenido vuelven sin animación, excepto dentro de un Shadow DOM.
-- **El vídeo** sigue reproduciéndose en la mayoría de los casos. La biblioteca recalcula el layout del contenido justo después del movimiento, porque de lo contrario Safari puede reconstruir la salida de vídeo y hacer que el sonido salte o se detenga alrededor de un segundo. Se ha probado en Safari para macOS, no en iOS.
+- **El vídeo** sigue reproduciéndose en la mayoría de los casos. La biblioteca recalcula el layout del contenido justo después del movimiento, porque de lo contrario Safari puede reconstruir la salida de vídeo y hacer que el sonido salte o se detenga alrededor de un segundo. Se ha probado en Safari para macOS y en el simulador de iOS 27.3, no en un iPhone físico.
 
 Los iframes se recargan, las animaciones CSS empiezan de nuevo y la pantalla completa termina. La biblioteca nunca llama a `play()` ni a `pause()` por ti.
 

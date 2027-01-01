@@ -31,6 +31,8 @@ Other changes keep less:
 
 **One exception in Firefox.** CSS animations start over if the content contains both an `<iframe>` and the `<style>` that defines their `@keyframes`. Firefox does this with `moveBefore` alone too. Keep that `<style>` outside `Host`.
 
+**Text being composed.** If you can, move the content after the `compositionend` event. A move in the middle can split the syllable, and browsers do not always tell the editor that the composition ended. In our Chromium test, Quill then missed what was typed next until another composition finished.
+
 ::: warning Hiding is not pausing
 Hidden content stays mounted. Its effects, timers and subscriptions keep running. To stop a video, call `pause()` yourself.
 :::
@@ -41,7 +43,7 @@ Newer browsers have `moveBefore`, which moves an element without resetting it. T
 
 - **Focus** returns to the element that had it. That element receives another `focus` event.
 - **Scroll positions** inside the content come back without a scroll animation, except inside a Shadow DOM.
-- **Video** keeps playing in most cases. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS, not on iOS.
+- **Video** keeps playing in most cases. The library lays the content out right after the move, because otherwise Safari can rebuild the video output and make the sound skip or stall for about a second. This was tested in Safari on macOS and in the iOS 27.3 simulator, not on a physical iPhone.
 
 Iframes reload, CSS animations restart and fullscreen ends. The library never calls `play()` or `pause()` for you.
 
