@@ -17,7 +17,7 @@ type Keyframes = Keyframe[]
 type Animate = (
   frames: Keyframes,
   timing: KeyframeAnimationOptions,
-) => { cancel: Mock; onfinish?: () => void }
+) => { cancel: Mock; onfinish?: () => void; oncancel?: () => void }
 let animate: Mock<Animate>
 // The z-index animation that accompanies a move, kept apart from `animate`.
 let raise: Mock<Animate>
@@ -321,10 +321,18 @@ describe('Host animate', () => {
     expect((animate.mock.calls[1][0] as Keyframes)[0].clipPath).toBeUndefined()
   })
 
-  it.each(['setSlotKey', 'reset'] as const)(
-    'fades out with %s, then removes the content',
-    (action) => {
-      const { actions } = setup(`animate-hide-${action}`, { duration: 300 })
+  it.each([
+    ['setSlotKey', 'onfinish'],
+    ['reset', 'onfinish'],
+    // Canceled by code outside the library.
+    ['setSlotKey', 'oncancel'],
+    ['reset', 'oncancel'],
+  ] as const)(
+    'fades out with %s, then removes the content %s',
+    (action, event) => {
+      const { actions } = setup(`animate-hide-${action}-${event}`, {
+        duration: 300,
+      })
       act(() => actions().setSlotKey('a'))
       const content = screen.getByTestId('content')
       act(() =>
@@ -337,9 +345,13 @@ describe('Host animate', () => {
       expect(frames[1]).toMatchObject({ opacity: 0 })
       expect(timing).toEqual({ duration: 150, fill: 'forwards' })
 
-      act(() => animations[1].onfinish!())
+      act(() => animations[1][event]!())
       expect(content.isConnected).toBe(false)
       expect(animations[1].cancel).toHaveBeenCalled()
+
+      act(() => actions().setSlotKey('a'))
+      expect(screen.getByTestId('a')).toContainElement(content)
+      expect(content.parentElement).not.toHaveAttribute('inert')
     },
   )
 
@@ -354,10 +366,25 @@ describe('Host animate', () => {
 
     act(() => actions().setSlotKey('a'))
     expect(animations[1].cancel).toHaveBeenCalled()
-    // A finish event that was already queued must not remove shown content.
+    // An event that was already queued must not remove shown content.
     act(() => animations[1].onfinish!())
+    act(() => animations[1].oncancel!())
     expect(screen.getByTestId('a')).toContainElement(content)
   })
+
+  it.each(['a', 'b'] as const)(
+    'is inert only while fading out, when shown again in %s',
+    (slot) => {
+      const { actions } = setup(`animate-hide-inert-${slot}`, true)
+      act(() => actions().setSlotKey('a'))
+      const host = screen.getByTestId('content').parentElement!
+      expect(host).not.toHaveAttribute('inert')
+      act(() => actions().setSlotKey(null))
+      expect(host).toHaveAttribute('inert')
+      act(() => actions().setSlotKey(slot))
+      expect(host).not.toHaveAttribute('inert')
+    },
+  )
 
   it('hides at once when animate turns off, or Host or its Slot unmounts', () => {
     const { actions, setAnimate, view } = setup('animate-hide-off', true)

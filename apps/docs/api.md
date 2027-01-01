@@ -103,7 +103,7 @@ Host slides and scales the content from the old Slot to the new one. It works wi
 | The user prefers reduced motion | No animation                                                            |
 | Moving out of a hidden parent   | No animation                                                            |
 
-**While fading out**, the content stays on the page and ignores clicks. `slotKey` becomes `null` right away, so code that pauses a video on `null` is not delayed. If the selected Slot itself unmounts, the content is removed at once.
+**While fading out**, the content stays on the page but ignores clicks and the keyboard, and loses focus if it had it. `slotKey` becomes `null` right away, so code that pauses a video on `null` is not delayed. If the selected Slot itself unmounts, the content is removed at once.
 
 **If the content's height changes with its width**, extra height is revealed during the move (from 0.6.0). Lost height disappears at the start of the move.
 
