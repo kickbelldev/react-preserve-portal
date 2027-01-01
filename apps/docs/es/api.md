@@ -103,7 +103,7 @@ Host desliza y escala el contenido desde el Slot antiguo hasta el nuevo. Funcion
 | El usuario prefiere menos movimiento | Sin animación                                                                                   |
 | Salir de un padre oculto             | Sin animación                                                                                   |
 
-**Mientras se desvanece**, el contenido permanece en la página e ignora los clics. `slotKey` pasa a ser `null` de inmediato, así que el código que pausa un vídeo con `null` no se retrasa. Si se desmonta el propio Slot seleccionado, el contenido se quita al instante.
+**Mientras se desvanece**, el contenido permanece en la página, pero ignora los clics y el teclado, y pierde el foco si lo tenía. `slotKey` pasa a ser `null` de inmediato, así que el código que pausa un vídeo con `null` no se retrasa. Si se desmonta el propio Slot seleccionado, el contenido se quita al instante.
 
 **Si la altura del contenido cambia con su ancho**, la altura adicional se va revelando durante el movimiento (desde 0.6.0). La altura que se pierde desaparece al comienzo del movimiento.
 

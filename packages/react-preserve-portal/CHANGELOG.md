@@ -1,3 +1,8 @@
+## Unreleased
+
+- With `animate`, remove hidden content when code outside the library cancels the fade-out, for example through `getAnimations()`. The content used to come back at full opacity and stay, even after hiding it again.
+- With `animate`, keep the keyboard out of content that is fading out. Tab could still enter it, and a focused button or input in it kept working. The container is now `inert` until it is shown again, so content that had focus loses it, as it does when hiding without `animate`.
+
 ## 0.6.1 (2027-01-01)
 
 - With `animate`, paint the content over the page while it moves. Elements later in the document, such as the Slot it is leaving, used to cover it on the way. Set `zIndex` in the `style` of `Host` to choose the level yourself. An ancestor of the new Slot that clips or has its own stacking context still limits it.

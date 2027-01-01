@@ -111,19 +111,26 @@ function ClientPortalHost<T extends keyof HTMLElementTagNameMap = 'div'>({
       return running.current
     }
     if (animate === false) play(false)
+    // Before the move, so that it can restore focus.
+    if (target) unmanagedNode.removeAttribute('inert')
     if (!target) {
       // Host may re-render while the content fades out.
       if (hiding.current && !start) return
       const animations = unmanagedNode.isConnected ? play(true) : []
       if (!animations.length) unmanagedNode.remove()
-      else
-        animations[0].onfinish = () => {
+      else {
+        // The content is already hidden for the app, so the keyboard must not
+        // reach it while it fades out.
+        unmanagedNode.setAttribute('inert', '')
+        // Code outside the library can cancel the fade, which skips onfinish.
+        animations[0].onfinish = animations[0].oncancel = () => {
           if (running.current !== animations) return
           unmanagedNode.remove()
           animations.forEach((animation) => animation.cancel())
           running.current = []
           hiding.current = false
         }
+      }
     } else if (unmanagedNode.parentNode !== target) {
       moveNode(unmanagedNode, target)
       play(false)

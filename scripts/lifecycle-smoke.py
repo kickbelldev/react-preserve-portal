@@ -155,6 +155,28 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'none'
             page.evaluate('portalFixture.move("main")')
             assert page.evaluate('original.isConnected && getComputedStyle(original).pointerEvents') == 'auto'
+            # The keyboard must not reach content that is fading out.
+            page.locator('#counter').focus()
+            page.evaluate('portalFixture.move(null)')
+            page.wait_for_function('!document.activeElement.closest(".host")')
+            page.keyboard.press('Enter')
+            page.keyboard.press('Tab')
+            assert page.evaluate('original.isConnected && !document.activeElement.closest(".host")')
+            expect(page.locator('#counter')).to_have_text('1')
+            page.evaluate('portalFixture.move("main")')
+            page.locator('#counter').focus()
+            page.keyboard.press('Enter')
+            expect(page.locator('#counter')).to_have_text('2')
+            # Moving on before the browser drops focus keeps it.
+            page.evaluate('portalFixture.move(null); portalFixture.move("mini")')
+            expect(page.locator('#mini #counter')).to_be_focused()
+            # Code outside the library can cancel the fade.
+            page.evaluate("""() => {
+              portalFixture.move(null);
+              original.closest('.host').getAnimations().forEach(animation => animation.cancel());
+            }""")
+            page.wait_for_function('!original.isConnected')
+            page.evaluate('portalFixture.move("main")')
             page.evaluate('portalFixture.setAnimation({duration: 100}); portalFixture.move(null)')
             page.wait_for_function('!original.isConnected')
             page.evaluate('portalFixture.setAnimation({duration: 60000}); portalFixture.move("main")')
@@ -162,7 +184,7 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             page.evaluate('portalFixture.unmount()')
             assert page.evaluate('portalAnimations.every(animation => animation.playState === "idle")')
             assert page.evaluate('portalFixture.dispose()') is True
-            print(f'PASS: {browser.browser_type.name} React {page.evaluate("portalFixture.reactVersion")} native animation rejection preserves DOM/state; disable/unmount cancel animations')
+            print(f'PASS: {browser.browser_type.name} React {page.evaluate("portalFixture.reactVersion")} native animation rejection preserves DOM/state; disable/unmount cancel animations; fading content ignores the keyboard and is removed after an outside cancel')
             page.close()
             for mode in ['suspense', 'activity']:
                 page = browser.new_page(reduced_motion='no-preference')

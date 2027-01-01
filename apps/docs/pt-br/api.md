@@ -103,7 +103,7 @@ O Host desliza e redimensiona o conteúdo do Slot antigo até o novo. Funciona c
 | O usuário prefere movimento reduzido | Sem animação                                                                    |
 | Sair de um pai oculto                | Sem animação                                                                    |
 
-**Durante o fade-out**, o conteúdo permanece na página e ignora cliques. `slotKey` vira `null` na hora, então o código que pausa um vídeo em `null` não atrasa. Se o próprio Slot selecionado for desmontado, o conteúdo é removido imediatamente.
+**Durante o fade-out**, o conteúdo permanece na página, mas ignora cliques e o teclado, e perde o foco se o tinha. `slotKey` vira `null` na hora, então o código que pausa um vídeo em `null` não atrasa. Se o próprio Slot selecionado for desmontado, o conteúdo é removido imediatamente.
 
 **Se a altura do conteúdo muda com a largura**, a altura extra é revelada durante o movimento (a partir da 0.6.0). A altura perdida some no início do movimento.
 
