@@ -47,23 +47,30 @@ description: ブラウザごとに移動で保たれるもの、隠したとき�
 `moveBefore` だけを使っても、ブラウザの動作は同じです。入力中に移動する可能性がある場合は、文字が確定するまで待ってください。
 
 ```tsx
+import { useEffect } from 'react'
+
 let composing = false
 let next: 'page' | 'dock' | null = null
 let timer = 0
 
-// Notes.setSlotKey の代わりに使います。
-export function moveNotes(slot: 'page' | 'dock') {
-  next = slot
-  if (!composing) flush()
+// 隠すときも Notes.setSlotKey の代わりに使います。
+export function moveNotes(slot: 'page' | 'dock' | null) {
+  if (composing && slot) {
+    next = slot
+    return
+  }
+  stopWaiting() // 隠すときは待ちません。
+  Notes.setSlotKey(slot)
 }
 
-function flush() {
+function stopWaiting() {
+  clearTimeout(timer)
   composing = false
-  if (next) Notes.setSlotKey(next)
   next = null
 }
 
 export function NotesHost() {
+  useEffect(() => stopWaiting, []) // アンマウント時に待機中の移動を取り消します。
   return (
     <Notes.Host>
       <div
@@ -72,7 +79,11 @@ export function NotesHost() {
           composing = true
         }}
         onCompositionEnd={() => {
-          timer = window.setTimeout(flush, 100)
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            composing = false
+            if (next) moveNotes(next)
+          }, 100)
         }}
       >
         <Editor />

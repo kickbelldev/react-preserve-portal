@@ -161,6 +161,37 @@ describe('development warnings', () => {
     )
   })
 
+  it('forgets the declared slots after dispose()', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const unused = createPortal({ id: 'warn-disposed', slots: ['main'] })
+    expect(unused.dispose()).toBe(true)
+    const used = createPortal({ id: 'warn-disposed', slots: ['mini'] })
+    used.setSlotKey('mini')
+    expect(used.dispose()).toBe(true)
+    createPortal({ id: 'warn-disposed', slots: ['dock'], defaultSlot: 'dock' })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it.each(['setSlotKey', 'usePortal', 'Slot'] as const)(
+    'still checks slot keys when %s uses a factory again after dispose()',
+    (entry) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const Portal = createPortal({
+        id: `warn-reused-${entry}`,
+        slots: ['main'],
+      })
+      expect(Portal.dispose()).toBe(true)
+      const wrong = 'mian' as 'main'
+      if (entry === 'setSlotKey') Portal.setSlotKey(wrong)
+      if (entry === 'Slot') render(<Portal.Slot slotKey={wrong} />)
+      if (entry === 'usePortal') {
+        const { result } = renderHook(() => Portal.usePortal())
+        act(() => result.current.setSlotKey(wrong))
+      }
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('"mian"'))
+    },
+  )
+
   it('warns when Host "as" changes after mount', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const Portal = createPortal({ id: 'warn-as', slots: ['main'] })

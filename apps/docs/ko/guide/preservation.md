@@ -46,23 +46,30 @@ description: 옮길 때 브라우저마다 무엇이 유지되는지, 숨기면 
 `moveBefore`만 써도 브라우저는 똑같이 동작합니다. 사용자가 글자를 치는 동안 옮길 수도 있다면, 글자가 완성될 때까지 기다리세요.
 
 ```tsx
+import { useEffect } from 'react'
+
 let composing = false
 let next: 'page' | 'dock' | null = null
 let timer = 0
 
-// Notes.setSlotKey 대신 이 함수를 쓰세요.
-export function moveNotes(slot: 'page' | 'dock') {
-  next = slot
-  if (!composing) flush()
+// 숨길 때도 Notes.setSlotKey 대신 이 함수를 쓰세요.
+export function moveNotes(slot: 'page' | 'dock' | null) {
+  if (composing && slot) {
+    next = slot
+    return
+  }
+  stopWaiting() // 숨기기는 기다리지 않습니다.
+  Notes.setSlotKey(slot)
 }
 
-function flush() {
+function stopWaiting() {
+  clearTimeout(timer)
   composing = false
-  if (next) Notes.setSlotKey(next)
   next = null
 }
 
 export function NotesHost() {
+  useEffect(() => stopWaiting, []) // 언마운트되면 기다리던 이동을 취소합니다.
   return (
     <Notes.Host>
       <div
@@ -71,7 +78,11 @@ export function NotesHost() {
           composing = true
         }}
         onCompositionEnd={() => {
-          timer = window.setTimeout(flush, 100)
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            composing = false
+            if (next) moveNotes(next)
+          }, 100)
         }}
       >
         <Editor />

@@ -3,7 +3,12 @@ import { forwardRef, type Ref } from 'react'
 import { InternalPortalHost } from '../components/InternalPortalHost'
 import { InternalPortalSlot } from '../components/InternalPortalSlot'
 import { usePortal, usePortalState } from '../model/usePortal'
-import { declarePortal, disposePortal, getPortalStore } from '../model/store'
+import {
+  declarePortal,
+  disposePortal,
+  getPortalStore,
+  restoreDeclaration,
+} from '../model/store'
 
 import type {
   CreatePortalOptions,
@@ -36,6 +41,8 @@ export function createPortal<
     props: Omit<SlotProps<TSlot>, 'ref'>,
     ref: Ref<HTMLDivElement>,
   ) {
+    if (process.env.NODE_ENV !== 'production')
+      restoreDeclaration(id, slots, defaultSlot)
     return (
       <InternalPortalSlot
         portalId={id}
@@ -47,6 +54,8 @@ export function createPortal<
   }) as unknown as TypedPortal<TId, TSlot>['Slot']
 
   const useTypedPortal = (): UsePortalReturn<TSlot> => {
+    if (process.env.NODE_ENV !== 'production')
+      restoreDeclaration(id, slots, defaultSlot)
     const result = usePortal(id, defaultSlot)
     return result as UsePortalReturn<TSlot>
   }
@@ -60,8 +69,11 @@ export function createPortal<
     useSlotKey: () =>
       usePortalState(id, defaultSlot, (state) => state.slotKey) as TSlot | null,
     // Look the store up per call: dispose() replaces it.
-    setSlotKey: (key: TSlot | null) =>
-      getPortalStore(id, defaultSlot).setSlotKey(key),
+    setSlotKey: (key: TSlot | null) => {
+      if (process.env.NODE_ENV !== 'production')
+        restoreDeclaration(id, slots, defaultSlot)
+      getPortalStore(id, defaultSlot).setSlotKey(key)
+    },
     dispose: () => disposePortal(id),
   } as const
 }
