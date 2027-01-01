@@ -57,6 +57,14 @@ function Content() {
         rich text
       </div>
       <iframe id="frame" srcDoc="<p>Frame ready</p>" />
+      <div id="spinner" style={{ animation: 'spin 60s linear infinite' }} />
+      <canvas id="webgl" width="8" height="8" />
+      <button
+        id="fullscreen"
+        onClick={(event) => event.currentTarget.requestFullscreen()}
+      >
+        Fullscreen
+      </button>
     </div>
   )
 }
@@ -92,6 +100,9 @@ function App({ mode, animated = false }) {
   )
   return (
     <>
+      {/* Outside Host: Firefox restarts an animation when its keyframes move with
+          it and the content also has an iframe, even with a plain moveBefore. */}
+      <style>{'@keyframes spin { to { rotate: 360deg } }'}</style>
       <Panel.Slot
         slotKey="main"
         id="main"

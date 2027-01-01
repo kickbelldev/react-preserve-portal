@@ -1,31 +1,56 @@
 """Shared Playwright engine selection for the repository's browser checks."""
-import os
-import shutil
-
-
-def launch_browser(playwright):
-    name = os.environ.get('PORTAL_BROWSER', 'chromium')
-    if name not in ('chromium', 'firefox', 'webkit'):
-        raise ValueError('PORTAL_BROWSER must be chromium, firefox, or webkit')
-    options = {}
-    if name == 'chromium':
-        options['executable_path'] = os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')
-        options['args'] = ['--no-sandbox', '--disable-dev-shm-usage']
-    return getattr(playwright, name).launch(**options)
-
-
-# Vite's preview servers handle video range requests and application base paths.
 from contextlib import contextmanager
+import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from urllib.request import urlopen
 from urllib.error import URLError
 
 
+def launch_browser(playwright, **options):
+    name = os.environ.get('PORTAL_BROWSER', 'chromium')
+    if name not in ('chromium', 'firefox', 'webkit'):
+        raise ValueError('PORTAL_BROWSER must be chromium, firefox, or webkit')
+    if name == 'chromium':
+        options['executable_path'] = os.environ.get('CHROMIUM_PATH') or shutil.which('chromium')
+        options['args'] = ['--no-sandbox', '--disable-dev-shm-usage']
+    return getattr(playwright, name).launch(**options)
+
+
+@contextmanager
+def launch_webgl_browser(playwright, browser):
+    """Headless Firefox has no WebGL, so show its window, on Linux in Xvfb."""
+    if browser.browser_type.name != 'firefox':
+        yield browser
+        return
+    display = None
+    env = dict(os.environ)
+    if sys.platform == 'linux' and 'DISPLAY' not in env:
+        read, write = os.pipe()
+        display = subprocess.Popen(['Xvfb', '-displayfd', str(write), '-nolisten', 'tcp'],
+                                   pass_fds=[write], stderr=subprocess.DEVNULL)
+        os.close(write)
+        with os.fdopen(read) as number:
+            env['DISPLAY'] = ':' + number.readline().strip()
+    try:
+        window = launch_browser(playwright, headless=False, env=env)
+        try:
+            yield window
+        finally:
+            window.close()
+    finally:
+        if display:
+            display.terminate()
+            display.wait()
+
+
+# Vite's preview servers handle video range requests and application base paths.
 @contextmanager
 def preview(project, prefix=''):
     root = Path(__file__).resolve().parent.parent

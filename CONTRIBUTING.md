@@ -40,7 +40,8 @@ Run `python scripts/lifecycle-smoke.py` with Python Playwright and a browser
 installed for real-browser connection, focus, iframe, hidden-deletion, and
 disposal regressions. `REACT_MODULES` can point to a separate `node_modules`
 containing React and React DOM. Set `PORTAL_BROWSER` to `chromium` (default),
-`firefox`, or `webkit`. CI tests React 18.3.1 and 19.2.3 on all three engines,
+`firefox`, or `webkit`. Firefox also needs `Xvfb` on Linux without a display,
+because it has no WebGL when headless. CI tests React 18.3.1 and 19.2.3 on all three engines,
 plus React 18.0.0, 18.2.0, 19.0.0 and 19.1.0 on Chromium. Each engine runs its
 native capability path and a forced `appendChild` fallback. Activity is tested
 on React 19.2. WebKit coverage is engine coverage, not a claim of testing every
