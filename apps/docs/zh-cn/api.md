@@ -51,15 +51,14 @@ const Player = createPortal({
 </Player.Host>
 ```
 
-| 属性        | 类型 / 默认值                                | 含义                                                                              |
-| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
-| `children`  | `ReactNode`                                  | 要保留的内容。`children` 和 `node` 只提供其中一个。                               |
-| `node`      | `ReactNode`                                  | 为兼容而保留的内容属性。已弃用，请看[替代方法](./migration#from-0-6-1-to-0-6-2)。 |
-| `as`        | HTML 标签 / `'div'`                          | 容器标签，在创建时确定。挂载期间请保持不变。                                      |
-| `className` | `string`                                     | 包裹内容的容器的类名。从 0.6.0 起。                                               |
-| `style`     | `CSSProperties`                              | 该容器的内联样式。从 0.6.0 起。                                                   |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即挂载内容，或等到首次连接到文档时再挂载。                                      |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽变化时，从旧位置到新位置播放动画。请看[下文](#animate)。                      |
+| 属性        | 类型 / 默认值                                | 含义                                                         |
+| ----------- | -------------------------------------------- | ------------------------------------------------------------ |
+| `children`  | `ReactNode`                                  | 要保留的内容。                                               |
+| `as`        | HTML 标签 / `'div'`                          | 容器标签，在创建时确定。挂载期间请保持不变。                 |
+| `className` | `string`                                     | 包裹内容的容器的类名。从 0.6.0 起。                          |
+| `style`     | `CSSProperties`                              | 该容器的内联样式。从 0.6.0 起。                              |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即挂载内容，或等到首次连接到文档时再挂载。                 |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽变化时，从旧位置到新位置播放动画。请看[下文](#animate)。 |
 
 当内容在首次渲染时测量自身或使用 `autoFocus` 时，`mountWhen="connected"` 会有帮助。[详细说明](./guide/lifecycle-safety#mount-after-connecting)。
 
@@ -147,16 +146,12 @@ Slot 必须保持为空。`children` 和 `dangerouslySetInnerHTML` 是类型错�
 const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| 成员                           | 类型                                | 行为                                                                                                                 |
-| ------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `slotKey`                      | 插槽键或 `null`                     | 当前选择；初始为 `defaultSlot` 或 `null`。                                                                           |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 选择目标位置，或用 `null` 隐藏。                                                                                     |
-| `returnPath`                   | `string \| null`                    | 供路由器使用的可选信息；初始为 `null`。已弃用，请看[替代方法](./migration#from-0-6-1-to-0-6-2)。                     |
-| `setReturnPath(path)`          | `(string \| null) => void`          | 设置该信息，不更改 URL。已弃用，请看[替代方法](./migration#from-0-6-1-to-0-6-2)。                                    |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 已注册目标位置的快照。请勿修改。                                                                                     |
-| `registerTarget(key, element)` | 返回 `() => void`                   | 手动注册目标位置，并返回只清除自身注册的清理函数。                                                                   |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 移除某个键的所有注册。已弃用，请看[替代方法](./migration#from-0-6-1-to-0-6-2)。                                      |
-| `reset()`                      | `() => void`                        | 隐藏内容并清除 `returnPath`。保留目标位置和内容的内部状态。已弃用，请看[替代方法](./migration#from-0-6-1-to-0-6-2)。 |
+| 成员                           | 类型                                | 行为                                               |
+| ------------------------------ | ----------------------------------- | -------------------------------------------------- |
+| `slotKey`                      | 插槽键或 `null`                     | 当前选择；初始为 `defaultSlot` 或 `null`。         |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 选择目标位置，或用 `null` 隐藏。                   |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 已注册目标位置的快照。请勿修改。                   |
+| `registerTarget(key, element)` | 返回 `() => void`                   | 手动注册目标位置，并返回只清除自身注册的清理函数。 |
 
 **内容在页面上吗？** `slotKey` 只说明选中了什么。Slot 可能不存在，也可能是隐藏的。用 `slotKey !== null && targets.has(slotKey)` 检查选中的 Slot 是否已挂载。
 

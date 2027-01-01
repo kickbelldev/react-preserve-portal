@@ -113,7 +113,7 @@ for (const [format, library] of [
   await act(() => actions.setSlotKey('mini'))
   assert.equal(document.querySelector('#mini button'), button)
   assert.equal(button.textContent, '1')
-  await act(() => actions.reset())
+  await act(() => actions.setSlotKey(null))
   assert.equal(button.isConnected, false)
   await act(() => Portal.setSlotKey('main'))
   assert.equal(document.querySelector('#main button'), button)
@@ -153,7 +153,7 @@ for (const [format, library] of [
   await act(() => initialRoot.unmount())
   assert.throws(() => actions.setSlotKey('main'), /disposed/)
   console.log(
-    `PASS: ${format} SSR, StrictMode, connected mount, Slot ref/cleanup, DOM identity, React state, reset, unmount and disposal`,
+    `PASS: ${format} SSR, StrictMode, connected mount, Slot ref/cleanup, DOM identity, React state, hide, unmount and disposal`,
   )
 }
 dom.window.close()

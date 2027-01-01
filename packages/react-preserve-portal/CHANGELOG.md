@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Breaking:** remove `returnPath`, `setReturnPath`, `unregisterTarget`, `reset` and `Host node`, which 0.6.2 deprecated. Keep the return path in your own state, call the cleanup that `registerTarget` returns, call `setSlotKey(null)`, and pass the content as `children`. Without TypeScript, `Host node` now shows nothing, so search your code for it. See the [migration guide](https://kickbelldev.github.io/react-preserve-portal/migration#from-0-6-x-to-0-7-0).
+
 ## 0.6.2 (2027-01-01)
 
 - With `animate`, remove hidden content when code outside the library cancels the fade-out, for example through `getAnimations()`. The content used to come back at full opacity and stay, even after hiding it again.

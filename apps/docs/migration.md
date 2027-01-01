@@ -1,20 +1,28 @@
 ---
-title: Migrating to 0.6
-description: Review the 0.6.0 APIs and the new fade-out when hiding, with migration notes for earlier versions.
+title: Migrating to 0.7
+description: Replace the APIs removed in 0.7.0, with migration notes for earlier versions.
 ---
 
-# Migrating to 0.6
+# Migrating to 0.7
 
-## From 0.6.1 to 0.6.2
+## From 0.6.x to 0.7.0
 
-Existing calls keep working. These parts of the API are now deprecated and will be removed in 0.7.0. Editors show them struck through.
+Five parts of the API that 0.6.2 marked as deprecated are gone. Everything else works as before, and requirements are unchanged.
 
-| Deprecated                    | Use instead                                                                                      |
+| Removed                       | Use instead                                                                                      |
 | ----------------------------- | ------------------------------------------------------------------------------------------------ |
 | `returnPath`, `setReturnPath` | Your own state, as in the [routing guide](./guide/routing)                                       |
 | `unregisterTarget(key)`       | The cleanup function that [`registerTarget`](./api#register-an-external-dom-destination) returns |
 | `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                   |
 | `reset()`                     | `setSlotKey(null)`                                                                               |
+
+TypeScript reports every remaining use. In plain JavaScript, `<Player.Host node={…} />` now shows nothing without an error, so search your code for `node=`.
+
+The sections below describe each version at the time of its release. Where they mention these five, use the table above.
+
+## From 0.6.1 to 0.6.2
+
+No behavior changed. The five parts of the API that 0.7.0 removes were marked as deprecated, and editors show them struck through. [See what to use instead](#from-0-6-x-to-0-7-0).
 
 ## From 0.5.x to 0.6.0
 

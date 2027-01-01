@@ -22,14 +22,13 @@ it('re-renders only when the selection changes', () => {
   const initial = renders
   act(() => {
     all.result.current.registerTarget('mini', document.createElement('div'))
-    all.result.current.setReturnPath('/watch')
   })
   expect(renders).toBe(initial)
 
   act(() => Portal.setSlotKey('mini'))
   expect(result.current).toBe('mini')
   expect(renders).toBe(initial + 1)
-  act(() => all.result.current.reset())
+  act(() => all.result.current.setSlotKey(null))
   expect(result.current).toBeNull()
 })
 

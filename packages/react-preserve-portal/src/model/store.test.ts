@@ -1,25 +1,24 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect } from 'vitest'
 import {
   DEFAULT_PORTAL_ID,
   getOrCreatePortal,
-  register,
-  unregister,
+  register as registerTarget,
   setSlotKey,
-  setReturnPath,
-  resetPortal,
 } from './store'
 
+const cleanups: (() => void)[] = []
+
+function register(...args: Parameters<typeof registerTarget>) {
+  const cleanup = registerTarget(...args)
+  cleanups.push(cleanup)
+  return cleanup
+}
+
 describe('store', () => {
-  beforeEach(() => {
-    // Remove manually registered destinations between tests.
-    for (const id of ['test-portal', 'new-portal', 'portal1', 'portal2']) {
-      for (const key of getOrCreatePortal(id).targets.keys())
-        unregister(id, key)
-    }
-    resetPortal('test-portal')
-    resetPortal('new-portal')
-    resetPortal('portal1')
-    resetPortal('portal2')
+  afterEach(() => {
+    cleanups.splice(0).forEach((cleanup) => cleanup())
+    for (const id of ['test-portal', 'new-portal', 'portal1', 'portal2'])
+      setSlotKey(id, null)
   })
 
   describe('DEFAULT_PORTAL_ID', () => {
@@ -34,7 +33,6 @@ describe('store', () => {
       expect(instance).toEqual({
         targets: new Map(),
         slotKey: null,
-        returnPath: null,
       })
     })
 
@@ -83,24 +81,11 @@ describe('store', () => {
   describe('unregister', () => {
     it('removes registered target', () => {
       const target = document.createElement('div')
-      register('test-portal', 'test-slotKey', target)
-      unregister('test-portal', 'test-slotKey')
+      const unregister = register('test-portal', 'test-slotKey', target)
+      unregister()
 
       const instance = getOrCreatePortal('test-portal')
       expect(instance.targets.has('test-slotKey')).toBe(false)
-    })
-
-    it('does not throw when removing from non-existent portal', () => {
-      expect(() => {
-        unregister('non-existent', 'test-slotKey')
-      }).not.toThrow()
-    })
-
-    it('does not throw when removing non-existent slot key', () => {
-      register('test-portal', 'slotKey1', document.createElement('div'))
-      expect(() => {
-        unregister('test-portal', 'non-existent')
-      }).not.toThrow()
     })
   })
 
@@ -122,49 +107,6 @@ describe('store', () => {
       setSlotKey('new-portal', 'new-slotKey')
       const instance = getOrCreatePortal('new-portal')
       expect(instance.slotKey).toBe('new-slotKey')
-    })
-  })
-
-  describe('setReturnPath', () => {
-    it('sets return path', () => {
-      setReturnPath('test-portal', '/test-path')
-      const instance = getOrCreatePortal('test-portal')
-      expect(instance.returnPath).toBe('/test-path')
-    })
-
-    it('sets return path to null', () => {
-      setReturnPath('test-portal', '/test-path')
-      setReturnPath('test-portal', null)
-      const instance = getOrCreatePortal('test-portal')
-      expect(instance.returnPath).toBeNull()
-    })
-
-    it('creates new instance when setting return path to non-existent portal', () => {
-      setReturnPath('new-portal', '/new-path')
-      const instance = getOrCreatePortal('new-portal')
-      expect(instance.returnPath).toBe('/new-path')
-    })
-  })
-
-  describe('resetPortal', () => {
-    it('resets navigation state while keeping registered targets', () => {
-      const target = document.createElement('div')
-      register('test-portal', 'test-slotKey', target)
-      setSlotKey('test-portal', 'test-slotKey')
-      setReturnPath('test-portal', '/test-path')
-
-      resetPortal('test-portal')
-
-      const instance = getOrCreatePortal('test-portal')
-      expect(instance.targets.get('test-slotKey')).toBe(target)
-      expect(instance.slotKey).toBeNull()
-      expect(instance.returnPath).toBeNull()
-    })
-
-    it('does not throw when resetting non-existent portal', () => {
-      expect(() => {
-        resetPortal('non-existent')
-      }).not.toThrow()
     })
   })
 

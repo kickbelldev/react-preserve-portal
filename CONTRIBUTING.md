@@ -29,11 +29,11 @@ corepack pnpm lint
 corepack pnpm dev
 ```
 
-Regression tests cover StrictMode, DOM identity and React state, hide/show/reset,
-late and replaced slots, stale cleanup, independent subscriptions, type inference,
-legacy API calls, server rendering, and hydration. Use the demo to verify routing
-and main/mini player transitions in a real browser. Browser-managed state can
-behave differently with `moveBefore` and the `appendChild` fallback; do not claim
+Regression tests cover StrictMode, DOM identity and React state, hide/show, late
+and replaced slots, stale cleanup, independent subscriptions, type inference,
+server rendering, and hydration. Use the demo to verify routing and main/mini
+player transitions in a real browser. Browser-managed state can behave
+differently with `moveBefore` and the `appendChild` fallback; do not claim
 universal iframe or uninterrupted-media preservation.
 
 Run `python scripts/lifecycle-smoke.py` with Python Playwright and a browser

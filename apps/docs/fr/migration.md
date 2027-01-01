@@ -1,20 +1,28 @@
 ---
-title: Migrer vers la 0.6
-description: Découvrez les API de la 0.6.0 et le nouveau fondu au masquage, avec des notes de migration pour les versions antérieures.
+title: Migrer vers la 0.7
+description: Remplacez les API supprimées dans la 0.7.0, avec des notes de migration pour les versions antérieures.
 ---
 
-# Migrer vers la 0.6
+# Migrer vers la 0.7
 
-## De 0.6.1 à 0.6.2 {#from-0-6-1-to-0-6-2}
+## De 0.6.x à 0.7.0 {#from-0-6-x-to-0-7-0}
 
-Les appels existants continuent de fonctionner. Ces éléments de l’API sont désormais obsolètes et seront supprimés dans la 0.7.0. Les éditeurs les affichent barrés.
+Les cinq éléments de l’API marqués comme obsolètes dans la 0.6.2 ont été supprimés. Tout le reste fonctionne comme avant et les prérequis ne changent pas.
 
-| Obsolète                      | À utiliser à la place                                                                                |
+| Supprimé                      | À utiliser à la place                                                                                |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `returnPath`, `setReturnPath` | Votre propre état, comme dans le [guide du routage](./guide/routing)                                 |
 | `unregisterTarget(key)`       | La fonction de nettoyage renvoyée par [`registerTarget`](./api#register-an-external-dom-destination) |
 | `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                       |
 | `reset()`                     | `setSlotKey(null)`                                                                                   |
+
+TypeScript signale chaque utilisation restante. En JavaScript, `<Player.Host node={…} />` n’affiche plus rien et ne produit aucune erreur : cherchez donc `node=` dans votre code.
+
+Les sections suivantes décrivent chaque version au moment de sa sortie. Lorsqu’elles mentionnent ces cinq éléments, suivez le tableau ci-dessus.
+
+## De 0.6.1 à 0.6.2 {#from-0-6-1-to-0-6-2}
+
+Le comportement n’a pas changé. Les cinq éléments de l’API supprimés dans la 0.7.0 ont été marqués comme obsolètes, et les éditeurs les affichent barrés. [Voir par quoi les remplacer](#from-0-6-x-to-0-7-0).
 
 ## De 0.5.x à 0.6.0 {#from-0-5-x-to-0-6-0}
 

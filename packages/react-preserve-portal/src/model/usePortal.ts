@@ -34,10 +34,7 @@ export function usePortal(
     () => ({
       ...state,
       setSlotKey: store.setSlotKey,
-      setReturnPath: store.setReturnPath,
-      reset: store.reset,
       registerTarget: store.registerTarget,
-      unregisterTarget: store.unregisterTarget,
     }),
     [state, store],
   )

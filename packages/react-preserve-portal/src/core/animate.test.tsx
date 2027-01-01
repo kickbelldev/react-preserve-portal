@@ -321,23 +321,14 @@ describe('Host animate', () => {
     expect((animate.mock.calls[1][0] as Keyframes)[0].clipPath).toBeUndefined()
   })
 
-  it.each([
-    ['setSlotKey', 'onfinish'],
-    ['reset', 'onfinish'],
-    // Canceled by code outside the library.
-    ['setSlotKey', 'oncancel'],
-    ['reset', 'oncancel'],
-  ] as const)(
-    'fades out with %s, then removes the content %s',
-    (action, event) => {
-      const { actions } = setup(`animate-hide-${action}-${event}`, {
-        duration: 300,
-      })
+  // `oncancel` runs when code outside the library cancels the fade.
+  it.each(['onfinish', 'oncancel'] as const)(
+    'fades out with setSlotKey(null), then removes the content %s',
+    (event) => {
+      const { actions } = setup(`animate-hide-${event}`, { duration: 300 })
       act(() => actions().setSlotKey('a'))
       const content = screen.getByTestId('content')
-      act(() =>
-        action === 'reset' ? actions().reset() : actions().setSlotKey(null),
-      )
+      act(() => actions().setSlotKey(null))
       expect(actions().slotKey).toBeNull()
       expect(screen.getByTestId('a')).toContainElement(content)
       const [frames, timing] = animate.mock.calls[1]

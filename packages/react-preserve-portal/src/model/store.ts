@@ -5,7 +5,6 @@ export const DEFAULT_PORTAL_ID = 'default'
 export interface PortalInstance {
   targets: ReadonlyMap<string, HTMLElement>
   slotKey: string | null
-  returnPath: string | null
 }
 
 interface Registration {
@@ -58,7 +57,6 @@ function createPortalStore(portalId: string, defaultSlot?: string) {
   const initialState: PortalInstance = {
     targets: new Map(),
     slotKey: defaultSlot ?? null,
-    returnPath: null,
   }
   let state = initialState
   const listeners = new Set<() => void>()
@@ -93,20 +91,16 @@ function createPortalStore(portalId: string, defaultSlot?: string) {
     update({ ...state, targets })
   }
 
-  function unregisterTarget(slotKey: string, token?: symbol) {
+  function unregisterTarget(slotKey: string, token: symbol) {
     if (disposed) return
     const stack = registrations.get(slotKey)
     if (!stack) return
-    if (token) {
-      // Registrations have identities even when they point to the same element.
-      const index = stack.findIndex(
-        (registration) => registration.token === token,
-      )
-      if (index === -1) return
-      stack.splice(index, 1)
-    } else {
-      stack.length = 0
-    }
+    // Registrations have identities even when they point to the same element.
+    const index = stack.findIndex(
+      (registration) => registration.token === token,
+    )
+    if (index === -1) return
+    stack.splice(index, 1)
     if (!stack.length) registrations.delete(slotKey)
     publish(slotKey)
   }
@@ -160,7 +154,6 @@ function createPortalStore(portalId: string, defaultSlot?: string) {
       publish(slotKey)
       return () => unregisterTarget(slotKey, token)
     },
-    unregisterTarget,
     setSlotKey(slotKey: string | null) {
       assertLive()
       if (process.env.NODE_ENV !== 'production' && slotKey !== null)
@@ -173,19 +166,6 @@ function createPortalStore(portalId: string, defaultSlot?: string) {
       beforeSlotChange.add(listener)
       return () => {
         beforeSlotChange.delete(listener)
-      }
-    },
-    setReturnPath(returnPath: string | null) {
-      assertLive()
-      if (state.returnPath !== returnPath) update({ ...state, returnPath })
-    },
-    reset() {
-      assertLive()
-      if (state.slotKey !== null || state.returnPath !== null) {
-        // Mounted Slots stay registered so the content can be shown again.
-        if (state.slotKey !== null)
-          beforeSlotChange.forEach((listener) => listener())
-        update({ ...state, slotKey: null, returnPath: null })
       }
     },
   }
@@ -224,18 +204,6 @@ export function register(
   return getPortalStore(portalId).registerTarget(slotKey, target)
 }
 
-export function unregister(portalId: string, slotKey: string) {
-  portals.get(portalId)?.unregisterTarget(slotKey)
-}
-
 export function setSlotKey(portalId: string, slotKey: string | null) {
   getPortalStore(portalId).setSlotKey(slotKey)
-}
-
-export function setReturnPath(portalId: string, path: string | null) {
-  getPortalStore(portalId).setReturnPath(path)
-}
-
-export function resetPortal(portalId: string) {
-  portals.get(portalId)?.reset()
 }
