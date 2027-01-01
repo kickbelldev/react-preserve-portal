@@ -1,4 +1,4 @@
-## Unreleased
+## 0.6.2 (2027-01-01)
 
 - With `animate`, remove hidden content when code outside the library cancels the fade-out, for example through `getAnimations()`. The content used to come back at full opacity and stay, even after hiding it again.
 - With `animate`, keep the keyboard out of content that is fading out. Tab could still enter it, and a focused button or input in it kept working. The container is now `inert` until it is shown again, so content that had focus loses it, as it does when hiding without `animate`.
