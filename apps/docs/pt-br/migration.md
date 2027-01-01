@@ -5,6 +5,17 @@ description: Conheça as APIs da 0.6.0 e o novo fade-out ao ocultar, com notas d
 
 # Migrando para a 0.6
 
+## Da 0.6.1 para a 0.6.2 {#from-0-6-1-to-0-6-2}
+
+As chamadas existentes continuam funcionando. Estas partes da API agora estão obsoletas e serão removidas na 0.7.0. Os editores as mostram riscadas.
+
+| Obsoleto                      | Use no lugar                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | Seu próprio estado, como no [guia de rotas](./guide/routing)                                   |
+| `unregisterTarget(key)`       | A função de limpeza que [`registerTarget`](./api#register-an-external-dom-destination) retorna |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                 |
+| `reset()`                     | `setSlotKey(null)`                                                                             |
+
 ## Da 0.5.x para a 0.6.0 {#from-0-5-x-to-0-6-0}
 
 As chamadas existentes continuam funcionando e os requisitos não mudaram. Se você usa `Host animate`, veja abaixo a mudança ao ocultar.

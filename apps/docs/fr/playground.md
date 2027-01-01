@@ -12,7 +12,7 @@ Modifiez la note, cliquez sur le compteur, puis choisissez **Vers mini**. C’es
 ## À essayer {#what-to-try}
 
 - **Déplacez-la.** La note, le compteur et le nombre de déplacements restent. La note est un simple input, et les deux autres sont de l’état React.
-- **Masquez-la, puis déplacez-la vers la vue principale.** Tout revient. `reset()` ne fait lui aussi que masquer la carte ; il n’efface pas son contenu.
+- **Masquez-la, puis déplacez-la vers la vue principale.** Tout revient. Masquer retire seulement la carte de la page ; son contenu n’est pas effacé.
 - **Lancez la vidéo, puis déplacez-la.** La lecture continue. Quand vous masquez la carte, c’est cette démo qui met la vidéo en pause : appuyez sur Lire pour reprendre.
 
 ## L’étiquette en haut {#the-label-at-the-top}

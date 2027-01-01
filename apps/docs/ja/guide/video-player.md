@@ -45,7 +45,7 @@ function Video({ src }: { src: string }) {
 }
 
 export default function App() {
-  const { slotKey, setSlotKey, reset } = Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
 
   return (
     <main>
@@ -70,7 +70,7 @@ export default function App() {
       >
         <Player.Slot slotKey="mini" />
         <button onClick={() => setSlotKey('main')}>Return to main</button>
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </main>
   )
@@ -85,7 +85,7 @@ export default function App() {
 
 ## 閉じて、また開く {#closing-and-reopening}
 
-**Close player** は `reset()` を呼び、動画を隠します。`Video` コンポーネントは `slotKey === null` を見て一時停止します。**Show in main** を押すと、同じ動画が同じ再生位置で戻り、見る人が再生を押して続けます。
+**Close player** は `setSlotKey(null)` を呼び、動画を隠します。`Video` コンポーネントは `slotKey === null` を見て一時停止します。**Show in main** を押すと、同じ動画が同じ再生位置で戻り、見る人が再生を押して続けます。
 
 ライブラリが代わりに一時停止することはありません。この Effect がないと、閉じた動画の音が鳴り続けることがあります。
 

@@ -14,7 +14,7 @@ description: プレーヤーを共通のレイアウトに置き、現在のル�
 `/watch/` 以下のページではフルプレーヤーを表示します。そこから離れると、動画はミニプレーヤーへ移ります。
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -75,7 +76,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
         {returnPath && (
           <button onClick={() => navigate(returnPath)}>Return to video</button>
         )}
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </>
   )
@@ -92,7 +93,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | ミニプレーヤーを閉じ、watch 以外の別のルートを開く | 隠れたままです。ルートを変えただけでは再び開きません。     |
 | もう一度 watch のルートを開く                      | メインプレーヤーを表示します。再生はユーザーが操作します。 |
 
-`returnPath` は、どこへ戻るかを書き留めておくだけのものです。実際の移動はルーターが行います。`setReturnPath()` と `reset()` が URL を変えることはありません。
+ここでの `returnPath` は、このレイアウトが持つ普通の状態です。実際の移動はルーターが行います。プレーヤーを移動したり隠したりしても URL は変わりません。
 
 ## 両方の Slot をレイアウトに置く {#keep-both-slots-in-the-layout}
 

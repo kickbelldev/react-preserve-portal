@@ -5,6 +5,17 @@ description: Review the 0.6.0 APIs and the new fade-out when hiding, with migrat
 
 # Migrating to 0.6
 
+## From 0.6.1 to 0.6.2
+
+Existing calls keep working. These parts of the API are now deprecated and will be removed in 0.7.0. Editors show them struck through.
+
+| Deprecated                    | Use instead                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `returnPath`, `setReturnPath` | Your own state, as in the [routing guide](./guide/routing)                                       |
+| `unregisterTarget(key)`       | The cleanup function that [`registerTarget`](./api#register-an-external-dom-destination) returns |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                   |
+| `reset()`                     | `setSlotKey(null)`                                                                               |
+
 ## From 0.5.x to 0.6.0
 
 Existing calls keep working, and requirements are unchanged. If you use `Host animate`, check the change to hiding below.

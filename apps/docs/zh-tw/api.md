@@ -39,7 +39,6 @@ const Player = createPortal({
 
 - 它只在 Portal 的狀態首次建立時套用一次。再次掛載 Host 時，會保持目前插槽。
 - 如果在掛載前呼叫了 `setSlotKey`，則使用那個插槽。
-- `reset()` 會隱藏內容，而不會回到 `defaultSlot`。
 - 伺服器也從同一個插槽開始，因此 hydration 結果一致。
 - 使用 `animate` 時，這次首次出現不會淡入。
 - 如果多個 `createPortal` 呼叫共用一個 ID，請給它們相同的 `defaultSlot`。
@@ -47,20 +46,20 @@ const Player = createPortal({
 ## `Host`
 
 ```tsx
-<Player.Host><VideoPlayer /></Player.Host>
-// The previous API remains supported:
-<Player.Host node={<VideoPlayer />} />
+<Player.Host>
+  <VideoPlayer />
+</Player.Host>
 ```
 
-| 屬性        | 型別 / 預設值                                | 含義                                                         |
-| ----------- | -------------------------------------------- | ------------------------------------------------------------ |
-| `children`  | `ReactNode`                                  | 要保留的內容。`children` 和 `node` 只提供其中一個。          |
-| `node`      | `ReactNode`                                  | 為相容而保留的內容屬性。                                     |
-| `as`        | HTML 標籤 / `'div'`                          | 容器標籤，在建立時確定。掛載期間請保持不變。                 |
-| `className` | `string`                                     | 包裹內容的容器的類名。從 0.6.0 起。                          |
-| `style`     | `CSSProperties`                              | 該容器的行內樣式。從 0.6.0 起。                              |
-| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即掛載內容，或等到首次連接到文件時再掛載。                 |
-| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽變化時，從舊位置到新位置播放動畫。請看[下文](#animate)。 |
+| 屬性        | 型別 / 預設值                                | 含義                                                                              |
+| ----------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `children`  | `ReactNode`                                  | 要保留的內容。`children` 和 `node` 只提供其中一個。                               |
+| `node`      | `ReactNode`                                  | 為相容而保留的內容屬性。已棄用，請看[替代方法](./migration#from-0-6-1-to-0-6-2)。 |
+| `as`        | HTML 標籤 / `'div'`                          | 容器標籤，在建立時確定。掛載期間請保持不變。                                      |
+| `className` | `string`                                     | 包裹內容的容器的類名。從 0.6.0 起。                                               |
+| `style`     | `CSSProperties`                              | 該容器的行內樣式。從 0.6.0 起。                                                   |
+| `mountWhen` | `'immediate' \| 'connected'` / `'immediate'` | 立即掛載內容，或等到首次連接到文件時再掛載。                                      |
+| `animate`   | `boolean \| { duration, easing }` / `false`  | 插槽變化時，從舊位置到新位置播放動畫。請看[下文](#animate)。                      |
 
 當內容在首次渲染時測量自身或使用 `autoFocus` 時，`mountWhen="connected"` 會有幫助。[詳細說明](./guide/lifecycle-safety#mount-after-connecting)。
 
@@ -145,32 +144,21 @@ Slot 必須保持為空。`children` 和 `dangerouslySetInnerHTML` 是型別錯�
 ## `usePortal()`
 
 ```tsx
-const {
-  slotKey,
-  setSlotKey,
-  returnPath,
-  setReturnPath,
-  targets,
-  registerTarget,
-  unregisterTarget,
-  reset,
-} = Player.usePortal()
+const { slotKey, setSlotKey, targets, registerTarget } = Player.usePortal()
 ```
 
-| 成員                           | 型別                                | 行為                                                        |
-| ------------------------------ | ----------------------------------- | ----------------------------------------------------------- |
-| `slotKey`                      | 插槽鍵或 `null`                     | 目前選擇；初始為 `defaultSlot` 或 `null`。                  |
-| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 選擇目標位置，或用 `null` 隱藏。                            |
-| `returnPath`                   | `string \| null`                    | 供路由器使用的選用資訊；初始為 `null`。                     |
-| `setReturnPath(path)`          | `(string \| null) => void`          | 設定該資訊，不更改 URL。                                    |
-| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 已註冊目標位置的快照。請勿修改。                            |
-| `registerTarget(key, element)` | 回傳 `() => void`                   | 手動註冊目標位置，並回傳只清除自身註冊的清理函式。          |
-| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 移除某個鍵的所有註冊。                                      |
-| `reset()`                      | `() => void`                        | 隱藏內容並清除 `returnPath`。保留目標位置和內容的內部狀態。 |
+| 成員                           | 型別                                | 行為                                                                                                                 |
+| ------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `slotKey`                      | 插槽鍵或 `null`                     | 目前選擇；初始為 `defaultSlot` 或 `null`。                                                                           |
+| `setSlotKey(key)`              | `(key: SlotKey \| null) => void`    | 選擇目標位置，或用 `null` 隱藏。                                                                                     |
+| `returnPath`                   | `string \| null`                    | 供路由器使用的選用資訊；初始為 `null`。已棄用，請看[替代方法](./migration#from-0-6-1-to-0-6-2)。                     |
+| `setReturnPath(path)`          | `(string \| null) => void`          | 設定該資訊，不更改 URL。已棄用，請看[替代方法](./migration#from-0-6-1-to-0-6-2)。                                    |
+| `targets`                      | `ReadonlyMap<SlotKey, HTMLElement>` | 已註冊目標位置的快照。請勿修改。                                                                                     |
+| `registerTarget(key, element)` | 回傳 `() => void`                   | 手動註冊目標位置，並回傳只清除自身註冊的清理函式。                                                                   |
+| `unregisterTarget(key)`        | `(key: SlotKey) => void`            | 移除某個鍵的所有註冊。已棄用，請看[替代方法](./migration#from-0-6-1-to-0-6-2)。                                      |
+| `reset()`                      | `() => void`                        | 隱藏內容並清除 `returnPath`。保留目標位置和內容的內部狀態。已棄用，請看[替代方法](./migration#from-0-6-1-to-0-6-2)。 |
 
 **內容在頁面上嗎？** `slotKey` 只說明選中了什麼。Slot 可能不存在，也可能是隱藏的。用 `slotKey !== null && targets.has(slotKey)` 檢查選中的 Slot 是否已掛載。
-
-**用 `setSlotKey(null)` 還是 `reset()`？** 兩者都會隱藏內容並保留其狀態。`reset()` 還會清除 `returnPath`。
 
 **Effect 依賴項。** 這些函式永遠不變，回傳的物件只在狀態變化時改變。兩者都可以用作依賴項。
 
@@ -193,7 +181,7 @@ function ExternalTarget({ element }: { element: HTMLElement | null }) {
 }
 ```
 
-請從 Effect 回傳清理函式。它只移除自己的註冊，而 `unregisterTarget` 會移除該鍵的所有註冊。
+請從 Effect 回傳清理函式。它只移除自己的註冊。
 
 元素必須與 Host 在同一個文件中，並且不在 Portal 自己的容器裡。否則，移動會在任何改變發生之前擲出錯誤。
 

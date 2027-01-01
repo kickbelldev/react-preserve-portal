@@ -14,7 +14,7 @@ Este layout funciona con cualquier router. Necesita la ruta actual, una función
 Las páginas bajo `/watch/` muestran el reproductor completo. Al salir de ellas, el vídeo pasa al minirreproductor.
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -75,7 +76,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
         {returnPath && (
           <button onClick={() => navigate(returnPath)}>Return to video</button>
         )}
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </>
   )
@@ -92,7 +93,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Cerrar el minirreproductor y visitar otra ruta que no sea watch | Sigue oculto. Cambiar de ruta no basta para volver a abrirlo.             |
 | Visitar de nuevo una ruta watch                                 | Muestra el reproductor principal; la reproducción la controla el usuario. |
 
-`returnPath` solo es una anotación de adónde volver. De navegar se encarga tu router; `setReturnPath()` y `reset()` nunca cambian la URL.
+Aquí `returnPath` es un estado normal de este layout. De navegar se encarga tu router; mover u ocultar el reproductor nunca cambia la URL.
 
 ## Mantén ambos Slots en el layout {#keep-both-slots-in-the-layout}
 

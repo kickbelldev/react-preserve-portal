@@ -11,8 +11,9 @@ interface MiniPortalContainerProps {
 }
 
 export function MiniPortalContainer({ children }: MiniPortalContainerProps) {
-  const { slotKey, returnPath, reset } = VideoPortal.usePortal()
+  const { slotKey, setSlotKey } = VideoPortal.usePortal()
   const pause = usePlayerStore((state) => state.pause)
+  const returnPath = usePlayerStore((state) => state.returnPath)
   const isActive = slotKey === 'mini'
 
   return (
@@ -25,7 +26,7 @@ export function MiniPortalContainer({ children }: MiniPortalContainerProps) {
         aria-label="미니플레이어 닫기"
         onClick={() => {
           pause()
-          reset()
+          setSlotKey(null)
         }}
         className="absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-white"
       >

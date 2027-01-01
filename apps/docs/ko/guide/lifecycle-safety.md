@@ -35,7 +35,7 @@ Slot에는 `children`이나 `dangerouslySetInnerHTML`을 넣을 수 없습니다
 | Host (Slot은 경계 바깥) | 컨테이너는 Slot에 남습니다. React가 콘텐츠를 숨기고 Effect를 정리합니다. |
 | 선택한 Slot             | Slot의 등록이 해제되어 콘텐츠가 화면에서 제거될 수 있습니다.             |
 
-`setSlotKey(null)`과 `reset()`도 콘텐츠를 화면에서 제거합니다. iframe이 다시 로드되면 안 된다면 Slot을 계속 마운트하고 등록된 상태로 두세요.
+`setSlotKey(null)`도 콘텐츠를 화면에서 제거합니다. iframe이 다시 로드되면 안 된다면 Slot을 계속 마운트하고 등록된 상태로 두세요.
 
 `Activity`는 React 19.2 이상에서 쓸 수 있습니다. React 19.0이나 19.1을 쓴다면 숨겨진 Host를 제거하는 문제가 수정된 0.4.1 이상을 사용하세요.
 
@@ -59,7 +59,7 @@ const released = Panel.dispose()
 - 렌더링 중이나 같은 ID의 컴포넌트가 마운트되는 동안에는 호출하지 마세요.
 - 이후 `usePortal()`에서 꺼내 보관한 액션을 호출하면 오류가 발생합니다. 오래된 정리 함수는 아무 일도 하지 않습니다. 포털을 다시 마운트하면 새 상태로 시작합니다.
 
-아직 쓰는 포털을 숨기려면 `reset()`을 사용하세요.
+아직 쓰는 포털을 숨기려면 `setSlotKey(null)`을 사용하세요.
 
 ## 지원하지 않는 것 {#what-is-not-supported}
 

@@ -1,3 +1,7 @@
+## Unreleased
+
+- Deprecate `returnPath`, `setReturnPath`, `unregisterTarget`, `reset` and `Host node`. They keep working and will be removed in 0.7.0. Keep the return path in your own state, call the cleanup function that `registerTarget` returns, hide with `setSlotKey(null)`, and pass the content as `children`.
+
 ## 0.6.1 (2027-01-01)
 
 - With `animate`, paint the content over the page while it moves. Elements later in the document, such as the Slot it is leaving, used to cover it on the way. Set `zIndex` in the `style` of `Host` to choose the level yourself. An ancestor of the new Slot that clips or has its own stacking context still limits it.

@@ -14,7 +14,7 @@ Este layout funciona com qualquer roteador. Ele precisa do caminho atual, de uma
 As páginas em `/watch/` mostram o player completo. Ao sair delas, o vídeo vai para o miniplayer.
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -75,7 +76,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
         {returnPath && (
           <button onClick={() => navigate(returnPath)}>Return to video</button>
         )}
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </>
   )
@@ -92,7 +93,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Fechar o miniplayer e visitar outra rota fora de watch | Continua oculto. Só mudar de rota não o reabre.             |
 | Visitar uma rota watch de novo                         | Mostra o player principal; o usuário controla a reprodução. |
 
-`returnPath` é só uma anotação de para onde voltar. Quem navega é o seu roteador; `setReturnPath()` e `reset()` nunca mudam a URL.
+Aqui, `returnPath` é um estado comum deste layout. Quem navega é o seu roteador; mover ou ocultar o player nunca muda a URL.
 
 ## Mantenha os dois Slots no layout {#keep-both-slots-in-the-layout}
 

@@ -20,11 +20,11 @@ Pour un déplacement entre deux Slots présents dans la page :
 
 D’autres changements conservent moins de choses :
 
-| Ce qui se passe                                  | Nœuds DOM et état React | Focus, lecture, iframes |
-| ------------------------------------------------ | ----------------------- | ----------------------- |
-| Vous masquez le contenu avec `null` ou `reset()` | Conservés               | Peuvent être perdus     |
-| Le Slot sélectionné est retiré de la page        | Conservés               | Peuvent être perdus     |
-| `Host` est démonté, ou sa `key` change           | Perdus                  | Perdus                  |
+| Ce qui se passe                                 | Nœuds DOM et état React | Focus, lecture, iframes |
+| ----------------------------------------------- | ----------------------- | ----------------------- |
+| Vous masquez le contenu avec `setSlotKey(null)` | Conservés               | Peuvent être perdus     |
+| Le Slot sélectionné est retiré de la page       | Conservés               | Peuvent être perdus     |
+| `Host` est démonté, ou sa `key` change          | Perdus                  | Perdus                  |
 
 ::: warning Masquer n’est pas mettre en pause
 Le contenu masqué reste monté. Ses effets, ses minuteurs et ses abonnements continuent. Pour arrêter une vidéo, appelez vous-même `pause()`.

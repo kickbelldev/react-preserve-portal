@@ -45,7 +45,7 @@ function Video({ src }: { src: string }) {
 }
 
 export default function App() {
-  const { slotKey, setSlotKey, reset } = Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
 
   return (
     <main>
@@ -70,7 +70,7 @@ export default function App() {
       >
         <Player.Slot slotKey="mini" />
         <button onClick={() => setSlotKey('main')}>Return to main</button>
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </main>
   )
@@ -85,7 +85,7 @@ O miniplayer usa `hidden`, que o oculta sem remover seu Slot da página. O Slot 
 
 ## Fechar e reabrir {#closing-and-reopening}
 
-**Close player** chama `reset()`, que oculta o vídeo. O componente `Video` vê `slotKey === null` e pausa. **Show in main** traz de volta o mesmo vídeo na mesma posição, e quem assiste aperta Reproduzir para continuar.
+**Close player** chama `setSlotKey(null)`, que oculta o vídeo. O componente `Video` vê `slotKey === null` e pausa. **Show in main** traz de volta o mesmo vídeo na mesma posição, e quem assiste aperta Reproduzir para continuar.
 
 A biblioteca nunca pausa por você. Sem esse efeito, o som de um vídeo fechado poderia continuar.
 

@@ -5,6 +5,17 @@ description: 0.6.0의 새 API와 숨길 때의 페이드아웃을 확인하고, 
 
 # 0.6 마이그레이션
 
+## 0.6.1에서 0.6.2로 {#from-0-6-1-to-0-6-2}
+
+기존 코드는 그대로 동작합니다. 아래 API는 이제 사용 중단 상태이고 0.7.0에서 제거됩니다. 편집기에서는 취소선으로 보입니다.
+
+| 사용 중단                     | 대신 쓸 것                                                                          |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | 앱의 상태. [라우팅 가이드](./guide/routing)의 예제를 참고하세요                     |
+| `unregisterTarget(key)`       | [`registerTarget`](./api#register-an-external-dom-destination)이 반환하는 정리 함수 |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                      |
+| `reset()`                     | `setSlotKey(null)`                                                                  |
+
 ## 0.5.x에서 0.6.0으로 {#from-0-5-x-to-0-6-0}
 
 기존 코드는 그대로 동작하고 요구 사항도 같습니다. `Host animate`를 쓴다면 아래의 숨기기 변경을 확인하세요.

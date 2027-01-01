@@ -35,7 +35,7 @@ What happens depends on which part is inside the hidden boundary:
 | Host, Slot is outside | The container stays in its Slot. React hides the content and cleans up its effects. |
 | The selected Slot     | The Slot can unregister, which removes the content from the page.                   |
 
-`setSlotKey(null)` and `reset()` also remove the content from the page. If an iframe must not reload, keep its Slot mounted and registered.
+`setSlotKey(null)` also removes the content from the page. If an iframe must not reload, keep its Slot mounted and registered.
 
 `Activity` needs React 19.2 or later. With React 19.0 or 19.1, use version 0.4.1 or later of this library, which fixes removing a hidden Host.
 
@@ -59,7 +59,7 @@ const released = Panel.dispose()
 - Do not call it while rendering, or while components with the same ID are mounting.
 - Actions you kept from `usePortal()` throw afterwards. Old cleanup functions do nothing. Mounting the portal again starts with fresh state.
 
-To hide a portal that is still in use, call `reset()` instead.
+To hide a portal that is still in use, call `setSlotKey(null)` instead.
 
 ## What is not supported
 

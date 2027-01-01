@@ -12,7 +12,7 @@ Edit the note, click the counter, then select **Move to mini**. The same card mo
 ## What to try
 
 - **Move it.** The note, the counter and the number of moves all stay. The note is a plain input and the other two are React state.
-- **Hide it, then move it to main.** Everything comes back. `reset()` also only hides the card; it does not clear what is inside.
+- **Hide it, then move it to main.** Everything comes back. Hiding only takes the card off the page; it does not clear what is inside.
 - **Play the video, then move it.** It keeps playing. When you hide the card, this example pauses the video itself, so press Play to continue.
 
 ## The label at the top

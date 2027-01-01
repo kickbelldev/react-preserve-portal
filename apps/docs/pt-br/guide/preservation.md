@@ -20,11 +20,11 @@ Em um movimento entre dois Slots que estão na página:
 
 Outras mudanças preservam menos:
 
-| O que acontece                                 | Nós do DOM e estado do React | Foco, reprodução, iframes |
-| ---------------------------------------------- | ---------------------------- | ------------------------- |
-| Você oculta o conteúdo com `null` ou `reset()` | Mantidos                     | Podem se perder           |
-| O Slot selecionado é removido da página        | Mantidos                     | Podem se perder           |
-| O `Host` é desmontado, ou sua `key` muda       | Perdidos                     | Perdidos                  |
+| O que acontece                                | Nós do DOM e estado do React | Foco, reprodução, iframes |
+| --------------------------------------------- | ---------------------------- | ------------------------- |
+| Você oculta o conteúdo com `setSlotKey(null)` | Mantidos                     | Podem se perder           |
+| O Slot selecionado é removido da página       | Mantidos                     | Podem se perder           |
+| O `Host` é desmontado, ou sua `key` muda      | Perdidos                     | Perdidos                  |
 
 ::: warning Ocultar não é pausar
 O conteúdo oculto continua montado. Seus efeitos, timers e inscrições continuam rodando. Para parar um vídeo, chame `pause()` você mesmo.

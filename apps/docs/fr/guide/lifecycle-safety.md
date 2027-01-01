@@ -35,7 +35,7 @@ Le résultat dépend de la partie qui se trouve dans la limite masquée :
 | Host, avec le Slot à l’extérieur | Le conteneur reste dans son Slot. React masque le contenu et nettoie ses effets. |
 | Le Slot sélectionné              | Le Slot peut annuler son enregistrement, ce qui retire le contenu de la page.    |
 
-`setSlotKey(null)` et `reset()` retirent eux aussi le contenu de la page. Si une iframe ne doit pas se recharger, gardez son Slot monté et enregistré.
+`setSlotKey(null)` retire lui aussi le contenu de la page. Si une iframe ne doit pas se recharger, gardez son Slot monté et enregistré.
 
 `Activity` demande React 19.2 ou plus récent. Avec React 19.0 ou 19.1, utilisez la version 0.4.1 ou plus récente de cette bibliothèque, qui corrige la suppression d’un Host masqué.
 
@@ -59,7 +59,7 @@ const released = Panel.dispose()
 - Ne l’appelez pas pendant le rendu, ni pendant que des composants avec le même ID sont en train de se monter.
 - Les actions que vous avez gardées de `usePortal()` lèvent ensuite une exception. Les anciennes fonctions de nettoyage ne font rien. Remonter le portail repart d’un état neuf.
 
-Pour masquer un portail encore utilisé, appelez plutôt `reset()`.
+Pour masquer un portail encore utilisé, appelez plutôt `setSlotKey(null)`.
 
 ## Ce qui n’est pas pris en charge {#what-is-not-supported}
 

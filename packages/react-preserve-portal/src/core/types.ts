@@ -31,7 +31,7 @@ export interface PortalAnimation {
 }
 
 /**
- * Keep Host mounted to preserve its children. Use children or the legacy node prop.
+ * Keep Host mounted to preserve its children. Use children for the content.
  */
 export type HostProps<T extends keyof HTMLElementTagNameMap = 'div'> = {
   as?: T
@@ -50,7 +50,11 @@ export type HostProps<T extends keyof HTMLElementTagNameMap = 'div'> = {
   animate?: boolean | PortalAnimation
 } & (
   | { children: ReactNode; node?: never }
-  | { node: ReactNode; children?: never }
+  | {
+      /** @deprecated Use `children`. Removed in 0.7.0. */
+      node: ReactNode
+      children?: never
+    }
 )
 
 /**
@@ -77,13 +81,19 @@ export interface SlotProps<
 export interface UsePortalReturn<TSlot extends string> {
   slotKey: TSlot | null
   setSlotKey: (key: TSlot | null) => void
+  /** @deprecated Keep this in your own state. Removed in 0.7.0. */
   returnPath: string | null
+  /** @deprecated Keep this in your own state. Removed in 0.7.0. */
   setReturnPath: (path: string | null) => void
   targets: ReadonlyMap<TSlot, HTMLElement>
-  /** Hide content and clear returnPath without unregistering mounted Slots. */
+  /** @deprecated Call `setSlotKey(null)`. Removed in 0.7.0. */
   reset: () => void
   /** Register a manual destination; returns an ownership-safe cleanup function. */
   registerTarget: (slotKey: TSlot, target: HTMLElement) => () => void
+  /**
+   * @deprecated Call the cleanup returned by `registerTarget`. This also removes
+   * mounted Slots, which do not register again. Removed in 0.7.0.
+   */
   unregisterTarget: (slotKey: TSlot) => void
 }
 

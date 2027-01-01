@@ -14,7 +14,7 @@ description: 공통 레이아웃에 플레이어를 유지하고 현재 경로�
 `/watch/`로 시작하는 페이지에서는 메인 플레이어를 표시하고, 벗어나면 영상을 미니플레이어로 옮깁니다.
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -77,7 +78,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
             영상으로 돌아가기
           </button>
         )}
-        <button onClick={reset}>플레이어 닫기</button>
+        <button onClick={() => setSlotKey(null)}>플레이어 닫기</button>
       </aside>
     </>
   )
@@ -94,7 +95,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | 미니플레이어를 닫은 뒤 다른 일반 페이지로 이동 | 숨긴 상태를 유지합니다. 경로 변경만으로 다시 열지 않습니다. |
 | 시청 경로에 다시 방문                          | 메인 플레이어를 보여줍니다. 재생은 사용자가 조작합니다.     |
 
-`returnPath`는 돌아갈 곳을 적어 두는 값입니다. 실제 이동은 라우터가 하며, `setReturnPath()`나 `reset()`이 URL을 바꾸지는 않습니다.
+여기서 `returnPath`는 이 레이아웃이 가진 일반 상태입니다. 실제 이동은 라우터가 하며, 플레이어를 옮기거나 숨겨도 URL은 바뀌지 않습니다.
 
 ## 두 Slot을 레이아웃에 두기 {#keep-both-slots-in-the-layout}
 

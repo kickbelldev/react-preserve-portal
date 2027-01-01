@@ -5,6 +5,17 @@ description: Die APIs von 0.6.0 und das neue Ausblenden mit Animation, dazu Hinw
 
 # Umstieg auf 0.6
 
+## Von 0.6.1 auf 0.6.2 {#from-0-6-1-to-0-6-2}
+
+Bestehende Aufrufe funktionieren weiter. Diese Teile der API sind jetzt veraltet und werden in 0.7.0 entfernt. Editoren zeigen sie durchgestrichen an.
+
+| Veraltet                      | Stattdessen                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `returnPath`, `setReturnPath` | Eigener Zustand, wie in der [Routing-Anleitung](./guide/routing)                                   |
+| `unregisterTarget(key)`       | Die Aufräumfunktion, die [`registerTarget`](./api#register-an-external-dom-destination) zurückgibt |
+| `<Player.Host node={…} />`    | `<Player.Host>…</Player.Host>`                                                                     |
+| `reset()`                     | `setSlotKey(null)`                                                                                 |
+
 ## Von 0.5.x auf 0.6.0 {#from-0-5-x-to-0-6-0}
 
 Bestehende Aufrufe funktionieren weiter, und die Voraussetzungen sind unverändert. Wenn du `Host animate` verwendest, lies unten die Änderung beim Ausblenden.

@@ -35,7 +35,7 @@ O que acontece depende de qual parte está dentro do limite oculto:
 | Host, com o Slot fora | O contêiner permanece em seu Slot. O React oculta o conteúdo e limpa seus efeitos. |
 | O Slot selecionado    | O Slot pode cancelar seu registro, o que remove o conteúdo da página.              |
 
-`setSlotKey(null)` e `reset()` também removem o conteúdo da página. Se um iframe não pode ser recarregado, mantenha seu Slot montado e registrado.
+`setSlotKey(null)` também remove o conteúdo da página. Se um iframe não pode ser recarregado, mantenha seu Slot montado e registrado.
 
 `Activity` precisa do React 19.2 ou mais recente. Com o React 19.0 ou 19.1, use a versão 0.4.1 ou mais recente desta biblioteca, que corrige a remoção de um Host oculto.
 
@@ -59,7 +59,7 @@ const released = Panel.dispose()
 - Não o chame durante a renderização nem enquanto componentes com o mesmo ID estão sendo montados.
 - As ações que você guardou de `usePortal()` lançam uma exceção depois disso. Funções de limpeza antigas não fazem nada. Montar o portal de novo começa com um estado novo.
 
-Para ocultar um portal ainda em uso, chame `reset()`.
+Para ocultar um portal ainda em uso, chame `setSlotKey(null)`.
 
 ## O que não é suportado {#what-is-not-supported}
 

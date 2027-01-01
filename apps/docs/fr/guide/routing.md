@@ -14,7 +14,7 @@ Ce layout fonctionne avec n’importe quel routeur. Il lui faut le chemin actuel
 Les pages sous `/watch/` affichent le lecteur complet. Quand on les quitte, la vidéo passe dans le mini-lecteur.
 
 ```tsx [PlayerLayout.tsx]
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 
 const Player = createPortal({ id: 'routed-player', slots: ['main', 'mini'] })
@@ -26,21 +26,22 @@ type Props = {
 }
 
 export function PlayerLayout({ pathname, navigate, children }: Props) {
-  const { slotKey, setSlotKey, returnPath, setReturnPath, reset } =
-    Player.usePortal()
+  const { slotKey, setSlotKey } = Player.usePortal()
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const watching = pathname.startsWith('/watch/')
   const wasWatching = useRef(false)
   const video = useRef<HTMLVideoElement>(null)
 
+  if (watching && returnPath !== pathname) setReturnPath(pathname)
+
   useEffect(() => {
     if (watching) {
-      setReturnPath(pathname)
       setSlotKey('main')
     } else if (wasWatching.current) {
       setSlotKey('mini')
     }
     wasWatching.current = watching
-  }, [pathname, watching, setSlotKey, setReturnPath])
+  }, [pathname, watching, setSlotKey])
 
   useEffect(() => {
     if (slotKey === null) video.current?.pause()
@@ -75,7 +76,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
         {returnPath && (
           <button onClick={() => navigate(returnPath)}>Return to video</button>
         )}
-        <button onClick={reset}>Close player</button>
+        <button onClick={() => setSlotKey(null)}>Close player</button>
       </aside>
     </>
   )
@@ -92,7 +93,7 @@ export function PlayerLayout({ pathname, navigate, children }: Props) {
 | Fermer le mini-lecteur, puis visiter une autre route hors watch | Il reste masqué. Changer de route ne suffit pas à le rouvrir.              |
 | Visiter à nouveau une route watch                               | Affiche le lecteur principal ; la lecture est contrôlée par l’utilisateur. |
 
-`returnPath` note seulement l’endroit où revenir. C’est votre routeur qui navigue ; `setReturnPath()` et `reset()` ne changent jamais l’URL.
+Ici, `returnPath` est un état ordinaire de ce layout. C’est votre routeur qui navigue ; déplacer ou masquer le lecteur ne change jamais l’URL.
 
 ## Gardez les deux Slots dans le layout {#keep-both-slots-in-the-layout}
 
