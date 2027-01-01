@@ -214,10 +214,14 @@ with tempfile.TemporaryDirectory(prefix='portal-browser-') as output:
             assert page.evaluate('portalAnimations.at(-1).playState') == 'running'
             # Later elements must not cover the content on its way.
             on_top = page.evaluate('''() => {
+              // Hold the start of the move: a slow machine must not let it get away.
+              const moving = portalAnimations.filter(({playState}) => playState === 'running');
+              for (const animation of moving) { animation.pause(); animation.currentTime = 0; }
               const {left, top, width, height} = original.getBoundingClientRect();
               const mini = document.querySelector('#mini').getBoundingClientRect();
-              return [left >= mini.left && top >= mini.top,
-                      document.elementFromPoint(left + width / 2, top + height / 2) === original];
+              const onTop = document.elementFromPoint(left + width / 2, top + height / 2) === original;
+              for (const animation of moving) animation.play();
+              return [left >= mini.left && top >= mini.top, onTop];
             }''')
             assert on_top == [True, True], on_top
             # Hiding fades out first; showing again in time keeps the content.
