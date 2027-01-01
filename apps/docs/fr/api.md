@@ -102,7 +102,7 @@ Host fait glisser et redimensionne le contenu de l’ancien Slot au nouveau. Cel
 | L’utilisateur préfère moins d’animations | Aucune animation                                                                       |
 | Départ d’un parent masqué                | Aucune animation                                                                       |
 
-**Pendant le fondu de sortie**, le contenu reste dans la page et ignore les clics. `slotKey` devient `null` tout de suite : le code qui met une vidéo en pause sur `null` n’est donc pas retardé. Si le Slot sélectionné est lui-même démonté, le contenu est retiré immédiatement.
+**Pendant le fondu de sortie**, le contenu reste dans la page, mais ignore les clics et le clavier, et perd le focus s’il l’avait. `slotKey` devient `null` tout de suite : le code qui met une vidéo en pause sur `null` n’est donc pas retardé. Si le Slot sélectionné est lui-même démonté, le contenu est retiré immédiatement.
 
 **Si la hauteur du contenu change avec sa largeur**, la hauteur supplémentaire se dévoile pendant le déplacement (depuis la 0.6.0). La hauteur perdue disparaît au début du déplacement.
 

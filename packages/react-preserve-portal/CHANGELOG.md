@@ -1,5 +1,7 @@
 ## Unreleased
 
+- With `animate`, remove hidden content when code outside the library cancels the fade-out, for example through `getAnimations()`. The content used to come back at full opacity and stay, even after hiding it again.
+- With `animate`, keep the keyboard out of content that is fading out. Tab could still enter it, and a focused button or input in it kept working. The container is now `inert` until it is shown again, so content that had focus loses it, as it does when hiding without `animate`.
 - Deprecate `returnPath`, `setReturnPath`, `unregisterTarget`, `reset` and `Host node`. They keep working and will be removed in 0.7.0. Keep the return path in your own state, call the cleanup function that `registerTarget` returns, hide with `setSlotKey(null)`, and pass the content as `children`.
 
 ## 0.6.1 (2027-01-01)

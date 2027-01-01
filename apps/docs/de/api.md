@@ -102,7 +102,7 @@ Host lässt den Inhalt vom alten zum neuen Slot gleiten und skaliert ihn. Das fu
 | Der Benutzer bevorzugt reduzierte Bewegung         | Keine Animation                                                                      |
 | Verschieben aus einem ausgeblendeten Elternelement | Keine Animation                                                                      |
 
-**Während des Ausblendens** bleibt der Inhalt auf der Seite und ignoriert Klicks. `slotKey` wird sofort zu `null`, Code, der ein Video bei `null` pausiert, wird also nicht verzögert. Wird der gewählte Slot selbst entfernt, verschwindet der Inhalt sofort.
+**Während des Ausblendens** bleibt der Inhalt auf der Seite, ignoriert aber Klicks und Tastatur und verliert den Fokus, falls er ihn hatte. `slotKey` wird sofort zu `null`, Code, der ein Video bei `null` pausiert, wird also nicht verzögert. Wird der gewählte Slot selbst entfernt, verschwindet der Inhalt sofort.
 
 **Wenn sich die Höhe des Inhalts mit seiner Breite ändert**, wird zusätzliche Höhe während des Verschiebens aufgedeckt (ab 0.6.0). Wegfallende Höhe verschwindet zu Beginn des Verschiebens.
 
