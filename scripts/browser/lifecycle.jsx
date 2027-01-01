@@ -57,6 +57,15 @@ function Content() {
         rich text
       </div>
       <iframe id="frame" srcDoc="<p>Frame ready</p>" />
+      <style>{'@keyframes spin { to { rotate: 360deg } }'}</style>
+      <div id="spinner" style={{ animation: 'spin 60s linear infinite' }} />
+      <canvas id="webgl" width="8" height="8" />
+      <button
+        id="fullscreen"
+        onClick={(event) => event.currentTarget.requestFullscreen()}
+      >
+        Fullscreen
+      </button>
     </div>
   )
 }
