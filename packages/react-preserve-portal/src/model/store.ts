@@ -43,6 +43,15 @@ export function declarePortal(
     checkSlotKey(portalId, defaultSlot, 'defaultSlot')
 }
 
+/** dispose() forgets the declaration. Using the factory again restores it. */
+export function restoreDeclaration(
+  portalId: string,
+  slots: readonly string[],
+  defaultSlot?: string,
+) {
+  if (!declared.has(portalId)) declared.set(portalId, { slots, defaultSlot })
+}
+
 function checkSlotKey(portalId: string, slotKey: string, action: string) {
   const slots = declared.get(portalId)?.slots
   if (slots && !slots.includes(slotKey)) {
@@ -176,9 +185,9 @@ const portals = new Map<string, ReturnType<typeof createPortalStore>>()
 
 export function disposePortal(portalId: string): boolean {
   const store = portals.get(portalId)
-  if (!store) return true
-  if (!store.dispose()) return false
+  if (store && !store.dispose()) return false
   portals.delete(portalId)
+  declared.delete(portalId)
   return true
 }
 
