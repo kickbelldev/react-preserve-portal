@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const archive = resolve(process.argv[2] ?? '')
 const requested = process.argv[3]
 const react =
-  requested === '18' ? '18.3.1' : requested === '19' ? '19.2.3' : requested
+  requested === '18' ? '18.3.1' : requested === '19' ? '19.3.1' : requested
 assert(
   /^(18|19)\.\d+\.\d+$/.test(react ?? ''),
   'Usage: node scripts/verify-package.mjs PACKAGE.tgz 18|19|EXACT_REACT_VERSION',
