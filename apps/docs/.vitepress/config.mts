@@ -33,6 +33,7 @@ function sidebar(key: LocaleKey): DefaultTheme.SidebarItem[] {
         item(text.quickStart, '/guide/quick-start'),
         item(text.preservation, '/guide/preservation'),
         item(text.playground, '/playground'),
+        item(text.compare, '/compare'),
       ],
     },
     {

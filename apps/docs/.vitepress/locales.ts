@@ -13,6 +13,7 @@ export interface SiteText {
     quickStart: string
     preservation: string
     playground: string
+    compare: string
     build: string
     videoPlayer: string
     routing: string
@@ -65,6 +66,7 @@ export const locales = {
       quickStart: 'Quick start',
       preservation: 'How preservation works',
       playground: 'Interactive playground',
+      compare: 'Compare with React DOM',
       build: 'Build with it',
       videoPlayer: 'Video player',
       routing: 'Routing',
@@ -119,6 +121,7 @@ export const locales = {
       quickStart: '빠르게 시작하기',
       preservation: '보존 원리',
       playground: '인터랙티브 예제',
+      compare: 'React DOM과 비교',
       build: '실전 가이드',
       videoPlayer: '비디오 플레이어',
       routing: '라우팅',
@@ -173,6 +176,7 @@ export const locales = {
       quickStart: 'クイックスタート',
       preservation: '状態が保たれる仕組み',
       playground: 'インタラクティブなデモ',
+      compare: 'React DOM と比較',
       build: '実践ガイド',
       videoPlayer: '動画プレーヤー',
       routing: 'ルーティング',
@@ -227,6 +231,7 @@ export const locales = {
       quickStart: '快速开始',
       preservation: '状态保留的原理',
       playground: '交互式演示',
+      compare: '与 React DOM 比较',
       build: '实战指南',
       videoPlayer: '视频播放器',
       routing: '路由',
@@ -281,6 +286,7 @@ export const locales = {
       quickStart: '快速開始',
       preservation: '狀態保留的原理',
       playground: '互動式展示',
+      compare: '與 React DOM 比較',
       build: '實戰指南',
       videoPlayer: '影片播放器',
       routing: '路由',
@@ -335,6 +341,7 @@ export const locales = {
       quickStart: 'Inicio rápido',
       preservation: 'Cómo se conserva el estado',
       playground: 'Demo interactiva',
+      compare: 'Comparar con React DOM',
       build: 'Guías prácticas',
       videoPlayer: 'Reproductor de vídeo',
       routing: 'Enrutamiento',
@@ -390,6 +397,7 @@ export const locales = {
       quickStart: 'Démarrage rapide',
       preservation: 'Comment l’état est conservé',
       playground: 'Démo interactive',
+      compare: 'Comparer avec React DOM',
       build: 'Guides pratiques',
       videoPlayer: 'Lecteur vidéo',
       routing: 'Routage',
@@ -444,6 +452,7 @@ export const locales = {
       quickStart: 'Schnellstart',
       preservation: 'Wie der Zustand erhalten bleibt',
       playground: 'Interaktive Demo',
+      compare: 'Mit React DOM vergleichen',
       build: 'Praxisanleitungen',
       videoPlayer: 'Videoplayer',
       routing: 'Routing',
@@ -499,6 +508,7 @@ export const locales = {
       quickStart: 'Início rápido',
       preservation: 'Como o estado é preservado',
       playground: 'Demo interativa',
+      compare: 'Comparar com React DOM',
       build: 'Guias práticos',
       videoPlayer: 'Player de vídeo',
       routing: 'Roteamento',

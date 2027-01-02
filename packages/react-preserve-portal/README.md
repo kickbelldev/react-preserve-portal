@@ -9,6 +9,7 @@ The video keeps playing, the input keeps its text, and the state stays.
 [![A card with a playing video, a note and a counter moves from a main view to a mini player and back. The video keeps playing and the values stay.](https://raw.githubusercontent.com/kickbelldev/react-preserve-portal/main/assets/media/demo.gif)](https://kickbelldev.github.io/react-preserve-portal/playground.html)
 
 [**Try it live**](https://kickbelldev.github.io/react-preserve-portal/playground.html)
+· [Compare with React DOM](https://kickbelldev.github.io/react-preserve-portal/compare.html)
 · [Documentation](https://kickbelldev.github.io/react-preserve-portal/)
 · [한국어 문서](https://kickbelldev.github.io/react-preserve-portal/ko/)
 

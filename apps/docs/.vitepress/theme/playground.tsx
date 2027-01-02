@@ -12,7 +12,8 @@ import { flushSync } from 'react-dom'
 import { exampleVideoSource } from '../../../../assets/media/source'
 import poster from '../../../../assets/media/portal-reel.webp?url'
 import { createPortal } from '@charley-kim/react-preserve-portal'
-import type { LocaleKey } from '../locales'
+import { localePath, locales, type LocaleKey } from '../locales'
+import { withBase } from 'vitepress'
 import {
   playgroundMessages,
   type PlaygroundMessages,
@@ -227,7 +228,8 @@ function PreservedCard({
   )
 }
 
-function Playground({ text }: { text: PlaygroundMessages }) {
+function Playground({ locale }: { locale: LocaleKey }) {
+  const text = playgroundMessages[locale]
   const { slotKey, setSlotKey } = Demo.usePortal()
   // FLIP is the default; View Transition is the browser-native alternative.
   const [animation, setAnimation] = useState<'flip' | 'view' | 'none'>('flip')
@@ -390,6 +392,12 @@ function Playground({ text }: { text: PlaygroundMessages }) {
         </div>
       </div>
       <p className="demo-hint">{text.hint}</p>
+      <a
+        className="demo-compare-link"
+        href={withBase(localePath(locale, '/compare.html'))}
+      >
+        {locales[locale].sidebar.compare} <span aria-hidden="true">→</span>
+      </a>
     </section>
   )
 }
@@ -398,7 +406,7 @@ export function mountPlayground(element: HTMLElement, locale: LocaleKey) {
   const root = createRoot(element)
   root.render(
     <StrictMode>
-      <Playground text={playgroundMessages[locale]} />
+      <Playground locale={locale} />
     </StrictMode>,
   )
   return () => root.unmount()

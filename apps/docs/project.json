@@ -65,6 +65,8 @@
       "options": {
         "lintFilePatterns": [
           "apps/docs/.vitepress/theme/playground.tsx",
+          "apps/docs/.vitepress/theme/comparison.tsx",
+          "apps/docs/.vitepress/theme/comparison-messages.ts",
           "apps/docs/.vitepress/analytics.ts"
         ],
         "fix": false
