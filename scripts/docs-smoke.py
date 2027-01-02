@@ -325,6 +325,17 @@ with server as base, sync_playwright() as p:
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{folder}compare: horizontal overflow'
         assert mobile.evaluate('[...document.querySelectorAll(".compare video")].every(v => v.paused)')
 
+    # The middle card must remain usable when the browser has no transition API.
+    mobile.emulate_media(reduced_motion='no-preference')
+    mobile.add_init_script("Object.defineProperty(document, 'startViewTransition', {value: undefined})")
+    mobile.goto(base + 'compare.html')
+    expect(mobile.get_by_test_id('compare-motion')).to_contain_text('This browser cannot animate')
+    mobile.get_by_test_id('compare-add').click()
+    mobile.get_by_test_id('compare-move').click()
+    expect(mobile.get_by_test_id('compare-transition').get_by_test_id('mounts')).to_have_text('2')
+    expect(mobile.get_by_test_id('compare-preserved').locator('output')).to_have_text('1')
+    expect(mobile.get_by_test_id('compare-motion')).to_have_attribute('data-shared', 'false')
+
     check_old_addresses(page)
     check_language_notice(browser)
 

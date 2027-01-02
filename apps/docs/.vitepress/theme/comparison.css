@@ -256,7 +256,7 @@
     min-height: 74px;
   }
   .compare-heading {
-    font-size: clamp(11px, 4cqi, 13px);
+    font-size: clamp(10px, 3.65cqi, 13px);
   }
   .compare-slot {
     margin-top: 6px;

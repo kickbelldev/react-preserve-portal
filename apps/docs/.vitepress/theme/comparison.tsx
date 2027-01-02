@@ -76,10 +76,7 @@ function Card({
         src={source}
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
       />
-      <div
-        className="compare-clock"
-        aria-label={playgroundMessages[locale].video}
-      >
+      <div className="compare-clock">
         <span>{text.time}</span>
         <span data-testid="time">
           {Math.floor(time / 60)}:
@@ -200,7 +197,7 @@ function Comparison({ locale }: { locale: LocaleKey }) {
     )
   }
 
-  function heading(method: Method, title: string, compact: string) {
+  function heading(method: Method, title: string, compact = title) {
     const { same, mounts } = results[methods.indexOf(method)]
     return (
       <>
@@ -236,7 +233,7 @@ function Comparison({ locale }: { locale: LocaleKey }) {
           aria-label="React ViewTransition"
           data-testid="compare-transition"
         >
-          {heading('transition', 'ViewTransition', 'React VT')}
+          {heading('transition', 'ViewTransition')}
           {(['A', 'B'] as const).map((place) => (
             <div key={place} className="compare-slot" data-slot={place}>
               {slot === place && (

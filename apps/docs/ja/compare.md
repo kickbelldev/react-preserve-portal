@@ -1,18 +1,20 @@
 ---
-title: React DOM と比較
-description: 同じコンポーネントを React DOM と Preserve Portal で移動し、入力値、React の state、動画の再生を比較します。
+title: ポータルと ViewTransition の比較
+description: createPortal、React 19.3 の ViewTransition、Preserve Portal でマウント回数、入力値、カウンター、動画再生を比較します。
 ---
 
-# React DOM と比較
+# ポータルと ViewTransition の比較
 
-片方のメモを編集すると両方に反映されます。カウンターを増やして動画を再生し、両方のカードを A から B に移動してみましょう。
+どれかのカードにメモを入力し、カウンターを増やして動画を再生します。3 枚を A から B へ移動し、中央のカードの動きとマウント回数に注目してください。
 
 <PortalPlayground compare />
 
 ## 何が変わりましたか？ {#what-changed}
 
-両方のカードは同じコンポーネントを使っています。カードの上には、入力欄が移動前と同じ DOM ノードかどうかが表示されます。
+3 枚とも同じコンポーネントを使います。カードの上には移動前後で入力欄が同じ DOM ノードかどうかを表示します。マウント回数は 1 から始まり、新しいインスタンスに替わると増えます。
 
-[React DOM](https://react.dev/reference/react-dom/createPortal) は移動先が変わるとポータルの内容を作り直します。メモは消え、カウンターは 0 に、動画は先頭に戻ります。
+[createPortal](https://react.dev/reference/react-dom/createPortal) は移動先の DOM が変わると内容を作り直します。メモが消え、カウンターが 0 に戻り、新しい動画は 0 秒で停止します。
 
-Preserve Portal は既存のコンテナを移動します。入力値と React の state はそのままです。[動画の再生はブラウザによって異なります](./guide/preservation#what-survives)。
+中央は React 19.3 の [ViewTransition](https://react.dev/reference/react/ViewTransition#animating-a-shared-element) です。消えるカードと現れるカードに同じ名前を付けると、1 枚が動いたように見えます。この例では新しくマウントされます。同じインスタンスのレイアウトだけを変える場合は state を維持できます。
+
+Preserve Portal は 1 つのコンテナを 2 つの Slot 間で移動します。入力欄とカウンターはそのままで、`Host animate` が移動をアニメーション化します。[動画再生はブラウザーによって異なります](./guide/preservation#what-survives)。
