@@ -239,6 +239,18 @@
   height: 14px;
 }
 
+.portal-playground .demo-compare-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Destinations */
 .demo-destinations {
   display: grid;

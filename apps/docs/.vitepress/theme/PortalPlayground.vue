@@ -4,6 +4,7 @@ import { useData } from 'vitepress'
 import type { LocaleKey } from '../locales'
 import { playgroundStatus } from './messages'
 
+const props = defineProps<{ compare?: boolean }>()
 const { localeIndex } = useData()
 // Each page has its own playground, so the language never changes while mounted.
 const locale = localeIndex.value as LocaleKey
@@ -15,9 +16,11 @@ let disposed = false
 
 onMounted(async () => {
   try {
-    const { mountPlayground } = await import('./playground')
+    const mount = props.compare
+      ? (await import('./comparison')).mountComparison
+      : (await import('./playground')).mountPlayground
     if (!disposed && container.value) {
-      dispose = mountPlayground(container.value, locale)
+      dispose = mount(container.value, locale)
     }
   } catch {
     failed.value = true

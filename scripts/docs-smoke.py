@@ -143,6 +143,58 @@ def check_preservation(page, fallback=False):
         expect(page.get_by_test_id('main-slot').locator('input')).to_be_visible()
 
 
+def check_comparison(page):
+    page.locator('.demo-compare-link').click()
+    expect(page).to_have_url(base + 'compare.html')
+    left = page.get_by_test_id('compare-react')
+    right = page.get_by_test_id('compare-preserved')
+    left.locator('input').fill('시청 메모')
+    expect(right.locator('input')).to_have_value('시청 메모')
+    page.get_by_test_id('compare-add').click()
+    for side in [left, right]:
+        expect(side.locator('[data-slot="A"] output')).to_have_text('1')
+
+    # A shared play gesture must start real media, with no autoplay on remount.
+    page.get_by_test_id('compare-play').click()
+    page.wait_for_function("""() => {
+        const videos = [...document.querySelectorAll('.compare video')];
+        return videos.length === 2 && videos.every(v => !v.paused && v.currentTime > 0.1);
+    }""")
+    page.evaluate("""() => {
+        window.compareInputs = [...document.querySelectorAll('.compare input')];
+        window.compareVideos = [...document.querySelectorAll('.compare video')];
+    }""")
+    move = page.get_by_test_id('compare-move')
+    move.click()
+    expect(left.locator('[data-slot="B"] input')).to_have_value('')
+    expect(right.locator('[data-slot="B"] input')).to_have_value('시청 메모')
+    expect(left.locator('output')).to_have_text('0')
+    expect(right.locator('output')).to_have_text('1')
+    expect(left.locator('.compare-result')).to_have_text('New DOM node')
+    expect(right.locator('.compare-result')).to_have_text('Same DOM node')
+    assert page.evaluate("""() => {
+        const [a, b] = document.querySelectorAll('.compare input');
+        const [x, y] = document.querySelectorAll('.compare video');
+        return a !== compareInputs[0] && b === compareInputs[1] &&
+            x !== compareVideos[0] && x.paused && x.currentTime === 0 &&
+            y === compareVideos[1] && y.currentTime > 0;
+    }""")
+    if page.evaluate("typeof Element.prototype.moveBefore === 'function'"):
+        assert page.evaluate('!compareVideos[1].paused')
+
+    # Editing the other field also mirrors the note. Both counters are local.
+    right.locator('input').fill('Second pass')
+    expect(left.locator('input')).to_have_value('Second pass')
+    page.get_by_test_id('compare-add').click()
+    expect(left.locator('output')).to_have_text('1')
+    expect(right.locator('output')).to_have_text('2')
+    move.press('Enter')
+    expect(left.locator('[data-slot="A"] input')).to_have_value('')
+    expect(right.locator('[data-slot="A"] input')).to_have_value('Second pass')
+    expect(right.locator('output')).to_have_text('2')
+    print('PASS: side-by-side React DOM and Preserve Portal, input and video identity, React state, keyboard return')
+
+
 server = preview('docs', 'react-preserve-portal/') if '--local' in sys.argv else nullcontext(base)
 with server as base, sync_playwright() as p:
     browser = launch_browser(p)
@@ -178,6 +230,7 @@ with server as base, sync_playwright() as p:
     assert image.status == 200 and image.headers['content-type'].startswith('image/png')
     image_page.close()
     check_preservation(page)
+    check_comparison(page)
 
     page.goto(base + 'guide/introduction.html', wait_until='networkidle')
     check_metadata(page, 'guide/introduction.html')
@@ -224,11 +277,20 @@ with server as base, sync_playwright() as p:
         expect(mobile.get_by_test_id('preserved-input')).to_be_visible()
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{folder}: mobile horizontal overflow'
 
+    for folder in ['', 'ko/', 'ja/', 'zh-cn/', 'zh-tw/', 'es/', 'fr/', 'de/', 'pt-br/']:
+        mobile.goto(f'{base}{folder}compare.html')
+        expect(mobile.get_by_test_id('compare-preserved').locator('input')).to_be_visible()
+        mobile.get_by_test_id('compare-move').click()
+        expect(mobile.locator('.compare [data-slot="B"] input')).to_have_count(2)
+        assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{folder}compare: horizontal overflow'
+        assert mobile.evaluate('[...document.querySelectorAll(".compare video")].every(v => v.paused)')
+
     check_old_addresses(page)
     check_language_notice(browser)
 
     fallback = context.new_page()
     check_preservation(fallback, fallback=True)
+    check_comparison(fallback)
     assert errors == [], errors
     browser.close()
     print(f'PASS: docs {os.environ.get("PORTAL_BROWSER", "chromium")}: real video, play failure/retry, dynamic reduced motion, native/fallback DOM identity, state, hide, native focus/selection, View Transition, English/Korean/Japanese/Chinese search, locale navigation, old addresses, language notice, dark mode, mobile navigation, reduced motion, metadata on client navigation, 404 recovery, share image; no page errors.')
