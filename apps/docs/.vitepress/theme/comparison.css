@@ -1,18 +1,43 @@
-/* Keep the two instances in view together, including on a phone. */
+/* Keep the three cards in view together, including on a phone. */
 .portal-playground:has(.compare) {
   container-type: inline-size;
   padding: clamp(10px, 2vw, 20px);
 }
-.compare-pair {
+.compare-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 3cqi, 20px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 2cqi, 14px);
 }
 .compare-heading {
   font-weight: 650;
-  font-size: clamp(13px, 3.2cqi, 17px);
+  font-size: clamp(13px, 2.8cqi, 17px);
   letter-spacing: -0.025em;
   line-height: 1.4;
+}
+.compare-heading span:last-child {
+  display: none;
+}
+.compare-mounts,
+.compare-motion {
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.compare-mounts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+}
+.compare-mounts strong {
+  color: var(--vp-c-text-1);
+  font: 600 14px var(--vp-font-family-mono);
+}
+.compare-motion {
+  margin-top: 12px;
+}
+.compare-actions [aria-disabled='true'] {
+  cursor: progress;
 }
 .compare-result {
   display: inline-flex;
@@ -85,10 +110,25 @@
   display: block;
   width: calc(100% + 24px);
   max-width: none;
-  margin: 0 -12px 12px;
+  margin: 0 -12px;
+  min-height: 98px;
   aspect-ratio: 16/9;
   object-fit: cover;
   background: #09090b;
+}
+.compare-clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+.compare-clock span:last-child {
+  font: 600 14px var(--vp-font-family-mono);
+  color: var(--vp-c-text-1);
 }
 .compare-count,
 .compare-actions {
@@ -129,17 +169,61 @@
   font-family: var(--vp-font-family-mono);
   white-space: nowrap;
 }
+::view-transition-group(portal-comparison) {
+  animation-duration: 450ms;
+}
 @container (max-width: 500px) {
+  .compare-heading span:first-child {
+    display: none;
+  }
+  .compare-heading span:last-child {
+    display: inline;
+  }
+  .compare-grid {
+    align-items: start;
+  }
+  .compare-grid [role='group'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .compare-result {
+    display: flex;
+    min-height: 3em;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .compare-result::before {
+    width: 5px;
+    height: 5px;
+  }
+  .compare-mounts,
+  .compare-clock,
+  .compare-count {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .compare-mounts {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .compare-clock span:last-child {
+    font-size: 12px;
+  }
+  .compare-slot::before {
+    left: 4px;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+  }
   .compare-card {
     padding: 0 7px 8px;
   }
   .compare-card video {
     width: calc(100% + 14px);
-    margin: 0 -7px 8px;
+    margin: 0 -7px;
     min-height: 90px;
   }
   .compare-count {
-    font-size: 11px;
     gap: 4px;
   }
   .compare-count output {
@@ -147,6 +231,7 @@
   }
   .compare-actions button {
     flex: 1 1 40%;
+    padding-inline: 5px;
   }
   .compare-actions .compare-move {
     flex-basis: 100%;
@@ -154,5 +239,26 @@
   .compare .compare-card input:not([type='checkbox']) {
     padding: 7px 6px;
     font-size: 16px;
+  }
+}
+
+@container (max-width: 370px) {
+  .compare-clock,
+  .compare-count,
+  .compare-mounts {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .compare-count output {
+    margin-left: 0;
+  }
+  .compare-card video {
+    min-height: 74px;
+  }
+  .compare-heading {
+    font-size: clamp(11px, 4cqi, 13px);
+  }
+  .compare-slot {
+    margin-top: 6px;
   }
 }

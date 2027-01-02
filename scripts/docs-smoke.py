@@ -146,53 +146,93 @@ def check_preservation(page, fallback=False):
 def check_comparison(page):
     page.locator('.demo-compare-link').click()
     expect(page).to_have_url(base + 'compare.html')
-    left = page.get_by_test_id('compare-react')
-    right = page.get_by_test_id('compare-preserved')
-    left.locator('input').fill('시청 메모')
-    expect(right.locator('input')).to_have_value('시청 메모')
+    portal = page.get_by_test_id('compare-react')
+    shared = page.get_by_test_id('compare-transition')
+    kept = page.get_by_test_id('compare-preserved')
+    cards = [portal, shared, kept]
+    motion = page.get_by_test_id('compare-motion')
+    move = page.get_by_test_id('compare-move')
+    shared.locator('input').fill('시청 메모')
     page.get_by_test_id('compare-add').click()
-    for side in [left, right]:
-        expect(side.locator('[data-slot="A"] output')).to_have_text('1')
+    for card in cards:
+        expect(card.locator('input')).to_have_value('시청 메모')
+        expect(card.locator('[data-slot="A"] output')).to_have_text('1')
+        expect(card.get_by_test_id('mounts')).to_have_text('1')
 
-    # A shared play gesture must start real media, with no autoplay on remount.
     page.get_by_test_id('compare-play').click()
     page.wait_for_function("""() => {
         const videos = [...document.querySelectorAll('.compare video')];
-        return videos.length === 2 && videos.every(v => !v.paused && v.currentTime > 0.1);
+        return videos.length === 3 && videos.every(v => !v.paused && v.currentTime > 1);
     }""")
+    for card in cards:
+        expect(card.get_by_test_id('time')).not_to_have_text('0:00')
     page.evaluate("""() => {
         window.compareInputs = [...document.querySelectorAll('.compare input')];
         window.compareVideos = [...document.querySelectorAll('.compare video')];
+        window.sawFlip = false;
+        window.sawShare = false;
+        document.addEventListener('animationstart', e => {
+            if (e.pseudoElement === '::view-transition-group(portal-comparison)') {
+                window.sawShare = true;
+            }
+        });
+        const end = performance.now() + 4000;
+        function observeFlip() {
+            const node = document.querySelector('[data-testid="compare-preserved"] [data-slot="B"] > div');
+            if (node?.getAnimations().length) window.sawFlip = true;
+            else if (performance.now() < end) requestAnimationFrame(observeFlip);
+        }
+        requestAnimationFrame(observeFlip);
     }""")
-    move = page.get_by_test_id('compare-move')
     move.click()
-    expect(left.locator('[data-slot="B"] input')).to_have_value('')
-    expect(right.locator('[data-slot="B"] input')).to_have_value('시청 메모')
-    expect(left.locator('output')).to_have_text('0')
-    expect(right.locator('output')).to_have_text('1')
-    expect(left.locator('.compare-result')).to_have_text('New DOM node')
-    expect(right.locator('.compare-result')).to_have_text('Same DOM node')
+    for card in [portal, shared]:
+        expect(card.locator('[data-slot="B"] input')).to_have_value('')
+        expect(card.locator('output')).to_have_text('0')
+        expect(card.get_by_test_id('mounts')).to_have_text('2')
+        expect(card.get_by_test_id('time')).to_have_text('0:00')
+        expect(card.locator('.compare-result')).to_have_text('New DOM node')
+    expect(kept.locator('[data-slot="B"] input')).to_have_value('시청 메모')
+    expect(kept.locator('output')).to_have_text('1')
+    expect(kept.get_by_test_id('mounts')).to_have_text('1')
+    expect(kept.locator('.compare-result')).to_have_text('Same DOM node')
     assert page.evaluate("""() => {
-        const [a, b] = document.querySelectorAll('.compare input');
-        const [x, y] = document.querySelectorAll('.compare video');
-        return a !== compareInputs[0] && b === compareInputs[1] &&
-            x !== compareVideos[0] && x.paused && x.currentTime === 0 &&
-            y === compareVideos[1] && y.currentTime > 0;
+        const inputs = [...document.querySelectorAll('.compare input')];
+        const videos = [...document.querySelectorAll('.compare video')];
+        return [0, 1].every(i => inputs[i] !== compareInputs[i] &&
+            videos[i] !== compareVideos[i] && videos[i].paused && videos[i].currentTime === 0) &&
+            inputs[2] === compareInputs[2] && videos[2] === compareVideos[2] && videos[2].currentTime > 0;
     }""")
     if page.evaluate("typeof Element.prototype.moveBefore === 'function'"):
-        assert page.evaluate('!compareVideos[1].paused')
+        assert page.evaluate('!compareVideos[2].paused')
+    page.wait_for_function('window.sawFlip', timeout=5000)
+    if page.evaluate("typeof document.startViewTransition === 'function'"):
+        expect(motion).to_have_attribute('data-shared', 'true')
+        if os.environ.get('PORTAL_BROWSER', 'chromium') == 'chromium':
+            page.wait_for_function('window.sawShare', timeout=5000)
+        print('PASS: React ViewTransition onShare and Preserve Portal animate')
+    else:
+        expect(motion).to_have_attribute('data-shared', 'false')
 
-    # Editing the other field also mirrors the note. Both counters are local.
-    right.locator('input').fill('Second pass')
-    expect(left.locator('input')).to_have_value('Second pass')
+    # Return by keyboard, with motion disabled. Inspect real state a second time.
+    page.emulate_media(reduced_motion='reduce')
+    expect(motion).to_contain_text('Reduced motion')
+    kept.locator('input').fill('Second pass')
+    for card in cards:
+        expect(card.locator('input')).to_have_value('Second pass')
     page.get_by_test_id('compare-add').click()
-    expect(left.locator('output')).to_have_text('1')
-    expect(right.locator('output')).to_have_text('2')
+    for card in [portal, shared]:
+        expect(card.locator('output')).to_have_text('1')
+    expect(kept.locator('output')).to_have_text('2')
     move.press('Enter')
-    expect(left.locator('[data-slot="A"] input')).to_have_value('')
-    expect(right.locator('[data-slot="A"] input')).to_have_value('Second pass')
-    expect(right.locator('output')).to_have_text('2')
-    print('PASS: side-by-side React DOM and Preserve Portal, input and video identity, React state, keyboard return')
+    for card in [portal, shared]:
+        expect(card.locator('[data-slot="A"] input')).to_have_value('')
+        expect(card.get_by_test_id('mounts')).to_have_text('3')
+    expect(kept.locator('[data-slot="A"] input')).to_have_value('Second pass')
+    expect(kept.locator('output')).to_have_text('2')
+    expect(kept.get_by_test_id('mounts')).to_have_text('1')
+    expect(motion).to_have_attribute('data-shared', 'false')
+    page.emulate_media(reduced_motion='no-preference')
+    print('PASS: three-way comparison, actual mounts, input and video identity, time, state and keyboard return')
 
 
 server = preview('docs', 'react-preserve-portal/') if '--local' in sys.argv else nullcontext(base)
@@ -281,7 +321,7 @@ with server as base, sync_playwright() as p:
         mobile.goto(f'{base}{folder}compare.html')
         expect(mobile.get_by_test_id('compare-preserved').locator('input')).to_be_visible()
         mobile.get_by_test_id('compare-move').click()
-        expect(mobile.locator('.compare [data-slot="B"] input')).to_have_count(2)
+        expect(mobile.locator('.compare [data-slot="B"] input')).to_have_count(3)
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{folder}compare: horizontal overflow'
         assert mobile.evaluate('[...document.querySelectorAll(".compare video")].every(v => v.paused)')
 
