@@ -33,7 +33,7 @@ jobs:
           mkdir -p /tmp/portal-release
           corepack pnpm --dir packages/react-preserve-portal pack --pack-destination /tmp/portal-release
       - run: |
-          for react in 18.0.0 18.2.0 18.3.1 19.0.0 19.1.0 19.2.3; do
+          for react in 18.0.0 18.2.0 18.3.1 19.0.0 19.1.0 19.2.3 19.3.1; do
             node scripts/verify-package.mjs /tmp/portal-release/*.tgz "$react"
           done
   browser:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        react: ['18.3.1', '19.2.3']
+        react: ['18.3.1', '19.2.3', '19.3.1']
         browser: ['chromium', 'firefox', 'webkit']
         include:
           - { react: '18.0.0', browser: chromium }
@@ -67,11 +67,11 @@ jobs:
       - run: python -m pip install playwright==1.62.0
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: python scripts/lifecycle-smoke.py
-      - if: matrix.react == '19.2.3'
+      - if: matrix.react == '19.3.1'
         run: corepack pnpm exec nx run-many --target=build --projects=demo,docs --skip-nx-cache --output-style=static
         env:
           NODE_ENV: production
-      - if: matrix.react == '19.2.3'
+      - if: matrix.react == '19.3.1'
         run: python scripts/demo-smoke.py
-      - if: matrix.react == '19.2.3'
+      - if: matrix.react == '19.3.1'
         run: python scripts/docs-smoke.py --local

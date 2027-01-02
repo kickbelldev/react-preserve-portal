@@ -1,18 +1,20 @@
 ---
-title: Comparar con React DOM
-description: Mueve el mismo componente con React DOM y Preserve Portal y compara el texto, el estado de React y la reproducción del vídeo.
+title: Portales y ViewTransition
+description: Compara createPortal, ViewTransition de React 19.3 y Preserve Portal. Observa los montajes, el texto, el contador y el vídeo.
 ---
 
-# Comparar con React DOM
+# Portales y ViewTransition
 
-Escribe en una tarjeta para editar las dos notas. Suma uno a ambos contadores, reproduce los vídeos y mueve las dos tarjetas de A a B.
+Escribe una nota en cualquier tarjeta, incrementa los contadores y reproduce los vídeos. Mueve las tres tarjetas de A a B. Observa la del centro y comprueba cuántas veces se ha montado.
 
 <PortalPlayground compare />
 
 ## ¿Qué ha cambiado? {#what-changed}
 
-Las dos tarjetas usan el mismo componente. El indicador de cada tarjeta muestra si el campo de texto sigue siendo el mismo nodo DOM.
+Las tres tarjetas usan el mismo componente. El indicador compara el nodo DOM del campo de texto antes y después de cada movimiento. Los montajes empiezan en uno y aumentan con cada instancia nueva.
 
-Cuando cambia el destino, [React DOM](https://react.dev/reference/react-dom/createPortal) vuelve a crear el contenido del portal. La nota se borra, el contador vuelve a cero y el vídeo vuelve al principio.
+Al cambiar el destino de [createPortal](https://react.dev/reference/react-dom/createPortal), React vuelve a crear el contenido. Se borra la nota, el contador vuelve a cero y el vídeo nuevo queda en pausa al principio.
 
-Preserve Portal mueve el contenedor existente. El texto y el estado de React se conservan. [La reproducción depende del navegador](./guide/preservation#what-survives).
+En el centro, [ViewTransition](https://react.dev/reference/react/ViewTransition#animating-a-shared-element) de React 19.3 enlaza la tarjeta que sale con la que entra mediante un nombre común. Parece que se mueve una sola tarjeta, aunque se monta una instancia nueva. Si solo cambia el diseño de la misma instancia, puede conservar su estado.
+
+Preserve Portal mueve el mismo contenedor entre dos Slots con la animación de `Host animate`. Se conservan el campo y el contador. [La reproducción depende del navegador](./guide/preservation#what-survives).

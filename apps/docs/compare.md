@@ -1,18 +1,20 @@
 ---
-title: Compare with React DOM
-description: Move the same component between two containers with React DOM and Preserve Portal. Compare local state, input values and video playback.
+title: Portals and ViewTransition
+description: Compare createPortal, React 19.3 ViewTransition and Preserve Portal. See which cards remount and what happens to playback, text and local state.
 ---
 
-# Compare with React DOM
+# Portals and ViewTransition
 
-Type in either card to edit both notes. Add one to both counters, play the videos, then move both cards from A to B.
+Type a note in any card, increment the counters and start playback. Move all three cards from A to B. Watch the middle card, then check its mount count.
 
 <PortalPlayground compare />
 
 ## What changed? {#what-changed}
 
-The two cards use the same component. The indicator above each card checks whether its input is still the same DOM node.
+Each column renders the same component. The indicator compares the input elements before and after a move. The mount count starts at one and increases when a new component instance takes over.
 
-When the destination changes, [React DOM](https://react.dev/reference/react-dom/createPortal) recreates the portal content. The note clears, the counter returns to zero and the new video starts at the beginning.
+Changing the destination of [createPortal](https://react.dev/reference/react-dom/createPortal) recreates its content. The text clears, the counter resets and the new video starts paused at zero.
 
-Preserve Portal moves the existing container. The input and React state stay with it. [Video playback depends on the browser](./guide/preservation#what-survives).
+The middle card uses React 19.3 [ViewTransition](https://react.dev/reference/react/ViewTransition#animating-a-shared-element). React pairs the outgoing and incoming cards by name. They can look like one moving card even though a new instance mounts. Animating a layout change on the same instance can keep its state.
+
+Preserve Portal moves one container between two slots. The same input and counter survive the move. The animation comes from `Host animate`. [Playback depends on browser support](./guide/preservation#what-survives).

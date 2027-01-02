@@ -1,18 +1,20 @@
 ---
-title: Comparar com React DOM
-description: Mova o mesmo componente com React DOM e Preserve Portal e compare o texto, o estado do React e a reprodução dos vídeos.
+title: Portais e ViewTransition
+description: Compare createPortal, ViewTransition do React 19.3 e Preserve Portal. Observe as montagens, o texto, o contador e a reprodução do vídeo.
 ---
 
-# Comparar com React DOM
+# Portais e ViewTransition
 
-Digite em um cartão para editar as duas notas. Some um aos dois contadores, reproduza os vídeos e mova os dois cartões de A para B.
+Escreva uma nota em qualquer cartão, aumente os contadores e reproduza os vídeos. Mova os três cartões de A para B. Observe o cartão central e confira quantas vezes ele foi montado.
 
 <PortalPlayground compare />
 
 ## O que mudou? {#what-changed}
 
-Os dois cartões usam o mesmo componente. O indicador acima de cada cartão mostra se o campo de texto continua sendo o mesmo nó do DOM.
+Os três cartões usam o mesmo componente. O indicador compara o nó DOM do campo de texto antes e depois da mudança. A contagem de montagens começa em um e aumenta a cada nova instância.
 
-Quando o destino muda, o [React DOM](https://react.dev/reference/react-dom/createPortal) recria o conteúdo do portal. A nota é apagada, o contador volta a zero e o vídeo volta ao início.
+Quando o destino de [createPortal](https://react.dev/reference/react-dom/createPortal) muda, o React recria o conteúdo. A nota desaparece, o contador volta a zero e o novo vídeo fica pausado no início.
 
-O Preserve Portal move o contêiner existente. O texto e o estado do React são preservados. [A reprodução depende do navegador](./guide/preservation#what-survives).
+No centro, [ViewTransition](https://react.dev/reference/react/ViewTransition#animating-a-shared-element) do React 19.3 associa pelo nome o cartão que sai ao que entra. Parece que um único cartão se move, embora uma nova instância seja montada. Se apenas o layout da mesma instância mudar, o estado pode ser preservado.
+
+O Preserve Portal move o mesmo contêiner entre dois Slots com a animação de `Host animate`. O campo e o contador permanecem intactos. [A reprodução depende do navegador](./guide/preservation#what-survives).
