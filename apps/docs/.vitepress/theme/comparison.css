@@ -169,9 +169,6 @@
   font-family: var(--vp-font-family-mono);
   white-space: nowrap;
 }
-::view-transition-group(portal-comparison) {
-  animation-duration: 450ms;
-}
 @container (max-width: 500px) {
   .compare-heading span:first-child {
     display: none;

@@ -14,10 +14,15 @@ hero:
       link: /fr/guide/quick-start
     - theme: alt
       text: Essayer
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /fr/api
+comparison:
+  title: L’apparence est la même. Et le reste ?
+  details: Comparez ce que deviennent le DOM, l’état et la lecture vidéo quand un composant se déplace.
+  link: /fr/compare.html
+  linkText: Voir la comparaison détaillée
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: Affichez le contenu dans Host
@@ -42,6 +47,15 @@ features:
   <p>Modifiez la note, cliquez sur le compteur, puis choisissez « Vers mini ». Tout se déplace ensemble et rien n’est réinitialisé.</p>
   <PortalPlayground />
   <p class="home-note">Certains navigateurs conservent moins de choses, et masquer peut interrompre la lecture. Voyez <a href="./guide/preservation.html">ce qui est conservé dans chaque navigateur</a>.</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>Ajoutez-le à votre application.</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="Étapes suivantes">
     <a href="./guide/quick-start.html"><strong>Créer votre premier portail</strong><span>Host, Slot et usePortal en cinq minutes</span></a>
     <a href="./guide/video-player.html"><strong>Ajouter un mini-lecteur</strong><span>Déplacer une vidéo en lecture, de bout en bout</span></a>

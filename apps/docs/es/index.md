@@ -14,10 +14,15 @@ hero:
       link: /es/guide/quick-start
     - theme: alt
       text: Pruébalo
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /es/api
+comparison:
+  title: Parece igual. ¿Lo es?
+  details: Compara qué pasa con el DOM, el estado y la reproducción del vídeo cuando se mueve un componente.
+  link: /es/compare.html
+  linkText: Ver la comparación detallada
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: Renderiza el contenido en Host
@@ -42,6 +47,15 @@ features:
   <p>Edita la nota, pulsa el contador y elige «A mini». Todo se mueve junto y nada se reinicia.</p>
   <PortalPlayground />
   <p class="home-note">Algunos navegadores conservan menos, y ocultar puede interrumpir la reproducción. Consulta <a href="./guide/preservation.html">qué se conserva en cada navegador</a>.</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>Añádelo a tu aplicación.</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="Siguientes pasos">
     <a href="./guide/quick-start.html"><strong>Crea tu primer portal</strong><span>Host, Slot y usePortal en cinco minutos</span></a>
     <a href="./guide/video-player.html"><strong>Añade un minirreproductor</strong><span>Mueve un vídeo en reproducción, de principio a fin</span></a>

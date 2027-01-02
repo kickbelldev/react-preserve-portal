@@ -54,7 +54,7 @@
 
 /* Korean has spaces between words, and breaking only there reads better. Japanese
    and Chinese have none, so the same rule would push their lines off the screen. */
-:root:lang(ko) :is(.VPHero, .home-lab, .vp-doc) {
+:root:lang(ko) :is(.VPHero, .home-compare, .home-lab, .vp-doc) {
   word-break: keep-all;
 }
 
@@ -144,10 +144,9 @@
 .home-lab {
   max-width: 1152px;
   margin: 72px auto 88px;
-  padding: 0 24px;
   scroll-margin-top: calc(var(--vp-nav-height) + 24px);
 }
-.home-lab h2 {
+:is(.home-lab, .home-compare) h2 {
   font-size: clamp(26px, 3vw, 38px);
   line-height: 1.3;
   letter-spacing: -0.04em;
@@ -156,7 +155,7 @@
   border-top: none;
   padding-top: 0;
 }
-.home-lab > p {
+:is(.home-lab, .home-compare-intro) > p {
   max-width: 640px;
   color: var(--vp-c-text-2);
   margin-bottom: 28px;
@@ -239,7 +238,7 @@
   height: 14px;
 }
 
-.portal-playground .demo-compare-link {
+:is(.home-compare-link, .portal-playground .demo-compare-link) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -759,4 +758,66 @@
 }
 .vp-doc .custom-block.danger {
   border-left-color: var(--vp-c-danger-1);
+}
+
+.home-lab + .home-lab {
+  margin-top: 0;
+}
+
+/* Landing: the same card moved three ways. The button comes from the example but
+   sits beside the title, so the wrappers between them give up their boxes. */
+.home-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px 32px;
+  align-items: end;
+  max-width: 1280px;
+  margin: 24px auto 64px;
+  padding: 0 24px;
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
+}
+.home-compare > .portal-playground {
+  display: contents;
+}
+/* About the height of the loaded example, so nothing below it jumps. */
+.home-compare > .portal-playground > p {
+  grid-column: 1 / -1;
+  min-height: 388px;
+  color: var(--vp-c-text-2);
+}
+.home-compare-intro > p {
+  max-width: 720px;
+  margin-bottom: 0;
+  text-wrap: balance;
+}
+.home-compare-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 959px) {
+  .home-compare > .portal-playground > p {
+    min-height: 550px;
+  }
+}
+@media (max-width: 767px) {
+  .home-compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .home-compare > .portal-playground > p {
+    min-height: 685px;
+  }
+}
+@media (min-width: 640px) {
+  .home-compare {
+    padding: 0 48px;
+  }
+}
+@media (min-width: 960px) {
+  .home-compare {
+    padding: 0 64px;
+  }
+}
+::view-transition-group(portal-comparison) {
+  animation-duration: 450ms;
 }

@@ -14,10 +14,15 @@ hero:
       link: /guide/quick-start
     - theme: alt
       text: Try it live
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /api
+comparison:
+  title: Looks the same. Is it the same?
+  details: Compare what happens to your DOM, state, and video playback when a component moves.
+  link: /compare.html
+  linkText: See the detailed comparison
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: Render content in Host
@@ -42,6 +47,15 @@ features:
   <p>Edit the note, click the counter, then select Move to mini. Everything moves together, and nothing resets.</p>
   <PortalPlayground />
   <p class="home-note">Some browsers keep less, and hiding can interrupt playback. See <a href="./guide/preservation.html">what survives in each browser</a>.</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>Add it to your app.</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="Next steps">
     <a href="./guide/quick-start.html"><strong>Build your first portal</strong><span>Host, Slot and usePortal in five minutes</span></a>
     <a href="./guide/video-player.html"><strong>Add a mini player</strong><span>Move a playing video, end to end</span></a>
