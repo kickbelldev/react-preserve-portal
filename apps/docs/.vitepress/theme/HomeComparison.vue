@@ -8,8 +8,10 @@ const { frontmatter } = useData()
 
 <template>
   <section v-if="frontmatter.comparison" id="compare" class="home-compare">
-    <h2>{{ frontmatter.comparison.title }}</h2>
-    <p>{{ frontmatter.comparison.details }}</p>
+    <div class="home-compare-intro">
+      <h2>{{ frontmatter.comparison.title }}</h2>
+      <p>{{ frontmatter.comparison.details }}</p>
+    </div>
     <PortalPlayground compare="home" />
     <a class="home-compare-link" :href="withBase(frontmatter.comparison.link)">
       {{ frontmatter.comparison.linkText }} <span aria-hidden="true">→</span>

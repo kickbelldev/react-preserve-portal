@@ -41,7 +41,8 @@ onMounted(() => {
     },
     { rootMargin: '200px' },
   )
-  observer.observe(container.value!)
+  // The container may have no box of its own, so watch the loading text.
+  observer.observe(container.value!.firstElementChild!)
 })
 onBeforeUnmount(() => {
   disposed = true

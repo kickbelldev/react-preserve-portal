@@ -1,14 +1,21 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState, type Ref } from 'react'
 import { createRoot } from 'react-dom/client'
 import { locales, type LocaleKey } from '../locales'
 import {
-  ComparisonGrid,
   disposeComparison,
+  groupNames,
+  methods,
+  places,
+  poster,
+  useCard,
   useComparison,
-} from './comparison-grid'
+  type CardControls,
+  type Kept,
+} from './use-comparison'
 import { comparisonMessages } from './comparison-messages'
 import { homeComparisonMessages } from './home-comparison-messages'
 import { playgroundMessages } from './playground-messages'
+import './home-comparison.css'
 
 const COUNT = 3
 /** Long enough to see the three clocks run together before the move. */
@@ -25,10 +32,72 @@ const titles = {
 const wait = (time: number) =>
   new Promise((resolve) => setTimeout(resolve, time))
 
+function Card({
+  controls,
+  kept,
+  locale,
+  onNote,
+}: {
+  controls: Ref<CardControls>
+  kept?: Kept
+  locale: LocaleKey
+  onNote: (value: string) => void
+}) {
+  const { count, note, source, video } = useCard(controls)
+  const text = comparisonMessages[locale]
+  return (
+    <div className="lane-card">
+      {/* No controls and no loop: it starts with the button and ends by itself. */}
+      <video
+        ref={video}
+        aria-label={playgroundMessages[locale].video}
+        muted
+        playsInline
+        preload="metadata"
+        poster={poster}
+        src={source}
+        data-kept={kept?.playback}
+      />
+      <label data-kept={kept?.note}>
+        <span>{text.note}</span>
+        <input
+          ref={note}
+          placeholder={homeComparisonMessages[locale].empty}
+          autoComplete="off"
+          onInput={(event) => onNote(event.currentTarget.value)}
+        />
+      </label>
+      <div className="lane-count" data-kept={kept?.count}>
+        <span>{text.count}</span>
+        <output>{count}</output>
+      </div>
+    </div>
+  )
+}
+
+function Result({ same, locale }: { same?: boolean; locale: LocaleKey }) {
+  const text = homeComparisonMessages[locale]
+  const { replaced, same: unchanged } = comparisonMessages[locale]
+  return (
+    <div className="lane-result" role="status" data-same={same}>
+      {same !== undefined && (
+        <>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={same ? 'm6 12.5 4 4L18 8' : 'm7.5 7.5 9 9m0-9-9 9'} />
+          </svg>
+          <strong>{same ? text.kept : text.reset}</strong>
+          <span>{same ? unchanged : replaced}</span>
+        </>
+      )}
+    </div>
+  )
+}
+
 function HomeComparison({ locale }: { locale: LocaleKey }) {
   const text = homeComparisonMessages[locale]
   const comparison = useComparison()
-  const { cards, clearResults, moving, results } = comparison
+  const { cards, clearResults, controls, mirrorNote, moving, results } =
+    comparison
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
   const filled = useRef(false)
@@ -102,54 +171,60 @@ function HomeComparison({ locale }: { locale: LocaleKey }) {
   return (
     <section
       aria-label={locales[locale].sidebar.compare}
-      className="compare compare-home"
+      className="lanes"
       data-testid="home-comparison"
     >
-      <div className="compare-run">
-        <button
-          type="button"
-          className="compare-move"
-          data-testid="compare-run"
-          aria-disabled={busy}
-          onClick={() => void run()}
-        >
-          {busy ? text.playing : done ? text.again : text.run}
-        </button>
-        <div className="compare-verdict">
-          <p role="status" data-testid="compare-verdict" data-done={done}>
-            {done ? text.verdict : text.hint}
+      <button
+        type="button"
+        className="lanes-run"
+        data-testid="compare-run"
+        aria-disabled={busy}
+        onClick={() => void run()}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4l14 8-14 8z" />
+        </svg>
+        {busy ? text.playing : done ? text.again : text.run}
+      </button>
+      <div className="lanes-list">
+        {methods.map((method, i) => {
+          const { kept, same } = results[i]
+          const Places = places[method]
+          return (
+            <div
+              key={method}
+              className="lane"
+              role="group"
+              aria-label={groupNames[method]}
+              data-testid={`compare-${method}`}
+            >
+              <div className="lane-name">
+                <strong>{titles[method][0]}</strong>
+                <span>{titles[method][1]}</span>
+              </div>
+              <div className="lane-track">
+                <Places className="lane-slot" comparison={comparison}>
+                  <Card
+                    controls={controls[method]}
+                    kept={kept}
+                    locale={locale}
+                    onNote={(value) => {
+                      mirrorNote(value)
+                      if (done) match()
+                    }}
+                  />
+                </Places>
+              </div>
+              <Result same={same} locale={locale} />
+            </div>
+          )
+        })}
+        {error && (
+          <p role="alert" className="demo-hint">
+            {playgroundMessages[locale].playbackFailed}
           </p>
-          {/* Keeps room for the longer text, so the cards stay put. */}
-          <p aria-hidden="true">{text.verdict}</p>
-        </div>
-      </div>
-      <ComparisonGrid
-        comparison={comparison}
-        empty={text.empty}
-        highlight
-        locale={locale}
-        onEdit={() => {
-          if (done) match()
-        }}
-        heading={(method, { same }) => (
-          <>
-            <div className="compare-heading">{titles[method][0]}</div>
-            <div className="compare-source">{titles[method][1]}</div>
-            <span className="compare-result" data-same={same}>
-              {same === undefined
-                ? comparisonMessages[locale].ready
-                : same
-                  ? text.kept
-                  : text.reset}
-            </span>
-          </>
         )}
-      />
-      {error && (
-        <p role="alert" className="demo-hint">
-          {playgroundMessages[locale].playbackFailed}
-        </p>
-      )}
+      </div>
     </section>
   )
 }

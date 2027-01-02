@@ -1,0 +1,226 @@
+/* One lane per method. The card crosses from A to B, and the result is at the end. */
+.lanes {
+  --kept: var(--vp-c-green-1);
+  --reset: var(--vp-c-red-1);
+  display: contents;
+}
+.portal-playground .lanes-run {
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.portal-playground .lanes-run:hover {
+  border-color: transparent;
+  background: var(--vp-c-brand-2);
+}
+.portal-playground .lanes-run[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.lanes-run svg {
+  width: 14px;
+  fill: currentColor;
+}
+.lanes-list {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.lane {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) 150px;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+.lane-name {
+  display: grid;
+  line-height: 1.5;
+}
+.lane-name strong {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.lane-name span {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+/* A and B */
+.lane-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 60px;
+}
+.lane-track::before {
+  content: '→' / '';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--vp-c-text-3);
+  pointer-events: none;
+}
+.lane-slot {
+  height: 92px;
+  border-radius: 14px;
+  background: var(--vp-c-bg-soft);
+}
+.lane-slot > div {
+  height: 100%;
+}
+
+/* The card */
+.lane-card {
+  display: grid;
+  grid-template-columns: 135px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  height: 100%;
+  padding: 8px 16px 8px 8px;
+  border-radius: 14px;
+  background: var(--vp-c-bg-elv);
+  box-shadow:
+    0 0 0 1px var(--vp-c-divider),
+    0 10px 26px -14px #0006;
+}
+.lane-card video {
+  display: block;
+  width: 100%;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #09090b;
+  transition: opacity 0.3s;
+}
+.lane-card video[data-kept='false'] {
+  opacity: 0.28;
+}
+.lane-card :is(label, .lane-count) {
+  display: grid;
+  line-height: 1.5;
+}
+.lane-card :is(label, .lane-count) > span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vp-c-text-2);
+}
+.portal-playground .lane-card input {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: 600 16px var(--vp-font-family-base);
+  text-overflow: ellipsis;
+}
+.lane-count {
+  text-align: right;
+}
+.lane-count output {
+  font-size: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 28px;
+  letter-spacing: -0.03em;
+}
+.lane-card [data-kept] :is(input, output),
+.lane-card [data-kept] input::placeholder {
+  color: var(--reset);
+}
+.lane-card [data-kept='true'] :is(input, output) {
+  color: var(--kept);
+}
+
+/* The result */
+.lane-result {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0 9px;
+  align-items: center;
+  line-height: 1.5;
+  color: var(--reset);
+}
+.lane-result[data-same='true'] {
+  color: var(--kept);
+}
+.lane-result svg {
+  width: 22px;
+  border-radius: 50%;
+  background: currentColor;
+  stroke: var(--vp-c-bg);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.lane-result strong {
+  font-weight: 650;
+}
+.lane-result span {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+@media (max-width: 959px) {
+  .lane {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 14px 0 18px;
+  }
+  .lane-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .lane-result {
+    min-height: 44px;
+  }
+}
+@media (max-width: 767px) {
+  .lane-track {
+    gap: 12px;
+  }
+  .lane-track::before {
+    content: none;
+  }
+  .lane-result > span {
+    display: none;
+  }
+  .lane-slot {
+    height: 116px;
+  }
+  .lane-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    align-content: start;
+    padding: 6px;
+  }
+  .lane-card video {
+    grid-column: 1 / -1;
+    height: 68px;
+  }
+  .lane-card :is(label, .lane-count) {
+    padding: 0 4px;
+  }
+  .lane-card :is(label, .lane-count) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .lane-count output {
+    font-size: 19px;
+  }
+}

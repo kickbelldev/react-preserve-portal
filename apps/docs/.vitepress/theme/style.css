@@ -155,7 +155,7 @@
   border-top: none;
   padding-top: 0;
 }
-:is(.home-lab, .home-compare) > p {
+:is(.home-lab, .home-compare-intro) > p {
   max-width: 640px;
   color: var(--vp-c-text-2);
   margin-bottom: 28px;
@@ -764,15 +764,49 @@
   margin-top: 0;
 }
 
-/* Landing: the same card moved three ways */
+/* Landing: the same card moved three ways. The button comes from the example but
+   sits beside the title, so the wrappers between them give up their boxes. */
 .home-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px 32px;
+  align-items: end;
   max-width: 1280px;
-  margin: 24px auto 48px;
+  margin: 24px auto 64px;
   padding: 0 24px;
   scroll-margin-top: calc(var(--vp-nav-height) + 24px);
 }
-.home-compare > p {
+.home-compare > .portal-playground {
+  display: contents;
+}
+/* About the height of the loaded example, so nothing below it jumps. */
+.home-compare > .portal-playground > p {
+  grid-column: 1 / -1;
+  min-height: 388px;
+  color: var(--vp-c-text-2);
+}
+.home-compare-intro > p {
+  max-width: 720px;
+  margin-bottom: 0;
   text-wrap: balance;
+}
+.home-compare-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 959px) {
+  .home-compare > .portal-playground > p {
+    min-height: 550px;
+  }
+}
+@media (max-width: 767px) {
+  .home-compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .home-compare > .portal-playground > p {
+    min-height: 685px;
+  }
 }
 @media (min-width: 640px) {
   .home-compare {
@@ -784,12 +818,6 @@
     padding: 0 64px;
   }
 }
-/* About the height of the loaded example, so nothing below it jumps. */
-.home-compare .portal-playground {
-  min-height: min(412px + 14vw, 614px);
-}
-@media (max-width: 640px) {
-  .home-compare .portal-playground {
-    min-height: 560px;
-  }
+::view-transition-group(portal-comparison) {
+  animation-duration: 450ms;
 }

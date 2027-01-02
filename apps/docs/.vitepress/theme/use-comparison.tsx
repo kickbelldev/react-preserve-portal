@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type ReactNode,
   type Ref,
 } from 'react'
@@ -14,11 +15,7 @@ import { createPortal as reactPortal } from 'react-dom'
 import { createPortal } from '@charley-kim/react-preserve-portal'
 import { exampleVideoSource } from '../../../../assets/media/source'
 // Shows 00:00. A card that starts over must not look like it is further on.
-import poster from '../../../../assets/media/portal-reel-start.webp?url'
-import type { LocaleKey } from '../locales'
-import { comparisonMessages } from './comparison-messages'
-import { playgroundMessages } from './playground-messages'
-import './comparison.css'
+export { default as poster } from '../../../../assets/media/portal-reel-start.webp?url'
 
 const Panel = createPortal({
   id: 'documentation-comparison',
@@ -30,7 +27,7 @@ export const disposeComparison = () => Panel.dispose()
 export const methods = ['react', 'transition', 'preserved'] as const
 export type Method = (typeof methods)[number]
 
-interface CardControls {
+export interface CardControls {
   id: string
   note: HTMLInputElement
   video: HTMLVideoElement
@@ -45,7 +42,7 @@ export interface Kept {
   playback?: boolean
 }
 
-interface Result {
+export interface Result {
   same?: boolean
   mounts: number
   kept?: Kept
@@ -146,11 +143,19 @@ export function useComparison() {
     else setStep(step + 1)
   }
 
+  /** A note typed into one card shows in all three. */
+  function mirrorNote(value: string) {
+    for (const { note } of cards() ?? []) {
+      if (note.value !== value) note.value = value
+    }
+  }
+
   return {
     cards,
     clearResults: () =>
       setResults((last) => last.map(({ mounts }) => ({ mounts }))),
     controls,
+    mirrorNote,
     move,
     moving,
     next,
@@ -163,28 +168,19 @@ export function useComparison() {
   }
 }
 
-// All three examples render the same card. The input lives in the DOM
-// and the counter lives in React. Neither is restored by the parent.
-function Card({
-  controls,
-  empty,
-  kept,
-  locale,
-  onNote,
-}: {
-  controls: Ref<CardControls>
-  empty: string
-  kept?: Kept
-  locale: LocaleKey
-  onNote: (value: string) => void
-}) {
+export type Comparison = ReturnType<typeof useComparison>
+
+/**
+ * State for one card. The note lives in the DOM and the counter in React.
+ * Neither is restored by the parent.
+ */
+export function useCard(controls: Ref<CardControls>) {
   const id = useId()
   const [time, setTime] = useState(0)
   const [count, setCount] = useState(0)
   const [source] = useState(exampleVideoSource)
   const video = useRef<HTMLVideoElement>(null)
   const note = useRef<HTMLInputElement>(null)
-  const text = comparisonMessages[locale]
 
   useImperativeHandle(
     controls,
@@ -198,119 +194,69 @@ function Card({
     [id, count],
   )
 
-  return (
-    <div className="compare-card">
-      <video
-        ref={video}
-        aria-label={playgroundMessages[locale].video}
-        controls
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        poster={poster}
-        src={source}
-        onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-      />
-      <div className="compare-clock" data-kept={kept?.playback}>
-        <span>{text.time}</span>
-        <span data-testid="time">
-          {Math.floor(time / 60)}:
-          {String(Math.floor(time % 60)).padStart(2, '0')}
-        </span>
-      </div>
-      <div className="compare-note" data-kept={kept?.note}>
-        <input
-          ref={note}
-          aria-label={text.note}
-          placeholder={empty}
-          autoComplete="off"
-          onInput={(event) => onNote(event.currentTarget.value)}
-        />
-      </div>
-      <div className="compare-count" data-kept={kept?.count}>
-        <span>{text.count}</span>
-        <output>{count}</output>
-      </div>
-    </div>
-  )
+  return { count, note, setTime, source, time, video }
 }
 
-/** The three columns. Each page decides what to say above its cards. */
-export function ComparisonGrid({
-  comparison: { cards, controls, onShare, results, slot },
-  empty,
-  heading,
-  highlight = false,
-  locale,
-  onEdit,
-}: {
-  comparison: ReturnType<typeof useComparison>
-  /** Shown in an empty note. */
-  empty: string
-  heading: (method: Method, result: Result) => ReactNode
-  /** Color each value by whether the move kept it. */
-  highlight?: boolean
-  locale: LocaleKey
-  onEdit?: () => void
-}) {
+interface PlacesProps {
+  className: string
+  comparison: Comparison
+  children: ReactNode
+}
+
+function ReactPlaces({
+  className,
+  comparison: { slot },
+  children,
+}: PlacesProps) {
   const [a, setA] = useState<HTMLDivElement | null>(null)
   const [b, setB] = useState<HTMLDivElement | null>(null)
   const target = slot === 'A' ? a : b
-
-  function card(method: Method) {
-    return (
-      <Card
-        controls={controls[method]}
-        empty={empty}
-        kept={highlight ? results[methods.indexOf(method)].kept : undefined}
-        locale={locale}
-        onNote={(value) => {
-          for (const { note } of cards() ?? []) {
-            if (note.value !== value) note.value = value
-          }
-          onEdit?.()
-        }}
-      />
-    )
-  }
-
   return (
-    <div className="compare-grid">
-      <div role="group" aria-label="React DOM" data-testid="compare-react">
-        {heading('react', results[0])}
-        <div className="compare-slot" data-slot="A" ref={setA} />
-        <div className="compare-slot" data-slot="B" ref={setB} />
-        {target && reactPortal(card('react'), target)}
-      </div>
-      <div
-        role="group"
-        aria-label="React ViewTransition"
-        data-testid="compare-transition"
-      >
-        {heading('transition', results[1])}
-        {(['A', 'B'] as const).map((place) => (
-          <div key={place} className="compare-slot" data-slot={place}>
-            {slot === place && (
-              <ViewTransition name="portal-comparison" onShare={onShare}>
-                {card('transition')}
-              </ViewTransition>
-            )}
-          </div>
-        ))}
-      </div>
-      <div
-        role="group"
-        aria-label="Preserve Portal"
-        data-testid="compare-preserved"
-      >
-        {heading('preserved', results[2])}
-        <Panel.Slot slotKey="A" className="compare-slot" data-slot="A" />
-        <Panel.Slot slotKey="B" className="compare-slot" data-slot="B" />
-        <Panel.Host mountWhen="connected" animate>
-          {card('preserved')}
-        </Panel.Host>
-      </div>
-    </div>
+    <>
+      <div className={className} data-slot="A" ref={setA} />
+      <div className={className} data-slot="B" ref={setB} />
+      {target && reactPortal(children, target)}
+    </>
   )
+}
+
+function TransitionPlaces({
+  className,
+  comparison: { onShare, slot },
+  children,
+}: PlacesProps) {
+  return (['A', 'B'] as const).map((place) => (
+    <div key={place} className={className} data-slot={place}>
+      {slot === place && (
+        <ViewTransition name="portal-comparison" onShare={onShare}>
+          {children}
+        </ViewTransition>
+      )}
+    </div>
+  ))
+}
+
+function PreservedPlaces({ className, children }: PlacesProps) {
+  return (
+    <>
+      <Panel.Slot slotKey="A" className={className} data-slot="A" />
+      <Panel.Slot slotKey="B" className={className} data-slot="B" />
+      <Panel.Host mountWhen="connected" animate>
+        {children}
+      </Panel.Host>
+    </>
+  )
+}
+
+/** Places A and B for each method, with the card in the current one. */
+export const places: Record<Method, ComponentType<PlacesProps>> = {
+  react: ReactPlaces,
+  transition: TransitionPlaces,
+  preserved: PreservedPlaces,
+}
+
+export const groupNames: Record<Method, string> = {
+  react: 'React DOM',
+  transition: 'React ViewTransition',
+  preserved: 'Preserve Portal',
 }

@@ -83,7 +83,6 @@ def check_home_comparison(browser):
     page.get_by_role('link', name='Try it live').click()
     demo = page.get_by_test_id('home-comparison')
     run = page.get_by_test_id('compare-run')
-    verdict = page.get_by_test_id('compare-verdict')
     cards = [page.get_by_test_id(f'compare-{name}') for name in ['react', 'transition', 'preserved']]
     notes = demo.locator('input')
     kept = cards[2]
@@ -93,16 +92,16 @@ def check_home_comparison(browser):
         expect(card.locator('output')).to_have_text(count)
 
     def expect_result(slot, note):
-        expect(verdict).to_have_attribute('data-done', 'true', timeout=10_000)
+        expect(demo.locator('.lane-result[data-same]')).to_have_count(3, timeout=10_000)
         expect(demo.locator(f'[data-slot="{slot}"] input')).to_have_count(3)
         for card in cards[:2]:
             expect_values(card, '', '0')
-            expect(card.locator('.compare-result')).to_have_text('Reset')
+            expect(card.locator('.lane-result')).to_contain_text('Reset')
         expect_values(kept, note, '3')
-        expect(kept.locator('.compare-result')).to_have_text('Kept')
+        expect(kept.locator('.lane-result')).to_contain_text('Kept')
         for card in cards:
             value = 'true' if card == kept else 'false'
-            for part in ['.compare-note', '.compare-count']:
+            for part in ['label', '.lane-count']:
                 expect(card.locator(part)).to_have_attribute('data-kept', value)
 
     for card in cards:
@@ -114,11 +113,11 @@ def check_home_comparison(browser):
     expect(run).to_have_attribute('aria-disabled', 'true')
     expect_result('B', 'Buy milk')
     for card in cards[:2]:
-        expect(card.locator('.compare-clock')).to_have_attribute('data-kept', 'false')
-        expect(card.get_by_test_id('time')).to_have_text('0:00')
-    expect(kept.get_by_test_id('time')).not_to_have_text('0:00')
+        expect(card.locator('video')).to_have_attribute('data-kept', 'false')
+        assert card.locator('video').evaluate('video => video.paused && video.currentTime === 0')
+    assert kept.locator('video').evaluate('video => video.currentTime > 1')
     if page.evaluate("typeof Element.prototype.moveBefore === 'function'"):
-        expect(kept.locator('.compare-clock')).to_have_attribute('data-kept', 'true')
+        expect(kept.locator('video')).to_have_attribute('data-kept', 'true')
 
     # Editing any card starts a new comparison from equal cards.
     notes.first.fill('Call home')
@@ -132,12 +131,12 @@ def check_home_comparison(browser):
     # A browser may refuse to play. The values are still compared.
     page.evaluate("""() => {
         HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
-        document.querySelectorAll('.compare video').forEach(video => video.pause());
+        document.querySelectorAll('.lanes video').forEach(video => video.pause());
     }""")
     run.click()
     expect_result('B', 'Call home')
     expect(demo.get_by_role('alert')).to_be_visible()
-    expect(demo.locator('.compare-clock[data-kept]')).to_have_count(0)
+    expect(demo.locator('video[data-kept]')).to_have_count(0)
 
     page.locator('.home-compare-link').click()
     expect(page).to_have_url(base + 'compare.html')
