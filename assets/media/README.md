@@ -1,7 +1,8 @@
 # Example media
 
 `portal-reel.mp4` is the 16-second timecode animation authored for this repository's
-playground; `portal-reel.webp` is its poster. `portal-reel.webm` is a VP9
+playground; `portal-reel.webp` is its poster. `portal-reel-start.webp` is a poster
+showing 00:00, for examples where a video starts over. `portal-reel.webm` is a VP9
 transcode for browsers without H.264 support, selected with `canPlayType`. These repository assets use the
 project's MIT license. No external sample-video service is required.
 

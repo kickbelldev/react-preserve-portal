@@ -14,10 +14,15 @@ hero:
       link: /ja/guide/quick-start
     - theme: alt
       text: 試してみる
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /ja/api
+comparison:
+  title: 見た目は同じ。中身も同じ？
+  details: コンポーネントを移すと、DOM、状態、動画の再生がどうなるかを比べてみましょう。
+  link: /ja/compare.html
+  linkText: 詳しい比較を見る
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: Host にコンテンツを置く
@@ -42,6 +47,15 @@ features:
   <p>メモを書き換え、カウンターを押してから「ミニへ」を選んでください。すべてが一緒に移動し、何もリセットされません。</p>
   <PortalPlayground />
   <p class="home-note">ブラウザによっては保たれるものが少なく、隠すと再生が途切れることがあります。<a href="./guide/preservation.html">ブラウザごとに保たれるもの</a>をご覧ください。</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>自分のアプリで使ってみる。</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="次のステップ">
     <a href="./guide/quick-start.html"><strong>最初のポータルを作る</strong><span>Host、Slot、usePortal を 5 分で</span></a>
     <a href="./guide/video-player.html"><strong>ミニプレーヤーを追加する</strong><span>再生中の動画を移す、一通りの手順</span></a>

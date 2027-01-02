@@ -14,10 +14,15 @@ hero:
       link: /de/guide/quick-start
     - theme: alt
       text: Ausprobieren
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /de/api
+comparison:
+  title: Sieht gleich aus. Ist es das auch?
+  details: Vergleiche, was mit DOM, Zustand und Videowiedergabe passiert, wenn eine Komponente den Ort wechselt.
+  link: /de/compare.html
+  linkText: Zum ausführlichen Vergleich
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: Inhalt in Host rendern
@@ -42,6 +47,15 @@ features:
   <p>Bearbeite die Notiz, klicke auf den Zähler und wähle dann „Zum Miniplayer“. Alles wandert gemeinsam, und nichts wird zurückgesetzt.</p>
   <PortalPlayground />
   <p class="home-note">Manche Browser erhalten weniger, und das Ausblenden kann die Wiedergabe unterbrechen. Sieh nach, <a href="./guide/preservation.html">was in welchem Browser erhalten bleibt</a>.</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>Nutze es in deiner App.</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="Nächste Schritte">
     <a href="./guide/quick-start.html"><strong>Dein erstes Portal bauen</strong><span>Host, Slot und usePortal in fünf Minuten</span></a>
     <a href="./guide/video-player.html"><strong>Einen Miniplayer hinzufügen</strong><span>Ein laufendes Video verschieben, von Anfang bis Ende</span></a>

@@ -262,3 +262,92 @@
     margin-top: 6px;
   }
 }
+
+/* Home: one button, then a color for every value that was kept or reset. */
+.compare-home {
+  --kept: var(--vp-c-green-1);
+  --reset: var(--vp-c-red-1);
+}
+.compare-run {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+.portal-playground .compare-run .compare-move {
+  justify-content: center;
+  min-width: 168px;
+  min-height: 46px;
+  margin-left: 0;
+  font-size: 15px;
+}
+.compare-run [aria-disabled='true'] {
+  cursor: progress;
+}
+.compare-verdict {
+  display: grid;
+  flex: 1 1 260px;
+}
+.compare-verdict p {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+.compare-verdict p[aria-hidden] {
+  visibility: hidden;
+}
+.compare-verdict p[data-done='true'] {
+  color: var(--vp-c-text-1);
+}
+.compare-source {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+.compare-home .compare-result[data-same] {
+  font-weight: 650;
+}
+.compare-home .compare-result[data-same='true'] {
+  color: var(--kept);
+}
+.compare-home .compare-result[data-same='false'] {
+  color: var(--reset);
+}
+.compare-home .compare-slot:empty {
+  min-height: 88px;
+}
+.compare-home :is(.compare-clock, .compare-note, .compare-count) {
+  position: relative;
+  margin: 6px -6px 0;
+  padding: 5px 6px;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+}
+.compare-home [data-kept] {
+  --result: var(--reset);
+  background: color-mix(in srgb, var(--result) 13%, transparent);
+}
+.compare-home [data-kept='true'] {
+  --result: var(--kept);
+}
+.compare-home
+  [data-kept]
+  :is([data-testid='time'], output, input:not([type='checkbox'])) {
+  color: var(--result);
+  border-color: var(--result);
+}
+.compare-home [data-kept] input::placeholder {
+  color: var(--result);
+}
+@container (max-width: 500px) {
+  .portal-playground .compare-run .compare-move {
+    flex: 1 1 100%;
+  }
+  .compare-home .compare-result {
+    min-height: 0;
+  }
+}

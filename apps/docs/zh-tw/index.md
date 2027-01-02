@@ -14,10 +14,15 @@ hero:
       link: /zh-tw/guide/quick-start
     - theme: alt
       text: 線上體驗
-      link: '#playground'
+      link: '#compare'
     - theme: alt
       text: API
       link: /zh-tw/api
+comparison:
+  title: 看起來一樣，真的一樣嗎？
+  details: 比較移動元件時，DOM、狀態和影片播放會發生什麼。
+  link: /zh-tw/compare.html
+  linkText: 查看詳細比較
 features:
   - icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="10" rx="2"/><rect x="11.5" y="12.5" width="10" height="8" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M6 17.5h3.5M7.5 15.5l2 2-2 2"/></svg>
     title: 在 Host 中渲染內容
@@ -42,6 +47,15 @@ features:
   <p>修改備註，點選計數器，然後選擇「移到迷你」。所有內容一起移動，什麼都不會重置。</p>
   <PortalPlayground />
   <p class="home-note">有些瀏覽器保留得較少，隱藏也可能打斷播放。請查看<a href="./guide/preservation.html">各瀏覽器會保留什麼</a>。</p>
+</div>
+
+<div class="home-lab" id="quick-start">
+  <h2>用到你的應用程式裡。</h2>
+
+```sh
+npm install @charley-kim/react-preserve-portal
+```
+
   <nav class="home-next" aria-label="下一步">
     <a href="./guide/quick-start.html"><strong>建立你的第一個 Portal</strong><span>五分鐘了解 Host、Slot 和 usePortal</span></a>
     <a href="./guide/video-player.html"><strong>加入迷你播放器</strong><span>完整展示如何移動正在播放的影片</span></a>

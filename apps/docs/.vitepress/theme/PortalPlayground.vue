@@ -4,7 +4,7 @@ import { useData } from 'vitepress'
 import type { LocaleKey } from '../locales'
 import { playgroundStatus } from './messages'
 
-const props = defineProps<{ compare?: boolean }>()
+const props = defineProps<{ compare?: boolean | 'home' }>()
 const { localeIndex } = useData()
 // Each page has its own playground, so the language never changes while mounted.
 const locale = localeIndex.value as LocaleKey
@@ -13,21 +13,39 @@ const container = ref<HTMLElement>()
 const failed = ref(false)
 let dispose: (() => void) | undefined
 let disposed = false
+let observer: IntersectionObserver | undefined
 
-onMounted(async () => {
+async function load() {
   try {
-    const mount = props.compare
-      ? (await import('./comparison')).mountComparison
-      : (await import('./playground')).mountPlayground
+    const mount =
+      props.compare === 'home'
+        ? (await import('./home-comparison')).mountHomeComparison
+        : props.compare
+          ? (await import('./comparison')).mountComparison
+          : (await import('./playground')).mountPlayground
     if (!disposed && container.value) {
       dispose = mount(container.value, locale)
     }
   } catch {
     failed.value = true
   }
+}
+
+// React, the example and its video load only when the reader gets close.
+onMounted(() => {
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer?.disconnect()
+      void load()
+    },
+    { rootMargin: '200px' },
+  )
+  observer.observe(container.value!)
 })
 onBeforeUnmount(() => {
   disposed = true
+  observer?.disconnect()
   dispose?.()
 })
 </script>
